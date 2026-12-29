@@ -356,6 +356,7 @@ function setupMenu() {
   document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => {
     toggle(false);
     const dlg = $(b.dataset.open);
+    if (b.dataset.open === 'wizardDlg') wizOpen();
     if (!dlg.open) dlg.showModal();
     if (b.dataset.target) $(b.dataset.target).scrollIntoView();
   }));
@@ -370,6 +371,97 @@ function setupMenu() {
 }
 
 
+// ---------- Setup wizard ----------
+// [field id, title, explanation (\n = new paragraph)]
+const WIZ = [
+  ['w28', 'Draw weight at 28″', 'The draw weight printed on your limbs, e.g. 38#. It is always stated for a draw length of 28″.\nLook for the sticker on the lower side of each limb. Enter the value in lbs. This is the most important input for arrow speed.'],
+  ['wmeas', 'Measured draw weight', 'Optional. If you have measured your bow with a scale at your own draw length, enter that value in lbs.\nIf you leave it empty, Apex calculates it: weight at 28″ plus about 2 lbs for every additional inch of draw length.'],
+  ['dl', 'Draw length (AMO)', 'Measure the distance from the nock groove to the pivot point of the grip (the deepest point of the grip) at full draw, and add 1¾″. A marked arrow or your bow shop can help.\nTypical values are 26–30″.'],
+  ['bh', 'Brace height', 'The distance from the pivot point of the grip to the string, in cm. Measure it with a ruler or bracing gauge with the bow strung.\nTypical values are 20–23 cm. A lower brace height means a longer power stroke and more speed.'],
+  ['fs', 'Force-draw curve factor', 'Estimate. It describes how much of “draw weight × power stroke” is stored as energy. A linear bow would be 0.50, recurve bows are 0.55–0.62.\nLeave the default unless you have better data.'],
+  ['ms', 'String mass', 'Estimate. The mass of your string including serving and nocking point, in grain. Typical strings weigh 100–190 gr. One third of it is accelerated with the arrow.\nLeave the default if you do not know it.'],
+  ['ml', 'Limb equivalent mass', 'Estimate. The part of the limb mass that is accelerated together with the arrow, in grain. Typically 30–80 gr.\nLeave the default if you do not know it.'],
+  ['eta', 'Efficiency', 'Estimate. The share of the stored energy that reaches the arrow; the rest is lost to friction and vibration. 0.92 is a good starting value.\nIf you enter a chronograph speed later, this value is calibrated automatically.'],
+  ['tiller', 'Tiller', 'Information only, it does not change the calculation. The difference between the upper and lower limb distance to the string, in mm.'],
+  ['len', 'Arrow length', 'Measure from the bottom of the nock groove to the end of the shaft (without the point), in inches.\nThe length affects the arrow mass and the geometry for the string walk.'],
+  ['gpi', 'Shaft weight (GPI)', 'Grains per inch of your bare shaft. You find it on the manufacturer’s data sheet or on the shaft box, e.g. 8.0.'],
+  ['point', 'Point weight', 'The weight of the point in grain, e.g. 100. It is printed on the packaging or you can weigh it.\nA heavier point increases the FOC, but makes the arrow slower.'],
+  ['insert', 'Insert / pin weight', 'The weight of the insert or pin in the front of the shaft, in grain. Enter 0 if there is none.'],
+  ['nock', 'Nock weight', 'The weight of the nock in grain, typically 3–10 gr.'],
+  ['wrap', 'Wrap / lacquer weight', 'Extra weight from wraps, lacquer or paint, in grain. Enter 0 if there is none.'],
+  ['dia', 'Shaft outer diameter', 'The outer diameter of the shaft in mm, from the data sheet or measured with a caliper. Typical values are 5.7–6.5 mm.\nThe frontal area and surface of the shaft determine the air drag.'],
+  ['fletch', 'Fletching', 'Choose the fletching you shoot. The preset fills in number, length, height and weight. Choose “Custom values” if yours differs; the wizard then asks for each value.'],
+  ['fn', 'Number of feathers / vanes', 'How many feathers or vanes are on your arrow. Usually 3.'],
+  ['fl', 'Fletching length', 'The length of one feather or vane in mm, e.g. 50 mm for a 2″ vane.'],
+  ['fh', 'Fletching height', 'The height of one feather or vane in mm, typically 8–15 mm.'],
+  ['fm', 'Weight per feather / vane', 'The weight of one feather or vane in grain, typically 3–9 gr. Weigh a few and take the average.'],
+  ['dragcal', 'Drag factor', 'Leave it at 1.0 for now, this is the model estimate.\nLater, if your arrows hit lower than calculated at 50–70 m, raise it; if they hit higher, lower it.'],
+  ['vmeas', 'Measured speed', 'Optional. If you have measured the speed of exactly this arrow with a chronograph, enter it in m/s. It replaces the calculated speed and calibrates the efficiency.\nLeave it empty if you do not have one.'],
+  ['spine', 'Spine', 'Information only, it does not change the calculation. The stiffness value of your shaft.'],
+  ['hgt', 'Body height', 'Your body height in cm. From it Apex estimates your eye height and the distance between your eye and the arrow.'],
+  ['th', 'Target center height', 'The height of the target center above the ground in metres. For WA targets it is 1.30 m. Change it only if your target is set up differently.'],
+  ['temp', 'Temperature', 'The air temperature at the range in °C. It only changes the air density slightly.'],
+  ['alt', 'Altitude', 'The altitude of the range above sea level in metres. It only changes the air density slightly.'],
+  ['calw', 'Your real string walk', 'Optional but very useful. If you already know the string walk you really use for a certain distance, enter it in mm. Apex adjusts the eye-to-arrow distance so the model matches your real value.\nLeave it empty if you do not know it yet.'],
+  ['cald', 'Distance of your string walk', 'The distance in metres at which the string walk from the previous step applies, e.g. 18. Leave it empty if you left the previous value empty.'],
+  ['dist', 'Target distance', 'The distance to the target in metres. Apex then shows the string walk and the aiming point that put the arrow in the center.'],
+  ['face', 'Target face', 'The diameter of the target face. It only matters for showing which ring you hit. In the next step you see your result.']
+];
+const WIZ_CUSTOM = ['fn', 'fl', 'fh', 'fm'];
+let wz = 0;
+
+const wizList = () => WIZ.filter(w => $('fletch').value === 'custom' || !WIZ_CUSTOM.includes(w[0]));
+
+function wizGroup(id) {
+  const i = STEPS.slice(0, 3).findIndex(st => st.fields.some(f => f[0] === id || f[0] === '@' + id));
+  return i < 0 ? '4 · Result' : (i + 1) + ' · ' + STEPS[i].name;
+}
+
+function wizValid(id, inp) {
+  if (inp.tagName === 'SELECT') return '';
+  const raw = inp.value.trim();
+  if (raw === '' && OPTIONAL.includes(id)) return '';
+  const x = parseFloat(raw), min = parseFloat(inp.min), max = parseFloat(inp.max);
+  return Number.isFinite(x) && x >= min && x <= max ? '' : 'Enter a value between ' + min + ' and ' + max + '.';
+}
+
+function wizRender() {
+  const list = wizList();
+  wz = Math.max(0, Math.min(wz, list.length - 1));
+  const [id, title, text] = list[wz], real = $(id);
+  $('wzProg').textContent = 'Step ' + (wz + 1) + ' of ' + list.length + ' · ' + wizGroup(id);
+  $('wzBar').style.width = ((wz + 1) / list.length * 100) + '%';
+  $('wzTitle').textContent = title;
+  $('wzText').replaceChildren(...text.split('\n').map(t => el('p', '', t)));
+  const lab = el('label'), inp = real.tagName === 'SELECT' ? el('select') : el('input');
+  if (real.tagName === 'SELECT') [...real.options].forEach(o => { const n = el('option', '', o.textContent); n.value = o.value; inp.append(n); });
+  else { inp.type = 'number'; inp.min = real.min; inp.max = real.max; inp.step = real.step; }
+  inp.value = real.value;
+  inp.addEventListener('input', () => {
+    real.value = inp.value;
+    real.dispatchEvent(new Event('input', { bubbles: true }));
+    const err = wizValid(id, inp);
+    inp.classList.toggle('bad', !!err); $('wzErr').textContent = err;
+  });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') wizNext(); });
+  lab.append(el('span', '', real.closest('label').firstElementChild.textContent), inp);
+  if (OPTIONAL.includes(id)) lab.append(el('small', '', 'Optional – may stay empty.'));
+  $('wzField').replaceChildren(lab);
+  $('wzErr').textContent = '';
+  $('wzBack').style.visibility = wz === 0 ? 'hidden' : 'visible';
+  $('wzNext').textContent = wz === list.length - 1 ? 'Show result' : 'Next';
+}
+
+function wizNext() {
+  const list = wizList(), inp = $('wzField').querySelector('input, select');
+  const err = wizValid(list[wz][0], inp);
+  if (err) { inp.classList.add('bad'); $('wzErr').textContent = err; return; }
+  if (wz === list.length - 1) { $('wizardDlg').close(); go(3); return; }
+  wz++; wizRender();
+}
+
+function wizOpen() { wz = 0; wizRender(); }
+
 // ---------- Start ----------
 buildPanels();
 refreshSetups();
@@ -380,6 +472,8 @@ $('setupExport').onclick = exportSetups;
 $('setupImport').onclick = () => $('setupFile').click();
 $('setupFile').onchange = e => { importSetups(e.target.files[0]); e.target.value = ''; };
 setupMenu();
+$('wzBack').onclick = () => { wz--; wizRender(); };
+$('wzNext').onclick = wizNext;
 $('back').onclick = () => go(step - 1);
 
 $('next').onclick = () => go(step + 1);

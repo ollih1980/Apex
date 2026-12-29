@@ -119,6 +119,11 @@
   .about { text-align:center; } .about img { width:84px; height:84px; border-radius:18px; }
   .about h3 { color:var(--txt); font-size:1.5rem; margin:.6rem 0 0; }
   .about a { color:var(--acc2); }
+  .wzbar { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:.4rem 0 1rem; }
+  .wzbar i { display:block; height:100%; width:0; background:var(--acc); transition:width .2s; }
+  #wzText p { margin:.4rem 0; color:var(--dim); }
+  #wzField { margin-top:1rem; }
+  #wzErr { color:var(--bad); min-height:1.2rem; margin-top:.4rem; font-size:.85rem; }
 
   @media (prefers-reduced-motion: reduce) { .scrim, .drawer, .drawer.on { transition:none; } }
 </style>
@@ -139,13 +144,14 @@
   <div class="dr-head"><img src="icons/icon-192.png" alt=""><div><b>Apex</b><span>Barebow flight path &amp; string walk</span></div></div>
   <div class="menu">
     <button type="button" data-go="0">Calculator</button>
+    <button type="button" data-open="wizardDlg">Setup wizard</button>
     <button type="button" data-open="setupsDlg">My setups</button>
     <hr>
     <button type="button" data-open="manual">User manual</button>
     <button type="button" data-open="manual" data-target="m-install">Install on your phone</button>
     <button type="button" data-open="aboutDlg">About</button>
   </div>
-  <div class="dr-foot">© 2026 Oliver Hoffmann<br>Version 1.1.0</div>
+  <div class="dr-foot">© 2026 Oliver Hoffmann<br>Version 1.2.0</div>
 </nav>
 
 <nav class="tabs" aria-label="Steps"><div id="nav"></div></nav>
@@ -179,7 +185,7 @@
   <aside class="card"><h3>Summary</h3><div id="live"></div></aside>
 </main>
 
-<footer class="foot">© 2026 Oliver Hoffmann · Apex 1.1.0 · <button class="link" type="button" data-open="aboutDlg">About</button></footer>
+<footer class="foot">© 2026 Oliver Hoffmann · Apex 1.2.0 · <button class="link" type="button" data-open="aboutDlg">About</button></footer>
 
 <dialog id="setupsDlg" aria-labelledby="setupsTitle">
   <div class="dhead"><h2 id="setupsTitle">My setups</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -202,11 +208,24 @@
     <img src="icons/icon-192.png" alt="">
     <h3>Apex</h3>
     <p>Barebow flight path &amp; string walk calculator</p>
-    <p>Version 1.1.0</p>
+    <p>Version 1.2.0</p>
     <p>Created by <b>Oliver Hoffmann</b></p>
     <p>© 2026 Oliver Hoffmann. All rights reserved.</p>
     <p><a href="https://github.com/ollih1980/Apex" target="_blank" rel="noopener noreferrer">github.com/ollih1980/Apex</a></p>
     <p class="note">Apex runs entirely on your device. Your inputs and setups are never sent anywhere and no tracking is used. All results are model estimates meant as a training aid, provided without warranty. Always shoot on a safe range.</p>
+  </div>
+</dialog>
+
+<dialog id="wizardDlg" aria-labelledby="wizardTitle">
+  <div class="dhead"><h2 id="wizardTitle">Setup wizard</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dbody">
+    <div class="note" id="wzProg" style="margin-top:0"></div>
+    <div class="wzbar"><i id="wzBar"></i></div>
+    <h3 id="wzTitle" style="margin-top:0"></h3>
+    <div id="wzText"></div>
+    <div id="wzField"></div>
+    <div id="wzErr" role="alert"></div>
+    <div class="btns"><button class="sec" id="wzBack" type="button">Back</button><button id="wzNext" type="button">Next</button></div>
   </div>
 </dialog>
 
@@ -217,6 +236,7 @@
     <p>Apex calculates the speed and flight path of your arrow from your bow, arrow and body data. It tells you the <b>string walk</b> (or the <b>gap</b>) you need to hit the center at any distance, and shows the flight in slow motion. Everything is calculated on your device. Wind is not modelled.</p>
 
     <h3>Quick start</h3>
+    <p>New to Apex? Open <b>Setup wizard</b> in the menu. It guides you through every value, one at a time, and explains what to enter and how to measure it.</p>
     <ol>
       <li>Fill in <b>1 · Bow</b>, <b>2 · Arrow</b> and <b>3 · Archer &amp; environment</b>. Use the tabs or <i>Next</i>. All masses are in grain (gr), draw weight in lbs, lengths in inches, brace height in cm.</li>
       <li>Open <b>4 · Result</b> and enter your target distance and target face. Apex fills in the string walk and gap that put the arrow in the center.</li>

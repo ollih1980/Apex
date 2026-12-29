@@ -1,8 +1,8 @@
 {
-  "name": "Apex – Blankbogen Flugkurve",
+  "name": "Apex – Barebow Flight Path",
   "short_name": "Apex",
-  "description": "Flugkurve, Pfeilgeschwindigkeit und Abgriff für den Blankbogen",
-  "lang": "de",
+  "description": "Flight path, arrow speed and anchor-point offset (string walking) for barebow archery",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

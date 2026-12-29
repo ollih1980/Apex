@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Apex – Blankbogen Flugkurve</title>
+<title>Apex – Barebow Flight Path</title>
+<meta name="description" content="Arrow speed, flight path and string walk for barebow archers.">
 <meta name="theme-color" content="#0f141b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,15 +16,57 @@
 <style>
   :root { --bg:#0f141b; --card:#18202b; --line:#2a3646; --txt:#e6edf5; --dim:#8fa0b5; --acc:#f5b83d; --acc2:#4aa3ff; --bad:#ff6b6b; }
   * { box-sizing: border-box; }
-  body { margin:0; font-family: "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--txt); }
-  header { padding:calc(1rem + env(safe-area-inset-top)) 1.5rem .5rem; }
-  h1 { margin:0 0 .75rem; font-size:1.4rem; } h1 span { color:var(--acc); }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--txt); -webkit-tap-highlight-color:transparent; }
+  :focus-visible { outline:2px solid var(--acc2); outline-offset:2px; }
+
+  /* App bar */
+  .appbar { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:.5rem; background:rgba(15,20,27,.94); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+    padding:calc(.45rem + env(safe-area-inset-top)) calc(.75rem + env(safe-area-inset-right)) .45rem calc(.75rem + env(safe-area-inset-left)); }
+  .iconbtn { width:44px; height:44px; display:grid; place-items:center; background:transparent; border:0; color:var(--txt); border-radius:10px; cursor:pointer; }
+  .iconbtn:hover { background:var(--card); }
+  .iconbtn svg { width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; }
+  .brand { display:flex; align-items:center; gap:.6rem; min-width:0; flex:1; }
+  .brand img { width:30px; height:30px; border-radius:7px; }
+  .brand b { font-size:1.2rem; letter-spacing:.02em; }
+  .brand small { color:var(--acc); font-size:.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  /* Drawer */
+  .scrim { position:fixed; inset:0; background:rgba(0,0,0,.55); opacity:0; pointer-events:none; transition:opacity .2s; z-index:30; }
+  .scrim.on { opacity:1; pointer-events:auto; }
+  .drawer { position:fixed; top:0; bottom:0; left:0; width:min(310px,86vw); z-index:31; display:flex; flex-direction:column; background:var(--card); border-right:1px solid var(--line);
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left); transform:translateX(-100%); visibility:hidden; transition:transform .25s, visibility 0s .25s; }
+  .drawer.on { transform:none; visibility:visible; transition:transform .25s; }
+  .dr-head { display:flex; align-items:center; gap:.8rem; padding:1.1rem 1.1rem 1rem; border-bottom:1px solid var(--line); }
+  .dr-head img { width:44px; height:44px; border-radius:10px; }
+  .dr-head b { display:block; font-size:1.25rem; }
+  .dr-head span { color:var(--dim); font-size:.8rem; }
+  .menu { padding:.5rem; flex:1; overflow:auto; }
+  .menu button { display:block; width:100%; text-align:left; background:transparent; border:0; color:var(--txt); font:inherit; font-size:1rem; padding:.85rem 1rem; border-radius:10px; cursor:pointer; }
+  .menu button:hover { background:#202b3a; }
+  .menu hr { border:0; border-top:1px solid var(--line); margin:.4rem .5rem; }
+  .dr-foot { padding:.9rem 1.1rem; border-top:1px solid var(--line); color:var(--dim); font-size:.78rem; line-height:1.5; }
+
+  /* Steps: pills on desktop, bottom tab bar on phones */
+  .tabs { max-width:1250px; width:100%; margin:0 auto; padding:.9rem 1.5rem 0; }
   #nav { display:flex; gap:.5rem; flex-wrap:wrap; }
-  #nav button { background:var(--card); color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:.4rem 1rem; cursor:pointer; font-size:.9rem; }
+  #nav button { background:var(--card); color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:.4rem 1rem; cursor:pointer; font:inherit; font-size:.9rem; }
+  #nav button i { font-style:normal; font-weight:700; margin-right:.4rem; }
   #nav button.on { background:var(--acc); color:#1a1200; border-color:var(--acc); font-weight:600; }
   #nav button.done { color:var(--txt); }
-  main { display:grid; grid-template-columns: minmax(0,1fr) 280px; gap:1rem; padding:1rem 1.5rem 2rem; max-width:1250px; margin:0 auto; }
+
+  main { display:grid; grid-template-columns: minmax(0,1fr) 280px; gap:1rem; padding:1rem 1.5rem 1.5rem; max-width:1250px; width:100%; margin:0 auto; }
   @media (max-width:900px) { main { grid-template-columns:1fr; } }
+  @media (max-width:700px) {
+    main { padding:.8rem .75rem 1rem; }
+    .tabs { position:fixed; left:0; right:0; bottom:0; z-index:15; max-width:none; padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background:var(--card); border-top:1px solid var(--line); }
+    #nav { display:grid; grid-template-columns:repeat(4,1fr); gap:0; flex-wrap:nowrap; }
+    #nav button { border:0; border-radius:0; background:transparent; padding:.5rem .15rem .55rem; font-size:.68rem; line-height:1.2; display:flex; flex-direction:column; align-items:center; gap:.15rem; border-top:3px solid transparent; }
+    #nav button i { margin:0; font-size:1rem; }
+    #nav button.on { background:transparent; color:var(--acc); border-top-color:var(--acc); }
+    body { padding-bottom:4.6rem; }
+  }
+
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:1rem 1.25rem; }
   .panel { display:none; } .panel.on { display:block; }
   h2 { margin:.1rem 0 .25rem; font-size:1.15rem; } h3 { margin:1.2rem 0 .4rem; font-size:1rem; color:var(--acc); }
@@ -34,9 +77,9 @@
   input, select { background:#0f141b; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:.45rem .5rem; font-size:1rem; width:100%; }
   input:focus, select:focus { outline:2px solid var(--acc2); }
   input.bad { border-color:var(--bad); }
-  label.info span::after { content:" (nur Info)"; color:var(--dim); }
+  label.info span::after { content:" (info only)"; color:var(--dim); }
   .btns { display:flex; justify-content:space-between; margin-top:1.2rem; }
-  .btns button, .act { background:var(--acc); color:#1a1200; border:0; border-radius:8px; padding:.55rem 1.2rem; font-size:1rem; font-weight:600; cursor:pointer; }
+  .btns button, .act { background:var(--acc); color:#1a1200; border:0; border-radius:8px; padding:.55rem 1.2rem; font:inherit; font-size:1rem; font-weight:600; cursor:pointer; }
   .btns button.sec, .act.sec { background:var(--card); color:var(--txt); border:1px solid var(--line); }
   #msg { color:var(--bad); min-height:1.2rem; margin-top:.5rem; font-size:.9rem; }
   aside h3 { margin-top:0; }
@@ -49,6 +92,7 @@
   .stage { display:grid; grid-template-columns:minmax(0,1fr) 190px; gap:.8rem; align-items:start; margin-top:.8rem; }
   @media (max-width:700px) { .stage { grid-template-columns:1fr; } }
   #scene { width:100%; height:480px; display:block; border-radius:10px; border:1px solid var(--line); }
+  @media (max-width:700px) { #scene { height:360px; } }
   #faceCv { width:190px; height:190px; display:block; margin:auto; }
   .ctrl { display:flex; flex-wrap:wrap; gap:.8rem 1rem; align-items:end; }
   .ctrl label { min-width:140px; flex:1; }
@@ -56,55 +100,197 @@
   th, td { text-align:right; padding:.35rem .5rem; border-bottom:1px solid var(--line); } th:first-child, td:first-child { text-align:left; }
   th { color:var(--dim); font-weight:500; } tr.sel td { background:#22304a; }
   .note { color:var(--dim); font-size:.78rem; margin-top:.8rem; line-height:1.4; }
+
+  /* Footer */
+  .foot { margin-top:auto; text-align:center; color:var(--dim); font-size:.78rem; padding:.8rem 1rem calc(.8rem + env(safe-area-inset-bottom)); }
+  .link { background:none; border:0; padding:0; font:inherit; color:var(--acc2); cursor:pointer; text-decoration:underline; }
+
+  /* Dialogs (manual, setups, about) */
+  dialog { background:var(--card); color:var(--txt); border:1px solid var(--line); border-radius:14px; padding:0; width:min(720px, calc(100vw - 1.5rem)); max-height:calc(100vh - 3rem); max-height:calc(100dvh - 3rem); }
+  dialog[open] { display:flex; flex-direction:column; }
+  dialog::backdrop { background:rgba(0,0,0,.65); }
+  .dhead { display:flex; align-items:center; justify-content:space-between; padding:.5rem .6rem .5rem 1.25rem; border-bottom:1px solid var(--line); }
+  .dhead h2 { margin:0; font-size:1.2rem; }
+  .dbody { overflow:auto; padding:1rem 1.25rem 1.5rem; line-height:1.55; font-size:.92rem; }
+  .dbody h3 { margin:1.4rem 0 .35rem; } .dbody h3:first-child { margin-top:0; }
+  .dbody ul, .dbody ol { padding-left:1.3rem; margin:.3rem 0; } .dbody li { margin:.25rem 0; }
+  .dbody p { margin:.4rem 0; }
+  .dbody dt { font-weight:600; margin-top:.5rem; } .dbody dd { margin:0 0 0 .1rem; color:var(--dim); }
+  .about { text-align:center; } .about img { width:84px; height:84px; border-radius:18px; }
+  .about h3 { color:var(--txt); font-size:1.5rem; margin:.6rem 0 0; }
+  .about a { color:var(--acc2); }
+
+  @media (prefers-reduced-motion: reduce) { .scrim, .drawer, .drawer.on { transition:none; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>Apex · <span>Blankbogen Flugkurve & Abgriff</span></h1>
-  <div id="nav"></div>
+<header class="appbar">
+  <button class="iconbtn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <div class="brand"><img src="icons/icon-192.png" alt=""><b>Apex</b><small id="crumb"></small></div>
+  <button class="iconbtn" type="button" data-open="manual" aria-label="User manual">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>
+  </button>
 </header>
+
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="drawer" aria-label="Main menu" aria-hidden="true">
+  <div class="dr-head"><img src="icons/icon-192.png" alt=""><div><b>Apex</b><span>Barebow flight path &amp; string walk</span></div></div>
+  <div class="menu">
+    <button type="button" data-go="0">Calculator</button>
+    <button type="button" data-open="setupsDlg">My setups</button>
+    <hr>
+    <button type="button" data-open="manual">User manual</button>
+    <button type="button" data-open="manual" data-target="m-install">Install on your phone</button>
+    <button type="button" data-open="aboutDlg">About</button>
+  </div>
+  <div class="dr-foot">© 2026 Oliver Hoffmann<br>Version 1.0.0</div>
+</nav>
+
+<nav class="tabs" aria-label="Steps"><div id="nav"></div></nav>
+
 <main>
   <div class="card">
     <div id="panels"></div>
     <section class="panel" id="p3">
-      <h2>Ergebnis</h2>
-      <p class="intro">Abgriff und Aufpunkt für deine Zielentfernung. Du kannst Abgriff und Aufpunkt danach von Hand ändern und siehst sofort, wo der Pfeil einschlägt.</p>
+      <h2>Result</h2>
+      <p class="intro">String walk and aiming point for your target distance. You can change both by hand afterwards and immediately see where the arrow hits.</p>
       <div class="ctrl">
-        <label><span>Zielentfernung (m)</span><input id="dist" type="number" value="30" min="5" max="100" step="1"></label>
-        <label><span>Auflage</span>
-          <select id="face"><option value="122">122 cm (Feld/Outdoor)</option><option value="80">80 cm</option><option value="40">40 cm (Halle)</option></select></label>
-        <label><span>Eigener Abgriff (mm unter Ausgangsposition)</span><input id="grip" type="number" value="0" min="-20" max="150" step="0.5"></label>
-        <label><span>Aufpunkt unter Mitte (cm, negativ = darüber)</span><input id="gapAim" type="number" value="0" min="-600" max="300" step="1"></label>
+        <label><span>Target distance (m)</span><input id="dist" type="number" value="30" min="5" max="100" step="1"></label>
+        <label><span>Target face</span>
+          <select id="face"><option value="122">122 cm (field/outdoor)</option><option value="80">80 cm</option><option value="40">40 cm (indoor)</option></select></label>
+        <label><span>Own string walk (mm below reference position)</span><input id="grip" type="number" value="0" min="-20" max="150" step="0.5"></label>
+        <label><span>Aiming point below center (cm, negative = above)</span><input id="gapAim" type="number" value="0" min="-600" max="300" step="1"></label>
       </div>
       <div class="ctrl" style="margin-top:.8rem">
-        <button class="act" id="fire" type="button">Schuss</button>
-        <button class="act sec" id="opt" type="button">Optimum setzen</button>
+        <button class="act" id="fire" type="button">Shoot</button>
+        <button class="act sec" id="opt" type="button">Set optimum</button>
       </div>
       <div class="hero" id="hero"></div>
       <div class="stage"><canvas id="scene"></canvas><div><canvas id="faceCv" width="190" height="190"></canvas><div id="faceTxt" class="note" style="text-align:center"></div></div></div>
-      <h3>Entfernungstabelle (Optimum für jede Entfernung)</h3>
+      <h3>Distance table (optimum for each distance)</h3>
       <div id="table"></div>
-      <p class="note">Höhen in der Skizze überhöht. Modell: Energiebilanz des Bogens (Zuggewicht × Weg × Kurvenfaktor × Wirkungsgrad), Schwerkraft und quadratischer Luftwiderstand, kein Wind. Eingaben mit „Schätzwert“ (Wirkungsgrad, Ersatzmassen, Luftwiderstand, Körperproportionen) am besten über Chrony-Messung und eigene Treffpunkte nachjustieren – dann rechnet die App mit deinen Werten statt mit Annahmen.</p>
+      <p class="note">Heights in the sketch are exaggerated. Model: energy balance of the bow (draw weight × power stroke × curve factor × efficiency), gravity and quadratic air drag, no wind. Inputs marked “estimate” (efficiency, equivalent masses, drag, body proportions) are best refined with a chronograph measurement and your own hit points – the app then calculates with your values instead of assumptions.</p>
     </section>
-    <div id="msg"></div>
-    <div class="btns"><button class="sec" id="back" type="button">Zurück</button><button id="next" type="button">Weiter</button></div>
+    <div id="msg" role="alert"></div>
+    <div class="btns"><button class="sec" id="back" type="button">Back</button><button id="next" type="button">Next</button></div>
   </div>
-  <aside class="card">
-    <h3>Zwischenstand</h3><div id="live"></div>
-    <h3 style="margin-top:1.4rem">Setups</h3>
-    <label><span>Name</span><input id="setupName" type="text" maxlength="40" placeholder="z. B. Mein Bogen 38 lbs"></label>
-    <div class="ctrl" style="margin-top:.5rem"><button class="act" id="setupSave" type="button">Speichern</button></div>
-    <label style="margin-top:.8rem"><span>Gespeichert</span><select id="setupList"></select></label>
-    <div class="ctrl" style="margin-top:.5rem"><button class="act sec" id="setupLoad" type="button">Laden</button><button class="act sec" id="setupDel" type="button">Löschen</button></div>
-    <div id="setupMsg" class="note"></div>
-  </aside>
+  <aside class="card"><h3>Summary</h3><div id="live"></div></aside>
 </main>
+
+<footer class="foot">© 2026 Oliver Hoffmann · Apex 1.0.0 · <button class="link" type="button" data-open="aboutDlg">About</button></footer>
+
+<dialog id="setupsDlg" aria-labelledby="setupsTitle">
+  <div class="dhead"><h2 id="setupsTitle">My setups</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dbody">
+    <label><span>Name</span><input id="setupName" type="text" maxlength="40" placeholder="e.g. My bow 38 lbs"></label>
+    <div class="ctrl" style="margin-top:.5rem"><button class="act" id="setupSave" type="button">Save current values</button></div>
+    <label style="margin-top:1rem"><span>Saved setups</span><select id="setupList"></select></label>
+    <div class="ctrl" style="margin-top:.5rem"><button class="act sec" id="setupLoad" type="button">Load</button><button class="act sec" id="setupDel" type="button">Delete</button></div>
+    <h3>Backup &amp; transfer</h3>
+    <div class="ctrl"><button class="act sec" id="setupExport" type="button">Export to file</button><button class="act sec" id="setupImport" type="button">Import from file</button></div>
+    <input id="setupFile" type="file" accept="application/json,.json" hidden>
+    <div id="setupMsg" class="note" role="status"></div>
+    <p class="note">Setups are stored only on this device, in this browser or installed app. The installed app and the browser have separate storage – use export and import to move setups between them or to make a backup.</p>
+  </div>
+</dialog>
+
+<dialog id="aboutDlg" aria-labelledby="aboutTitle">
+  <div class="dhead"><h2 id="aboutTitle">About</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dbody about">
+    <img src="icons/icon-192.png" alt="">
+    <h3>Apex</h3>
+    <p>Barebow flight path &amp; string walk calculator</p>
+    <p>Version 1.0.0</p>
+    <p>Created by <b>Oliver Hoffmann</b></p>
+    <p>© 2026 Oliver Hoffmann. All rights reserved.</p>
+    <p><a href="https://github.com/ollih1980/Apex" target="_blank" rel="noopener noreferrer">github.com/ollih1980/Apex</a></p>
+    <p class="note">Apex runs entirely on your device. Your inputs and setups are never sent anywhere and no tracking is used. All results are model estimates meant as a training aid, provided without warranty. Always shoot on a safe range.</p>
+  </div>
+</dialog>
+
+<dialog id="manual" aria-labelledby="manualTitle">
+  <div class="dhead"><h2 id="manualTitle">User manual</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dbody">
+    <h3>What Apex does</h3>
+    <p>Apex calculates the speed and flight path of your arrow from your bow, arrow and body data. It tells you the <b>string walk</b> (or the <b>gap</b>) you need to hit the center at any distance, and shows the flight in slow motion. Everything is calculated on your device. Wind is not modelled.</p>
+
+    <h3>Quick start</h3>
+    <ol>
+      <li>Fill in <b>1 · Bow</b>, <b>2 · Arrow</b> and <b>3 · Archer &amp; environment</b>. Use the tabs or <i>Next</i>. All masses are in grain (gr), draw weight in lbs, lengths in inches, brace height in cm.</li>
+      <li>Open <b>4 · Result</b> and enter your target distance and target face. Apex fills in the string walk and gap that put the arrow in the center.</li>
+      <li>Press <b>Shoot</b> to watch the flight, or change the string walk / aiming point and see where the arrow lands.</li>
+      <li>Compare with real shots and calibrate the model (see below).</li>
+    </ol>
+    <p>Fields with an <i>estimate</i> hint can stay at their defaults at first. A field with a red border contains an invalid value; the message appears below the form.</p>
+
+    <h3>1 · Bow</h3>
+    <dl>
+      <dt>Draw weight at 28″</dt><dd>The weight printed on the limb. It has the biggest influence on speed.</dd>
+      <dt>Measured draw weight (optional)</dt><dd>Weight measured with a scale at <i>your</i> draw length. If empty, Apex uses the weight at 28″ plus 2 lbs for every extra inch.</dd>
+      <dt>Draw length AMO</dt><dd>Nock groove to grip pivot point + 1¾″.</dd>
+      <dt>Brace height</dt><dd>Grip pivot point to string. Together with draw length it sets the power stroke.</dd>
+      <dt>Curve factor, string mass, limb equivalent mass, efficiency</dt><dd>Estimates of how much energy the bow stores and passes on. Leave them unless you have better data; a chronograph measurement (step 2) replaces the efficiency estimate.</dd>
+      <dt>Tiller</dt><dd>Information only. It does not change the calculation.</dd>
+    </dl>
+
+    <h3>2 · Arrow</h3>
+    <dl>
+      <dt>Length, shaft weight (gr/″), point, insert, nock, wrap</dt><dd>Add up to the arrow mass. Heavier arrows are slower but keep their energy better. The FOC is shown in the summary.</dd>
+      <dt>Shaft diameter and fletching</dt><dd>Determine air drag. Choose a fletching preset or enter your own values.</dd>
+      <dt>Drag factor</dt><dd>1.0 is the model estimate. Raise or lower it until the calculated hit height at 50–70 m matches what you see.</dd>
+      <dt>Measured speed (optional)</dt><dd>Chronograph value for exactly this arrow, in m/s. It replaces the calculated speed.</dd>
+      <dt>Spine</dt><dd>Information only.</dd>
+    </dl>
+
+    <h3>3 · Archer &amp; environment</h3>
+    <p>Enter your <b>body height</b>. Apex estimates your eye height and the distance between your eye and the arrow from it. The <b>target center height</b> is 1.30 m for WA targets. Temperature and altitude only change the air density slightly.</p>
+
+    <h3>4 · Result</h3>
+    <dl>
+      <dt>String walk</dt><dd>How many millimetres below your reference position (fingers at the nock) the string fingers sit so that the arrow tip points at the center.</dd>
+      <dt>Gap</dt><dd>With fingers at the nock: how far below or above the target center you hold the arrow tip.</dd>
+      <dt>Point-on</dt><dd>The longest distance for which a string walk is possible. Beyond it you need a gap instead.</dd>
+      <dt>Launch angle, flight time, speed at target</dt><dd>Direct results of the trajectory calculation.</dd>
+      <dt>Hit deviation</dt><dd>Where the arrow lands with the string walk and aiming point currently entered, and which ring it hits.</dd>
+      <dt>Distance table</dt><dd>The optimum values for common distances at a glance.</dd>
+    </dl>
+    <p><b>Own string walk</b> and <b>Aiming point</b> let you test values by hand. <b>Set optimum</b> puts the calculated values back. Heights in the sketch are exaggerated so the curve is visible.</p>
+
+    <h3>Calibrating the model</h3>
+    <ul>
+      <li><b>Your real string walk:</b> in step 3 enter the string walk (mm) you really use and the distance (m) at which you use it. Apex adjusts the eye-to-arrow distance so the model matches. This is the most sensitive value: a small change moves the result by several millimetres.</li>
+      <li><b>Chronograph:</b> enter the measured speed in step 2. The efficiency is calibrated to it.</li>
+      <li><b>Long distance:</b> adjust the drag factor until the hit height at 50–70 m fits.</li>
+    </ul>
+
+    <h3>Setups &amp; backup</h3>
+    <p>Open <b>My setups</b> in the menu to save the current values under a name, load or delete them. <b>Export</b> writes all setups to a file <code>apex-setups.json</code>; <b>Import</b> reads such a file and replaces setups with the same name. Setups are stored only on your device. If you clear the browser data they are gone, so export a backup from time to time.</p>
+
+    <h3 id="m-install">Install on your phone</h3>
+    <ul>
+      <li><b>iPhone / iPad:</b> open the page in Safari, tap Share, then <i>Add to Home Screen</i>.</li>
+      <li><b>Android:</b> open the page in Chrome, open the menu and choose <i>Install app</i> or <i>Add to Home screen</i>.</li>
+      <li><b>Computer:</b> in Chrome or Edge use the install icon in the address bar.</li>
+    </ul>
+    <p>After the first start Apex also works offline. The installed app and the browser keep separate setups – use export and import to move them. New versions load automatically; close and reopen the app once or twice to get an update.</p>
+
+    <h3>Good to know</h3>
+    <ul>
+      <li>Results are model estimates. Check them against real shots and calibrate.</li>
+      <li>Wind, bow tuning, nocking-point height and release quality are not modelled.</li>
+      <li>Always shoot on a safe range.</li>
+    </ul>
+  </div>
+</dialog>
+
 <script src="physics.js"></script>
 <script src="scene.js"></script>
+<script src="archer.js"></script>
 <script src="app.js"></script>
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
-
 </body>
 </html>

@@ -1,5 +1,5 @@
 'use strict';
-// Szene: Landschaft, Schütze, Scheibe, Flugbahn. Nutzt die globalen Variablen state/anim/ringColor aus app.js.
+// Scene: landscape, archer, target, trajectory. Uses the globals state/anim/ringColor from app.js.
 
 function drawArrow(ctx, x, y, dx, dy, len) {
   const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
@@ -58,13 +58,13 @@ function drawScene() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const path = sh.path;
   let apex = 0; for (const q of path) if (q.y > apex) apex = q.y;
-  const maxY = Math.max(2.3, apex * 1.15, G.he + 0.35, th + R + 0.2);
-  const gy = h - 46, sc = (gy - 12) / maxY;
-  const mL = Math.min(0.85 * sc, w * 0.2), xs = (w - mL - 60) / D;
+  const maxY = Math.max(2.6, apex * 1.15, G.he + 0.9, th + R + 0.2);
+  const gy = h - 46, sc = Math.min((gy - 12) / maxY, 0.4 * w / 1.3);   // the archer needs about 1.3 m of width
+  const mL = 1.3 * sc, xs = (w - mL - 60) / D;
   const sx = x => mL + x * xs, sy = y => gy - y * sc;
   const rel = anim.mode !== 'idle';
 
-  // Himmel, Sonne, Wolken
+  // Sky, sun, clouds
   let g = ctx.createLinearGradient(0, 0, 0, gy);
   g.addColorStop(0, '#12306a'); g.addColorStop(0.55, '#4f86c6'); g.addColorStop(1, '#c4dff0');
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, gy);
@@ -73,12 +73,12 @@ function drawScene() {
   ctx.fillStyle = g; ctx.fillRect(w - 190, 0, 190, 160);
   cloud(ctx, w * 0.22, 70, 1); cloud(ctx, w * 0.52, 46, 1.3); cloud(ctx, w * 0.78, 110, 0.8);
 
-  // Hügel und Bäume
+  // Hills and trees
   hills(ctx, w, gy, 26, 26, 0.012, 1, '#7fa2bf');
   hills(ctx, w, gy, 6, 22, 0.02, 3, '#4f8157');
   [[0.06, 78], [0.11, 56], [0.34, 64], [0.47, 48], [0.63, 70], [0.74, 52], [0.92, 84], [0.97, 60]].forEach(([f, hh], i) => tree(ctx, w * f, gy - 2, hh, i % 2 ? '#2f6b3a' : '#255a31'));
 
-  // Rasen mit Mähstreifen
+  // Lawn with mowing stripes
   g = ctx.createLinearGradient(0, gy, 0, h); g.addColorStop(0, '#46913f'); g.addColorStop(1, '#1d4a21');
   ctx.fillStyle = g; ctx.fillRect(0, gy, w, h - gy);
   const tick = D <= 20 ? 2 : D <= 50 ? 5 : 10;
@@ -86,7 +86,7 @@ function drawScene() {
   ctx.font = '11px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#e4f1e2'; ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1;
   for (let d = 0; d <= D; d += tick) { ctx.beginPath(); ctx.moveTo(sx(d), gy); ctx.lineTo(sx(d), gy + 6); ctx.stroke(); ctx.fillText(d + ' m', sx(d), gy + 20); }
 
-  // Scheibe: Strohballen, Ständer, Auflage (Seitenansicht)
+  // Target: straw boss, stand, face (side view)
   const xt = sx(D), tb = Math.max(0, th - R - 0.15), tt = th + R + 0.15;
   ctx.strokeStyle = '#5a4630'; ctx.lineWidth = 4; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(xt + 8, sy(tb) + 4); ctx.lineTo(xt - 6, gy + 8); ctx.moveTo(xt + 16, sy(tb) + 4); ctx.lineTo(xt + 30, gy + 8); ctx.stroke();
@@ -101,45 +101,12 @@ function drawScene() {
   }
   ctx.fillStyle = '#fff'; ctx.font = '12px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(D + ' m', xt + 10, sy(tt) - 8);
 
-  // Schütze (Seitenansicht)
-  const u = sc, xb = sx(0), hb = sh.h0, bx = xb - 0.5 * u, xn = bx + 0.11 * u;
-  const SHIRT = '#3a6ea5', PANTS = '#2b3445', SKIN = '#e6bf9b';
+  // Archer
   const stroke = (pts, col, wd) => { ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); };
   const disc = (x, y, r, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); };
-  const shoulder = [bx + 0.01 * u, sy(G.he - 0.3)], hip = [bx, sy(0.92)], head = [bx + 0.03 * u, sy(G.he - 0.02)];
-  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(bx + 0.1 * u, gy + 9, 0.34 * u, 6, 0, 0, Math.PI * 2); ctx.fill();
-  stroke([hip, [bx - 0.1 * u, sy(0.06)]], PANTS, 0.1 * u);
-  stroke([hip, [bx + 0.15 * u, sy(0.06)]], '#374157', 0.1 * u);
-  ctx.fillStyle = '#17181c';
-  ctx.beginPath(); ctx.ellipse(bx - 0.07 * u, gy + 1, 0.1 * u, 0.04 * u, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(bx + 0.19 * u, gy + 1, 0.1 * u, 0.04 * u, 0, 0, Math.PI * 2); ctx.fill();
-  stroke([[bx, sy(0.97)], shoulder], SHIRT, 0.21 * u);
-  stroke([shoulder, [bx + 0.02 * u, sy(G.he - 0.1)]], SKIN, 0.06 * u);
-  // Zugarm
-  const hand = rel ? [bx - 0.42 * u, sy(hb - 0.02)] : [xn, sy(hb)];
-  stroke([shoulder, [bx - 0.28 * u, sy(hb - 0.07)], hand], SHIRT, 0.07 * u);
-  disc(hand[0], hand[1], 0.035 * u, SKIN);
-  // Kopf
-  disc(head[0], head[1], 0.095 * u, SKIN);
-  ctx.fillStyle = '#4a3426'; ctx.beginPath(); ctx.arc(head[0], head[1], 0.1 * u, Math.PI * 0.95, Math.PI * 1.95); ctx.closePath(); ctx.fill();
-  disc(head[0] + 0.05 * u, head[1] - 0.005 * u, Math.max(1.5, 0.012 * u), '#1c1c1c');
-  // Bogenarm
-  stroke([shoulder, [(shoulder[0] + xb) / 2, (shoulder[1] + sy(hb)) / 2]], SHIRT, 0.08 * u);
-  stroke([[(shoulder[0] + xb) / 2, (shoulder[1] + sy(hb)) / 2], [xb, sy(hb)]], SKIN, 0.065 * u);
+  drawArcher(ctx, { u: sc, sy, xb: sx(0), hb: sh.h0, he: G.he, rel, gy });
 
-  // Bogen
-  const T = [xb - 0.12 * u, sy(hb + 0.55)], B = [xb - 0.12 * u, sy(hb - 0.55)];
-  ctx.lineCap = 'round';
-  for (const [col, wd] of [['#171b22', 6], ['#d4a64a', 1.8]]) {
-    ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.beginPath(); ctx.moveTo(T[0], T[1]);
-    ctx.quadraticCurveTo(xb + 0.1 * u, sy(hb + 0.25), xb + 0.07 * u, sy(hb)); ctx.quadraticCurveTo(xb + 0.1 * u, sy(hb - 0.25), B[0], B[1]); ctx.stroke();
-  }
-  stroke([[xb + 0.075 * u, sy(hb + 0.13)], [xb + 0.075 * u, sy(hb - 0.13)]], '#c94f4f', 9);
-  ctx.strokeStyle = '#f2f2f2'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(T[0], T[1]); if (!rel) ctx.lineTo(xn, sy(hb)); ctx.lineTo(B[0], B[1]); ctx.stroke();
-  disc(xb, sy(hb), 0.04 * u, SKIN);
-  if (!rel) drawArrow(ctx, xb + 0.22 * u, sy(hb), 1, 0, xb + 0.22 * u - xn);
-
-  // Flugbahn
+  // Trajectory
   const P = path.map(q => [sx(q.x), sy(q.y)]);
   let n = P.length - 1;
   if (anim.mode === 'run') { n = 0; while (n < path.length - 1 && path[n + 1].t <= anim.t) n++; }
@@ -155,7 +122,7 @@ function drawScene() {
   } else {
     ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 10; stroke(P, '#ffd166', 2.6); ctx.shadowBlur = 0;
   }
-  // Zeitmarken
+  // Time marks
   const total = path[path.length - 1].t, dtm = total < 0.8 ? 0.1 : total < 2 ? 0.25 : 0.5;
   ctx.font = '10px "Segoe UI", sans-serif'; ctx.textAlign = 'center';
   for (let tk = dtm, i = 0; tk < total - dtm / 2; tk += dtm) {
@@ -172,5 +139,5 @@ function drawScene() {
       for (const r of [7, 13]) { ctx.beginPath(); ctx.arc(P[n][0], P[n][1], r, 0, Math.PI * 2); ctx.stroke(); }
     }
   }
-  chip(ctx, 'Abschuss ' + sh.ang.toFixed(2) + '° · Scheitel ' + apex.toFixed(2) + ' m · Höhen überhöht', 10, 10);
+  chip(ctx, 'Launch ' + sh.ang.toFixed(2) + '° · Apex ' + apex.toFixed(2) + ' m · Heights exaggerated', 10, 10);
 }

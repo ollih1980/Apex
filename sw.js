@@ -1,7 +1,7 @@
-// Erhöhe die Versionsnummer bei jeder Änderung an den Dateien, damit Geräte die neue Fassung laden.
-const CACHE = 'apex-v1';
+// Bump the version number whenever any file changes, so devices pick up the new version.
+const CACHE = 'apex-v2';
 const FILES = [
-  './', 'index.html', 'physics.js', 'scene.js', 'app.js', 'manifest.webmanifest',
+  './', 'index.html', 'physics.js', 'scene.js', 'archer.js', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
 
@@ -17,7 +17,7 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Cache zuerst, bei Fehlen aus dem Netz. Nur Anfragen an die eigene Domain.
+// Cache first, fall back to the network. Same-origin requests only.
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;

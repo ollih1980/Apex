@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Apex – Blankbogen Flugkurve</title>
+<meta name="theme-color" content="#0f141b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Apex">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+  :root { --bg:#0f141b; --card:#18202b; --line:#2a3646; --txt:#e6edf5; --dim:#8fa0b5; --acc:#f5b83d; --acc2:#4aa3ff; --bad:#ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--txt); }
+  header { padding:calc(1rem + env(safe-area-inset-top)) 1.5rem .5rem; }
+  h1 { margin:0 0 .75rem; font-size:1.4rem; } h1 span { color:var(--acc); }
+  #nav { display:flex; gap:.5rem; flex-wrap:wrap; }
+  #nav button { background:var(--card); color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:.4rem 1rem; cursor:pointer; font-size:.9rem; }
+  #nav button.on { background:var(--acc); color:#1a1200; border-color:var(--acc); font-weight:600; }
+  #nav button.done { color:var(--txt); }
+  main { display:grid; grid-template-columns: minmax(0,1fr) 280px; gap:1rem; padding:1rem 1.5rem 2rem; max-width:1250px; margin:0 auto; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:1rem 1.25rem; }
+  .panel { display:none; } .panel.on { display:block; }
+  h2 { margin:.1rem 0 .25rem; font-size:1.15rem; } h3 { margin:1.2rem 0 .4rem; font-size:1rem; color:var(--acc); }
+  .intro { color:var(--dim); margin:.1rem 0 1rem; font-size:.9rem; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:.9rem 1.2rem; }
+  label { display:flex; flex-direction:column; font-size:.85rem; gap:.2rem; }
+  label small { color:var(--dim); font-size:.75rem; line-height:1.25; }
+  input, select { background:#0f141b; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:.45rem .5rem; font-size:1rem; width:100%; }
+  input:focus, select:focus { outline:2px solid var(--acc2); }
+  input.bad { border-color:var(--bad); }
+  label.info span::after { content:" (nur Info)"; color:var(--dim); }
+  .btns { display:flex; justify-content:space-between; margin-top:1.2rem; }
+  .btns button, .act { background:var(--acc); color:#1a1200; border:0; border-radius:8px; padding:.55rem 1.2rem; font-size:1rem; font-weight:600; cursor:pointer; }
+  .btns button.sec, .act.sec { background:var(--card); color:var(--txt); border:1px solid var(--line); }
+  #msg { color:var(--bad); min-height:1.2rem; margin-top:.5rem; font-size:.9rem; }
+  aside h3 { margin-top:0; }
+  .kv { display:flex; justify-content:space-between; gap:.5rem; padding:.28rem 0; border-bottom:1px solid var(--line); font-size:.88rem; }
+  .kv b { text-align:right; } .kv span { color:var(--dim); }
+  .hero { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:.8rem; margin:.8rem 0; }
+  .hero div { background:#0f141b; border:1px solid var(--line); border-radius:10px; padding:.7rem .9rem; }
+  .hero em { display:block; font-style:normal; color:var(--dim); font-size:.78rem; }
+  .hero strong { font-size:1.5rem; color:var(--acc); } .hero small { color:var(--dim); display:block; font-size:.75rem; margin-top:.2rem; }
+  .stage { display:grid; grid-template-columns:minmax(0,1fr) 190px; gap:.8rem; align-items:start; margin-top:.8rem; }
+  @media (max-width:700px) { .stage { grid-template-columns:1fr; } }
+  #scene { width:100%; height:480px; display:block; border-radius:10px; border:1px solid var(--line); }
+  #faceCv { width:190px; height:190px; display:block; margin:auto; }
+  .ctrl { display:flex; flex-wrap:wrap; gap:.8rem 1rem; align-items:end; }
+  .ctrl label { min-width:140px; flex:1; }
+  table { width:100%; border-collapse:collapse; font-size:.85rem; margin-top:.4rem; }
+  th, td { text-align:right; padding:.35rem .5rem; border-bottom:1px solid var(--line); } th:first-child, td:first-child { text-align:left; }
+  th { color:var(--dim); font-weight:500; } tr.sel td { background:#22304a; }
+  .note { color:var(--dim); font-size:.78rem; margin-top:.8rem; line-height:1.4; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Apex · <span>Blankbogen Flugkurve & Abgriff</span></h1>
+  <div id="nav"></div>
+</header>
+<main>
+  <div class="card">
+    <div id="panels"></div>
+    <section class="panel" id="p3">
+      <h2>Ergebnis</h2>
+      <p class="intro">Abgriff und Aufpunkt für deine Zielentfernung. Du kannst Abgriff und Aufpunkt danach von Hand ändern und siehst sofort, wo der Pfeil einschlägt.</p>
+      <div class="ctrl">
+        <label><span>Zielentfernung (m)</span><input id="dist" type="number" value="30" min="5" max="100" step="1"></label>
+        <label><span>Auflage</span>
+          <select id="face"><option value="122">122 cm (Feld/Outdoor)</option><option value="80">80 cm</option><option value="40">40 cm (Halle)</option></select></label>
+        <label><span>Eigener Abgriff (mm unter Ausgangsposition)</span><input id="grip" type="number" value="0" min="-20" max="150" step="0.5"></label>
+        <label><span>Aufpunkt unter Mitte (cm, negativ = darüber)</span><input id="gapAim" type="number" value="0" min="-600" max="300" step="1"></label>
+      </div>
+      <div class="ctrl" style="margin-top:.8rem">
+        <button class="act" id="fire" type="button">Schuss</button>
+        <button class="act sec" id="opt" type="button">Optimum setzen</button>
+      </div>
+      <div class="hero" id="hero"></div>
+      <div class="stage"><canvas id="scene"></canvas><div><canvas id="faceCv" width="190" height="190"></canvas><div id="faceTxt" class="note" style="text-align:center"></div></div></div>
+      <h3>Entfernungstabelle (Optimum für jede Entfernung)</h3>
+      <div id="table"></div>
+      <p class="note">Höhen in der Skizze überhöht. Modell: Energiebilanz des Bogens (Zuggewicht × Weg × Kurvenfaktor × Wirkungsgrad), Schwerkraft und quadratischer Luftwiderstand, kein Wind. Eingaben mit „Schätzwert“ (Wirkungsgrad, Ersatzmassen, Luftwiderstand, Körperproportionen) am besten über Chrony-Messung und eigene Treffpunkte nachjustieren – dann rechnet die App mit deinen Werten statt mit Annahmen.</p>
+    </section>
+    <div id="msg"></div>
+    <div class="btns"><button class="sec" id="back" type="button">Zurück</button><button id="next" type="button">Weiter</button></div>
+  </div>
+  <aside class="card">
+    <h3>Zwischenstand</h3><div id="live"></div>
+    <h3 style="margin-top:1.4rem">Setups</h3>
+    <label><span>Name</span><input id="setupName" type="text" maxlength="40" placeholder="z. B. Mein Bogen 38 lbs"></label>
+    <div class="ctrl" style="margin-top:.5rem"><button class="act" id="setupSave" type="button">Speichern</button></div>
+    <label style="margin-top:.8rem"><span>Gespeichert</span><select id="setupList"></select></label>
+    <div class="ctrl" style="margin-top:.5rem"><button class="act sec" id="setupLoad" type="button">Laden</button><button class="act sec" id="setupDel" type="button">Löschen</button></div>
+    <div id="setupMsg" class="note"></div>
+  </aside>
+</main>
+<script src="physics.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+
+</body>
+</html>

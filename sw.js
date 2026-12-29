@@ -1,4 +1,4 @@
-﻿// Bump the version number whenever any file changes, so devices pick up the new version.
+// Bump the version number whenever any file changes, so devices pick up the new version.
 const CACHE = 'apex-v4';
 const FILES = [
   './', 'index.html', 'physics.js', 'scene.js', 'archer.js', 'app.js', 'manifest.webmanifest',

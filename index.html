@@ -350,8 +350,14 @@
     <div class="ctrl"><button class="act sec" id="setupExport" type="button">Export configs</button><button class="act sec" id="setupBackup" type="button">Full backup</button><button class="act sec" id="setupImport" type="button">Import / restore</button></div>
     <p class="note">Export configs saves only your bow and arrow configs. Full backup also saves the stars (defaults), the tuning log and the scoring log. Import / restore reads either file.</p>
     <input id="setupFile" type="file" accept="application/json,.json" hidden>
+    <div id="gdBox" hidden>
+      <h3>Google Drive sync</h3>
+      <div class="ctrl"><button class="act" id="gdSync" type="button">Sync with Google Drive</button><button class="act sec" id="gdOut" type="button" hidden>Disconnect</button></div>
+      <p class="note">Sign in with Google to keep your configs, stars, tuning log and scoring log in your own Google Drive and to use them on several devices. Sync merges both sides and uploads the result; a config you delete here is not removed on other devices. BareboWorks can only access its own hidden file, no other files in your Drive.</p>
+      <div id="gdMsg" class="note" role="status"></div>
+    </div>
     <div id="setupMsg" class="note" role="status"></div>
-    <p class="note">Configs are stored only on this device, in this browser or installed app. The installed app and the browser have separate storage – use export and import to move configs between them or to make a backup. Files from earlier versions (combined setups) can be imported, too.</p>
+    <p class="note">Configs are stored on this device, in this browser or installed app (and in your Google Drive if you use the sync). The installed app and the browser have separate storage – use export and import to move configs between them or to make a backup. Files from earlier versions (combined setups) can be imported, too.</p>
   </div>
 </dialog>
 
@@ -365,7 +371,7 @@
     <p>Created by <b>Oliver Hoffmann</b></p>
     <p>© 2026 Oliver Hoffmann. All rights reserved.</p>
     <p><a href="https://github.com/ollih1980/BareboWorks" target="_blank" rel="noopener noreferrer">github.com/ollih1980/BareboWorks</a></p>
-    <p class="note">BareboWorks runs entirely on your device. Your inputs and setups are never sent anywhere and no tracking is used. All results are model estimates meant as a training aid, provided without warranty. Always shoot on a safe range.</p>
+    <p class="note">BareboWorks runs entirely on your device. Your inputs and setups are never sent anywhere and no tracking is used. Only if you choose Google Drive sync, your backup is stored in your own Google Drive. All results are model estimates meant as a training aid, provided without warranty. Always shoot on a safe range.</p>
   </div>
 </dialog>
 
@@ -706,6 +712,7 @@
 <script src="arrow.js"></script>
 <script src="scoring.js"></script>
 <script src="drawlen.js"></script>
+<script src="gdrive.js"></script>
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>

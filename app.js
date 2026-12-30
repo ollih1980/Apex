@@ -854,12 +854,14 @@ function exportSetups() {
 }
 
 // Full backup: configs, defaults (stars), tuning log and scoring log in one file
+function buildBackup() {
+  return { app: 'apex', version: 3, backup: true, bows: loadList('bow'), arrows: loadList('arrow'), defaults: { bow: getDefault('bow'), arrow: getDefault('arrow') }, tuning: tuneLoadAll(), scores: scLoadAll() };
+}
 function exportBackup() {
-  const bows = loadList('bow'), arrows = loadList('arrow'), tuning = tuneLoadAll(), scores = scLoadAll();
-  if (!(bows.length + arrows.length + tuning.length + scores.length)) { setupMsg('Nothing to back up.'); return; }
-  downloadJson({ app: 'apex', version: 3, backup: true, bows, arrows, defaults: { bow: getDefault('bow'), arrow: getDefault('arrow') }, tuning, scores },
-    'apex-backup-' + new Date().toISOString().slice(0, 10) + '.json');
-  setupMsg('Backup saved: ' + bows.length + ' bow and ' + arrows.length + ' arrow config(s), ' + tuning.length + ' tuning and ' + scores.length + ' scoring session(s).');
+  const b = buildBackup();
+  if (!(b.bows.length + b.arrows.length + b.tuning.length + b.scores.length)) { setupMsg('Nothing to back up.'); return; }
+  downloadJson(b, 'apex-backup-' + new Date().toISOString().slice(0, 10) + '.json');
+  setupMsg('Backup saved: ' + b.bows.length + ' bow and ' + b.arrows.length + ' arrow config(s), ' + b.tuning.length + ' tuning and ' + b.scores.length + ' scoring session(s).');
 }
 
 // Accepts only known fields of the given kind with valid values; everything else in an imported file is ignored.
@@ -910,27 +912,35 @@ function mergeSessions(saved, incoming, max) {
 async function importSetups(file) {
   if (!file) return;
   if (file.size > MAX_IMPORT_BYTES) { setupMsg('File is too large.'); return; }
-  let data, incoming;
-  try { data = JSON.parse(await file.text()); incoming = sanitizeImport(data) || { bow: [], arrow: [] }; } catch (e) { incoming = null; }
+  let data = null;
+  try { data = JSON.parse(await file.text()); } catch (e) { /* not JSON: applyImport reports it */ }
+  applyImport(data, ' imported. Configs and sessions with the same name or id were replaced.');
+}
+
+// Merges parsed backup data into the saved data; returns false when nothing valid was found or saving failed
+function applyImport(data, doneText) {
+  let incoming;
+  try { incoming = sanitizeImport(data) || { bow: [], arrow: [] }; } catch (e) { incoming = null; }
   const part = key => (data && typeof data === 'object' && !Array.isArray(data) ? data[key] : null);
   const tuning = incoming ? tuneClean(part('tuning')) : [], scores = incoming ? scClean(part('scores')) : [];
-  if (!incoming || !(incoming.bow.length + incoming.arrow.length + tuning.length + scores.length)) { setupMsg('No valid data found in this file.'); return; }
+  if (!incoming || !(incoming.bow.length + incoming.arrow.length + tuning.length + scores.length)) { setupMsg('No valid data found in this file.'); return false; }
   for (const kind of ['bow', 'arrow']) {
     const list = loadList(kind);
     for (const s of incoming[kind]) {
       const i = list.findIndex(x => x.name === s.name);
       if (i >= 0) list[i] = s; else list.push(s);
     }
-    if (!saveList(kind, list)) return;
+    if (!saveList(kind, list)) return false;
     const d = part('defaults') && part('defaults')[kind];   // default (star) of a full backup
     if (typeof d === 'string' && list.some(s => s.name === d)) setDefault(kind, d);
   }
-  if (tuning.length && !tuneSaveAll(mergeSessions(tuneLoadAll(), tuning, TUNE_MAX_SESSIONS))) return;
-  if (scores.length && !scSaveAll(mergeSessions(scLoadAll(), scores, SC_MAX_SESSIONS))) return;
+  if (tuning.length && !tuneSaveAll(mergeSessions(tuneLoadAll(), tuning, TUNE_MAX_SESSIONS))) return false;
+  if (scores.length && !scSaveAll(mergeSessions(scLoadAll(), scores, SC_MAX_SESSIONS))) return false;
   refreshSetups({ bow: incoming.bow[0] && incoming.bow[0].name, arrow: incoming.arrow[0] && incoming.arrow[0].name });
   setupMsg(incoming.bow.length + ' bow and ' + incoming.arrow.length + ' arrow config(s)'
     + (tuning.length || scores.length ? ', ' + tuning.length + ' tuning and ' + scores.length + ' scoring session(s)' : '')
-    + ' imported. Configs and sessions with the same name or id were replaced.');
+    + doneText);
+  return true;
 }
 
 // ---------- Menu and dialogs ----------

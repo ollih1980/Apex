@@ -174,6 +174,22 @@
   [hidden] { display:none !important; }
   .home { max-width:1250px; width:100%; margin:0 auto; padding:1rem 1.5rem 1.5rem; }
   @media (max-width:700px) { .home { padding:.8rem .75rem 1rem; } }
+  /* Phones: compact app bar, config rows as grid (select + Load, then Edit/Rename/Delete), stacked action buttons */
+  @media (max-width:520px) {
+    .appbar { gap:.25rem; padding-left:calc(.4rem + env(safe-area-inset-left)); padding-right:calc(.4rem + env(safe-area-inset-right)); }
+    .appbar .iconbtn { width:40px; height:40px; }
+    .appbar .unitbtn { padding:.3rem .45rem; font-size:.75rem; }
+    .brand img { display:none; }
+    .brand b { font-size:1.05rem; }
+    .home .card { padding:.9rem 1rem; }
+    .home .cfgrow { display:grid; grid-template-columns:2.75rem repeat(3,1fr); gap:.5rem; align-items:end; }
+    .home .cfgrow label { grid-column:2 / span 2; min-width:0; }
+    .home .cfgrow [id$="Edit"] { grid-column:2; }
+    .home .ctrl.cfgrow .act { height:2.75rem; padding-left:.4rem; padding-right:.4rem; }
+    .home .ctrl.cfgrow .star { padding:0; }
+    .home .cfgacts { display:grid; grid-template-columns:1fr; gap:.5rem; }
+    .home .ctrl.cfgacts .act { height:2.75rem; }
+  }
   .home h2 { margin-bottom:.2rem; }
   .home .ctrl .act { height:2.45rem; }
   #homeLive { margin-top:.8rem; }
@@ -237,17 +253,17 @@
   <section class="card">
     <h2>Your configs</h2>
     <p class="intro">Bow and arrow configs are saved separately, so you can combine any bow with any arrow. Load one of each, or set up new ones with the wizard.</p>
-    <div class="ctrl">
+    <div class="ctrl cfgrow">
       <button class="act sec star" id="homeBowStar" type="button" aria-pressed="false" aria-label="Set as default" title="Set as default">☆</button><label><span>Bow config</span><select id="homeBow"></select></label>
       <button class="act" id="homeBowLoad" type="button">Load</button><button class="act sec" id="homeBowEdit" type="button">Edit</button><button class="act sec" id="homeBowRename" type="button">Rename</button>
       <button class="act sec" id="homeBowDel" type="button">Delete</button>
     </div>
-    <div class="ctrl" style="margin-top:.5rem">
+    <div class="ctrl cfgrow" style="margin-top:.5rem">
       <button class="act sec star" id="homeArrowStar" type="button" aria-pressed="false" aria-label="Set as default" title="Set as default">☆</button><label><span>Arrow config</span><select id="homeArrow"></select></label>
       <button class="act" id="homeArrowLoad" type="button">Load</button><button class="act sec" id="homeArrowEdit" type="button">Edit</button><button class="act sec" id="homeArrowRename" type="button">Rename</button>
       <button class="act sec" id="homeArrowDel" type="button">Delete</button>
     </div>
-    <div class="ctrl" style="margin-top:.5rem">
+    <div class="ctrl cfgacts" style="margin-top:.5rem">
       <button class="act sec" id="homeImport" type="button">Import from file</button>
       <button class="act sec" type="button" data-open="wizardDlg">New setup (wizard)</button>
       <button class="act sec" type="button" data-open="setupsDlg">Save / manage</button>

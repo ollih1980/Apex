@@ -1,5 +1,5 @@
 // Bump the version number whenever any file changes, so devices pick up the new version.
-const CACHE = 'apex-v48';
+const CACHE = 'apex-v49';
 const FILES = [
   './', 'index.html', 'physics.js', 'scene.js', 'archer.js', 'app.js', 'tools.js', 'tuning.js', 'arrow.js', 'scoring.js', 'drawlen.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'

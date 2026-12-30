@@ -135,6 +135,8 @@ function showToast(msg) {
   const t = $('toast');
   if (!t) return;
   t.textContent = msg;
+  // Re-open as popover so the toast sits above an open modal dialog (top layer)
+  if (t.showPopover) { if (t.matches(':popover-open')) t.hidePopover(); t.showPopover(); }
   t.classList.add('on');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('on'), 1800);

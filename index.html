@@ -117,7 +117,7 @@
   .note { color:var(--dim); font-size:.78rem; margin-top:.8rem; line-height:1.4; }
 
   /* Long-press conversion feedback & toast */
-  #toast { position:fixed; bottom:calc(2rem + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%) translateY(20px); background:var(--toast); color:var(--acc); border:1px solid var(--acc); border-radius:8px; padding:.5rem 1.1rem; font-size:.9rem; font-weight:600; z-index:100; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; box-shadow:0 4px 16px rgba(0,0,0,.5); }
+  #toast { position:fixed; top:auto; right:auto; margin:0; overflow:visible; bottom:calc(2rem + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%) translateY(20px); background:var(--toast); color:var(--acc); border:1px solid var(--acc); border-radius:8px; padding:.5rem 1.1rem; font-size:.9rem; font-weight:600; z-index:100; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; box-shadow:0 4px 16px rgba(0,0,0,.5); }
   #toast.on { opacity:1; transform:translateX(-50%) translateY(0); }
   .converted-flash { animation: flash-acc .5s ease-out; }
   @keyframes flash-acc { 0% { outline:3px solid var(--acc); background:var(--hover); } 100% { outline:none; } }
@@ -476,7 +476,7 @@
     <div class="ctrl" style="margin-top:1rem"><button class="act" id="welcomeStart" type="button">Start setup wizard</button><button class="act sec" type="button" data-close>Not now</button></div>
   </div>
 </dialog>
-<div id="toast" role="status" aria-live="polite"></div>
+<div id="toast" popover="manual" role="status" aria-live="polite"></div>
 
 <dialog id="tillerDlg" aria-labelledby="tillerTitle">
   <div class="dhead"><h2 id="tillerTitle">Tiller calculator</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>

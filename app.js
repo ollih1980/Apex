@@ -275,15 +275,15 @@ const STEPS = [
     ['fm', 'Weight per feather/vane (gr)', 7, 2, 25, 0.5, ''],
     ['dragcal', 'Drag factor', 1, 0.5, 2, 0.05, '1.0 = model estimate. Adjust until the hit height at 50–70 m matches reality.'],
     ['vmeas', 'Measured speed (m/s, optional)', '', 0, 120, 0.1, 'Chronograph measurement with exactly this arrow. Replaces the calculation and calibrates the efficiency.'],
-    ['spine', 'Spine', 600, 100, 2000, 10, 'Affects tuning and grouping, not the calculated trajectory.', 1]
+    ['spine', 'Spine', 600, 100, 2000, 10, 'Affects tuning and grouping, not the calculated trajectory.', 1],
+    ['calw', 'Calibration: your real string walk (mm, optional)', '', 0, 150, 0.5, 'The string walk you actually use with this arrow to hit a certain distance. The app uses it to adjust the eye-to-arrow distance.'],
+    ['cald', 'Calibration: at distance (m)', '', 5, 100, 1, 'Distance for which the string walk above applies, e.g. 18.']
   ] },
   { name: 'Archer & environment', intro: 'The geometry between eye and arrow decides how far you have to hold above or below the target, or how far you have to walk the string, at a given distance.', fields: [
     ['hgt', 'Body height (cm)', 175, 140, 210, 1, 'From this the app estimates eye height and the eye-to-arrow distance (eye height ≈ 93.6 % of body height).'],
     ['th', 'Target center height (m)', 1.3, 0, 3, 0.01, 'WA standard: 1.30 m.'],
     ['temp', 'Temperature (°C)', 15, -20, 45, 1, 'Air density, small influence.'],
-    ['alt', 'Altitude above sea level (m)', 100, 0, 3000, 10, ''],
-    ['calw', 'Calibration: your real string walk (mm, optional)', '', 0, 150, 0.5, 'The string walk you actually use to hit a certain distance. The app uses it to adjust the eye-to-arrow distance.'],
-    ['cald', 'Calibration: at distance (m)', '', 5, 100, 1, 'Distance for which the string walk above applies, e.g. 18.']
+    ['alt', 'Altitude above sea level (m)', 100, 0, 3000, 10, '']
   ] },
   { name: 'Result' }
 ];
@@ -774,6 +774,7 @@ function loadConfig(kind, selId) {
   const s = loadList(kind).find(x => x.name === $(selId).value);
   if (!s) { setupMsg('No ' + KIND_NAME[kind].toLowerCase() + ' selected.'); return false; }
   CFG_IDS[kind].forEach(id => {
+    if (!(id in s.values) && (id === 'calw' || id === 'cald')) { $(id).value = ''; return; }   // arrow configs from earlier versions have no calibration
     if (!(id in s.values) || (id === 'fletch' && !FLETCH_KEYS.includes(s.values.fletch))) return;
     if (id === 'eqRiser' || id === 'eqLimbs') { setModel(id, String(s.values[id])); return; }
     let val = String(s.values[id]);
@@ -1030,12 +1031,12 @@ const WIZ = [
   ['dragcal', 'Drag factor', 'Leave it at 1.0 for now, this is the model estimate.\nLater, if your arrows hit lower than calculated at 50–70 m, raise it; if they hit higher, lower it.'],
   ['vmeas', 'Measured speed', 'Optional. If you have measured the speed of exactly this arrow with a chronograph, enter it in m/s. It replaces the calculated speed and calibrates the efficiency.\nLeave it empty if you do not have one.'],
   ['spine', 'Spine', 'Information only, it does not change the calculation. The stiffness value of your shaft.'],
+  ['calw', 'Your real string walk', 'Optional but very useful. If you already know the string walk you really use with this arrow for a certain distance, enter it in mm. BareboWorks adjusts the eye-to-arrow distance so the model matches your real value. It is saved with the arrow config.\nLeave it empty if you do not know it yet.'],
+  ['cald', 'Distance of your string walk', 'The distance in metres at which the string walk from the previous step applies, e.g. 18. Leave it empty if you left the previous value empty.'],
   ['hgt', 'Body height', 'Your body height in cm. From it BareboWorks estimates your eye height and the distance between your eye and the arrow.'],
   ['th', 'Target center height', 'The height of the target center above the ground in metres. For WA targets it is 1.30 m. Change it only if your target is set up differently.'],
   ['temp', 'Temperature', 'The air temperature at the range in °C. It only changes the air density slightly.'],
   ['alt', 'Altitude', 'The altitude of the range above sea level in metres. It only changes the air density slightly.'],
-  ['calw', 'Your real string walk', 'Optional but very useful. If you already know the string walk you really use for a certain distance, enter it in mm. BareboWorks adjusts the eye-to-arrow distance so the model matches your real value.\nLeave it empty if you do not know it yet.'],
-  ['cald', 'Distance of your string walk', 'The distance in metres at which the string walk from the previous step applies, e.g. 18. Leave it empty if you left the previous value empty.'],
   ['dist', 'Target distance', 'The distance to the target in metres. BareboWorks then shows the string walk and the aiming point that put the arrow in the center.'],
   ['face', 'Target face', 'The diameter of the target face. It only matters for showing which ring you hit.'],
   ['bowName', 'Save your bow config', 'Optional. Give your bow config a name, e.g. “My bow 38 lbs”. It saves your bow, archer and equipment values. Leave it empty to skip saving.'],

@@ -142,6 +142,27 @@
     return Number.isFinite(fb) && b > 0.005 && b < 0.3 && Math.abs(fb - walk) < 1e-4 ? b : null;
   }
 
-  const api = { GR, airDensity, arrowMass, focPct, dragArea, launchSpeed, simulate, atDistance, solveAngle, aimY, eyeOffsetNeeded, analyse, shot, calibrateS0 };
+  // FOC in % from a measured balance point: L = nock groove to end of shaft, B = nock groove to balance point (same unit)
+  function focFromBalance(L, B) {
+    return (B - L / 2) / L * 100;
+  }
+
+  // Point weight (gr) at which arrow a reaches the FOC target (%); null if not reachable with 0–1000 gr
+  function pointForFoc(a, target) {
+    const f = p => focPct({ ...a, point: p });
+    if (target < f(0) || target > f(1000)) return null;
+    let lo = 0, hi = 1000;
+    for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (f(mid) < target) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  }
+
+  // Rule-of-thumb static spine (deflection in 1/1000″, 28″ test span) for carbon arrows on a recurve.
+  // Reference: 24000 / draw weight at 100 gr point and 28″ arrow; +5 lbs per 25 gr more point; deflection grows with length³.
+  function spineIdeal(w, len, point) {
+    const weff = Math.max(5, w + (point - 100) / 5);
+    return { weff, ideal: 24000 / weff * Math.pow(28 / len, 3) };
+  }
+
+  const api = { GR, airDensity, arrowMass, focPct, focFromBalance, pointForFoc, spineIdeal, dragArea, launchSpeed, simulate, atDistance, solveAngle, aimY, eyeOffsetNeeded, analyse, shot, calibrateS0 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Physics = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -124,6 +124,7 @@
   #wzText p { margin:.4rem 0; color:var(--dim); }
   #wzField { margin-top:1rem; }
   #wzErr { color:var(--bad); min-height:1.2rem; margin-top:.4rem; font-size:.85rem; }
+  #spOut, #focOut1, #focOut2 { margin-top:.8rem; }
 
   @media (prefers-reduced-motion: reduce) { .scrim, .drawer, .drawer.on { transition:none; } }
 </style>
@@ -145,13 +146,15 @@
   <div class="menu">
     <button type="button" data-go="0">Calculator</button>
     <button type="button" data-open="wizardDlg">Setup wizard</button>
+    <button type="button" data-open="spineDlg">Spine calculator</button>
+    <button type="button" data-open="focDlg">FOC calculator</button>
     <button type="button" data-open="setupsDlg">My setups</button>
     <hr>
     <button type="button" data-open="manual">User manual</button>
     <button type="button" data-open="manual" data-target="m-install">Install on your phone</button>
     <button type="button" data-open="aboutDlg">About</button>
   </div>
-  <div class="dr-foot">© 2026 Oliver Hoffmann<br>Version 1.2.1</div>
+  <div class="dr-foot">© 2026 Oliver Hoffmann<br>Version 1.3.0</div>
 </nav>
 
 <nav class="tabs" aria-label="Steps"><div id="nav"></div></nav>
@@ -185,7 +188,7 @@
   <aside class="card"><h3>Summary</h3><div id="live"></div></aside>
 </main>
 
-<footer class="foot">© 2026 Oliver Hoffmann · Apex 1.2.1 · <button class="link" type="button" data-open="aboutDlg">About</button></footer>
+<footer class="foot">© 2026 Oliver Hoffmann · Apex 1.3.0 · <button class="link" type="button" data-open="aboutDlg">About</button></footer>
 
 <dialog id="setupsDlg" aria-labelledby="setupsTitle">
   <div class="dhead"><h2 id="setupsTitle">My setups</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -208,7 +211,7 @@
     <img src="icons/icon-192.png" alt="">
     <h3>Apex</h3>
     <p>Barebow flight path &amp; string walk calculator</p>
-    <p>Version 1.2.1</p>
+    <p>Version 1.3.0</p>
     <p>Created by <b>Oliver Hoffmann</b></p>
     <p>© 2026 Oliver Hoffmann. All rights reserved.</p>
     <p><a href="https://github.com/ollih1980/Apex" target="_blank" rel="noopener noreferrer">github.com/ollih1980/Apex</a></p>
@@ -226,6 +229,42 @@
     <div id="wzField"></div>
     <div id="wzErr" role="alert"></div>
     <div class="btns"><button class="sec" id="wzBack" type="button">Back</button><button id="wzNext" type="button">Next</button></div>
+  </div>
+</dialog>
+
+<dialog id="spineDlg" aria-labelledby="spineTitle">
+  <div class="dhead"><h2 id="spineTitle">Spine calculator</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dbody">
+    <p class="note" style="margin-top:0">Estimates the static spine your carbon arrows should have. The fields are filled from your Apex values when you open this page; changes here do not change your Apex values.</p>
+    <div class="ctrl">
+      <label><span>Draw weight at your draw length (lbs)</span><input id="spW" type="number" value="38" min="10" max="100" step="0.5"></label>
+      <label><span>Arrow length (″)</span><input id="spLen" type="number" value="29" min="20" max="34" step="0.25"></label>
+      <label><span>Point weight (gr)</span><input id="spPt" type="number" value="100" min="40" max="300" step="5"></label>
+      <label><span>Your shaft spine (optional)</span><input id="spSpine" type="number" value="" min="100" max="2000" step="10"></label>
+    </div>
+    <div id="spOut"></div>
+    <p class="note">Rule of thumb for carbon shafts on a recurve: 24000 ÷ effective draw weight, where every 25 gr of point weight above 100 gr counts as 5 lbs more, and every extra inch of length makes the shaft weaker, so a stiffer spine is needed. Spine is the deflection in 1/1000″ (lower number = stiffer shaft). Manufacturer charts differ; confirm the result with a bare shaft test.</p>
+  </div>
+</dialog>
+
+<dialog id="focDlg" aria-labelledby="focTitle">
+  <div class="dhead"><h2 id="focTitle">FOC calculator</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dbody">
+    <h3 style="margin-top:0">From a balance measurement</h3>
+    <p class="note" style="margin-top:0">Balance the finished arrow on a finger or a ruler edge and measure from the bottom of the nock groove to the balance point.</p>
+    <div class="ctrl">
+      <label><span>Arrow length (″)</span><input id="focLen" type="number" value="29" min="20" max="34" step="0.25"><small>Nock groove to end of shaft, without the point.</small></label>
+      <label><span>Balance point from nock groove (″)</span><input id="focBal" type="number" value="" min="10" max="30" step="0.1"></label>
+    </div>
+    <div id="focOut1"></div>
+
+    <h3>Point weight for a target FOC</h3>
+    <p class="note" style="margin-top:0">Uses the arrow from the Apex steps (length, shaft, insert, nock, wrap, fletching) and finds the point weight that gives your target.</p>
+    <div class="ctrl">
+      <label><span>Target FOC (%)</span><input id="focTarget" type="number" value="12" min="0" max="30" step="0.5"></label>
+    </div>
+    <div id="focOut2"></div>
+    <p class="note">FOC = (balance point − length ÷ 2) ÷ length. Typical values are roughly 8–15 % for target arrows; hunting arrows are often higher. A higher FOC stabilises the flight but needs a heavier point and makes the arrow slower.</p>
   </div>
 </dialog>
 
@@ -285,6 +324,9 @@
       <li><b>Long distance:</b> adjust the drag factor until the hit height at 50–70 m fits.</li>
     </ul>
 
+    <h3>Spine &amp; FOC calculators</h3>
+    <p>Open <b>Spine calculator</b> or <b>FOC calculator</b> in the menu. The spine calculator estimates the static spine for your draw weight, arrow length and point weight and can tell you whether your current shaft is too stiff or too weak. The FOC calculator turns a measured balance point into an FOC value and finds the point weight for a target FOC. Both are estimates: confirm the spine with a bare shaft test.</p>
+
     <h3>3D-printable string walk gauge</h3>
     <p>A gauge for measuring your string walk, set up for a 2.38 mm string and a scale up to 70 mm: <a href="downloads/string-walk-gauge.scad" download>Download SCAD</a></p>
     <p>The file is a parametric <a href="https://openscad.org" target="_blank" rel="noopener noreferrer">OpenSCAD</a> model. Open it in OpenSCAD, adjust the values at the top if needed (e.g. string diameter or scale length), then export an STL for printing.</p>
@@ -313,6 +355,7 @@
 <script src="scene.js"></script>
 <script src="archer.js"></script>
 <script src="app.js"></script>
+<script src="tools.js"></script>
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>

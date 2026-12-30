@@ -47,6 +47,16 @@ const STEPS = [
   ] },
   { name: 'Result' }
 ];
+// Bow equipment (saved with the setups): [field id, 'text' | 'num' | allowed values]
+const EQUIP = [
+  ['eqRiser', 'text'], ['eqRiserLen', ['23', '25', '27']], ['eqLimbs', 'text'], ['eqLimbLen', ['S', 'M', 'L']],
+  ['eqString', 'text'], ['eqPlunger', 'text'], ['eqStab', 'text'], ['eqTab', 'text'], ['eqGrip', ['split', 'three']], ['eqNock', 'num']
+];
+// Bow length in inches: riser length + 41 / 43 / 45 for short / medium / long limbs
+const equipBowLength = () => (parseInt($('eqRiserLen').value, 10) + { S: 41, M: 43, L: 45 }[$('eqLimbLen').value]) || 68;
+const renderEquip = () => { $('eqBowLen').textContent = 'Bow length: ' + equipBowLength() + '″ (riser length + limbs)'; };
+
+
 
 let step = 0, state = null, tableKey = '', tableRows = [], pointOn = null, lastOpt = '';
 let anim = { mode: 'idle', t: 0, t0: 0 };
@@ -143,7 +153,9 @@ function renderLive(S) {
     ['Arrow energy', L.ke.toFixed(1) + ' J'],
     ['Efficiency' + (S.b.vmeas > 0 ? ' (calibrated)' : ''), S.etaEff.toFixed(3)],
     ['Cd·A arrow', (G.cda * 1e4).toFixed(2) + ' cm²'],
-    ['Eye above arrow axis' + (S.cal ? ' (calibrated)' : ' (estimated)'), (G.s0 * 100).toFixed(1) + ' cm']
+    ['Eye above arrow axis' + (S.cal ? ' (calibrated)' : ' (estimated)'), (G.s0 * 100).toFixed(1) + ' cm'],
+    ['Bow length', equipBowLength() + '″'],
+    ['Riser / limbs', [$('eqRiser').value.trim(), $('eqLimbs').value.trim()].filter(Boolean).join(' + ') || '–']
   ]);
 }
 
@@ -200,6 +212,7 @@ function renderResult(S, manual) {
 }
 
 function update(manual) {
+  renderEquip();
   const S = read();
   if (!S) return;
   renderLive(S);
@@ -241,7 +254,7 @@ function tickAnim(now) {
 // ---------- Setups (localStorage) ----------
 const SETUP_KEY = 'blankbogen.setups.v2';
 const MAX_IMPORT_BYTES = 1e6;
-const fieldIds = () => STEPS.slice(0, 3).flatMap(st => st.fields.map(f => f[0]).filter(id => id[0] !== '@'));
+const fieldIds = () => STEPS.slice(0, 3).flatMap(st => st.fields.map(f => f[0]).filter(id => id[0] !== '@')).concat(EQUIP.map(e => e[0]));
 
 function loadSetups() {
   try {
@@ -317,7 +330,14 @@ function sanitizeSetups(data) {
     const values = {};
     for (const [k, val] of Object.entries(s.values)) {
       if (!ids.has(k)) continue;
-      if (k === 'fletch') { if (FLETCH_KEYS.includes(val)) values[k] = val; }
+      const eq = EQUIP.find(e => e[0] === k);
+      if (eq) {
+        if (eq[1] === 'text') { if (typeof val === 'string') values[k] = val.slice(0, 60); }
+        else if (Array.isArray(eq[1])) { if (eq[1].includes(val)) values[k] = val; }
+        else if (val === '') values[k] = '';
+        else if (Number.isFinite(parseFloat(val))) values[k] = String(parseFloat(val));
+      }
+      else if (k === 'fletch') { if (FLETCH_KEYS.includes(val)) values[k] = val; }
       else if (val === '') values[k] = '';
       else if (Number.isFinite(parseFloat(val))) values[k] = String(parseFloat(val));
     }
@@ -478,6 +498,7 @@ $('back').onclick = () => go(step - 1);
 
 $('next').onclick = () => go(step + 1);
 ['dist', 'face'].forEach(id => $(id).addEventListener('input', () => update(false)));
+EQUIP.forEach(e => $(e[0]).addEventListener('input', () => update(false)));
 ['grip', 'gapAim'].forEach(id => $(id).addEventListener('input', () => update(true)));
 $('opt').onclick = () => { lastOpt = ''; update(false); };
 $('fire').onclick = () => { if (!state) return; anim = { mode: 'run', t: 0, t0: performance.now() }; requestAnimationFrame(tickAnim); };

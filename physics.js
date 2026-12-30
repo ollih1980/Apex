@@ -156,6 +156,15 @@
     return (lo + hi) / 2;
   }
 
+  // Rule-of-thumb tiller (mm, top distance minus bottom distance) for finger shooters.
+  // Start from +3 mm (split fingers) or +1.5 mm (three under, pulls lower on the string), +0.25 mm per mm of nocking point height above 8 mm.
+  function tillerRec(grip, nockMm, bowLenIn) {
+    const base = grip === 'three' ? 1.5 : 3;
+    const rec = Math.min(6, Math.max(0, Math.round((base + 0.25 * (nockMm - 8)) * 2) / 2));
+    const tol = bowLenIn >= 68 ? 1.5 : 1;   // shorter bows react more strongly to a tiller change
+    return { rec, lo: rec - tol, hi: rec + tol };
+  }
+
   // Rule-of-thumb static spine (deflection in 1/1000″, 28″ test span) for carbon arrows on a recurve.
   // Reference: 24000 / draw weight at 100 gr point and 28″ arrow; +5 lbs per 25 gr more point; deflection grows with length³.
   function spineIdeal(w, len, point) {
@@ -163,6 +172,6 @@
     return { weff, ideal: 24000 / weff * Math.pow(28 / len, 3) };
   }
 
-  const api = { GR, airDensity, arrowMass, focPct, focFromBalance, pointForFoc, spineIdeal, dragArea, launchSpeed, simulate, atDistance, solveAngle, aimY, eyeOffsetNeeded, analyse, shot, calibrateS0 };
+  const api = { GR, airDensity, arrowMass, focPct, focFromBalance, pointForFoc, spineIdeal, tillerRec, dragArea, launchSpeed, simulate, atDistance, solveAngle, aimY, eyeOffsetNeeded, analyse, shot, calibrateS0 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Physics = api;
 })(typeof window !== 'undefined' ? window : globalThis);

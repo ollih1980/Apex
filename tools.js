@@ -68,3 +68,44 @@ function focOpen() {
 ['focLen', 'focBal', 'focTarget'].forEach(id => $(id).addEventListener('input', focUpdate));
 document.querySelector('[data-open="spineDlg"]').addEventListener('click', spineOpen);
 document.querySelector('[data-open="focDlg"]').addEventListener('click', focOpen);
+
+// ---------- Tiller ----------
+const mm1 = x => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1) + ' mm';
+
+function tillerUpdate() {
+  const grip = $('eqGrip').value, nockRaw = toolVal('eqNock'), nock = Number.isNaN(nockRaw) ? 8 : nockRaw, bl = equipBowLength();
+  const r = Physics.tillerRec(grip, nock, bl);
+  kv($('tlOut'), [
+    ['String hand', grip === 'three' ? 'Three under' : 'Split fingers'],
+    ['Nocking point height', nock + ' mm'],
+    ['Bow length', bl + '″'],
+    ['Recommended tiller', mm1(r.rec) + ' (range ' + mm1(r.lo) + ' to ' + mm1(r.hi) + ')']
+  ]);
+
+  const top = toolVal('tlTop'), bottom = toolVal('tlBottom'), cur = toolVal('tlCur'), out = $('tlCheck');
+  const measured = !Number.isNaN(top) && !Number.isNaN(bottom);
+  if (!measured && Number.isNaN(cur)) { toolNote(out, 'Enter the top and bottom distance, or your tiller.'); return; }
+  const t = measured ? top - bottom : cur, d = r.rec - t;
+  const rows = [[measured ? 'Measured tiller' : 'Your tiller', mm1(t)]];
+  if (t >= r.lo && t <= r.hi) rows.push(['Result', 'within the recommended range']);
+  else {
+    const h = Math.abs(d) / 2;
+    rows.push(['Result', t > r.hi ? 'too large' : 'too small']);
+    rows.push(['Change', measured
+      ? 'top distance ' + (d > 0 ? '+' : '−') + h.toFixed(1) + ' mm, bottom distance ' + (d > 0 ? '−' : '+') + h.toFixed(1) + ' mm'
+      : (d > 0 ? 'increase' : 'reduce') + ' the tiller by ' + Math.abs(d).toFixed(1) + ' mm']);
+  }
+  kv(out, rows);
+}
+
+function tillerOpen() {
+  const S = read();
+  if (S) $('tlCur').value = S.v.tiller;
+  $('tlTop').value = ''; $('tlBottom').value = '';
+  tillerUpdate();
+}
+
+['tlTop', 'tlBottom', 'tlCur'].forEach(id => $(id).addEventListener('input', tillerUpdate));
+['eqGrip', 'eqNock', 'eqRiserLen', 'eqLimbLen'].forEach(id => $(id).addEventListener('input', tillerUpdate));
+document.querySelector('[data-open="tillerDlg"]').addEventListener('click', tillerOpen);
+document.querySelector('[data-open="equipDlg"]').addEventListener('click', renderEquip);

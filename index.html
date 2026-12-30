@@ -148,13 +148,15 @@
     <button type="button" data-open="wizardDlg">Setup wizard</button>
     <button type="button" data-open="spineDlg">Spine calculator</button>
     <button type="button" data-open="focDlg">FOC calculator</button>
+    <button type="button" data-open="tillerDlg">Tiller calculator</button>
+    <button type="button" data-open="equipDlg">My equipment</button>
     <button type="button" data-open="setupsDlg">My setups</button>
     <hr>
     <button type="button" data-open="manual">User manual</button>
     <button type="button" data-open="manual" data-target="m-install">Install on your phone</button>
     <button type="button" data-open="aboutDlg">About</button>
   </div>
-  <div class="dr-foot">© 2026 Oliver Hoffmann<br>Version 1.3.0</div>
+  <div class="dr-foot">© 2026 Oliver Hoffmann<br>Version 1.4.0</div>
 </nav>
 
 <nav class="tabs" aria-label="Steps"><div id="nav"></div></nav>
@@ -188,7 +190,7 @@
   <aside class="card"><h3>Summary</h3><div id="live"></div></aside>
 </main>
 
-<footer class="foot">© 2026 Oliver Hoffmann · Apex 1.3.0 · <button class="link" type="button" data-open="aboutDlg">About</button></footer>
+<footer class="foot">© 2026 Oliver Hoffmann · Apex 1.4.0 · <button class="link" type="button" data-open="aboutDlg">About</button></footer>
 
 <dialog id="setupsDlg" aria-labelledby="setupsTitle">
   <div class="dhead"><h2 id="setupsTitle">My setups</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -211,7 +213,7 @@
     <img src="icons/icon-192.png" alt="">
     <h3>Apex</h3>
     <p>Barebow flight path &amp; string walk calculator</p>
-    <p>Version 1.3.0</p>
+    <p>Version 1.4.0</p>
     <p>Created by <b>Oliver Hoffmann</b></p>
     <p>© 2026 Oliver Hoffmann. All rights reserved.</p>
     <p><a href="https://github.com/ollih1980/Apex" target="_blank" rel="noopener noreferrer">github.com/ollih1980/Apex</a></p>
@@ -265,6 +267,50 @@
     </div>
     <div id="focOut2"></div>
     <p class="note">FOC = (balance point − length ÷ 2) ÷ length. Typical values are roughly 8–15 % for target arrows; hunting arrows are often higher. A higher FOC stabilises the flight but needs a heavier point and makes the arrow slower.</p>
+  </div>
+</dialog>
+
+<dialog id="equipDlg" aria-labelledby="equipTitle">
+  <div class="dhead"><h2 id="equipTitle">My equipment</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dbody">
+    <p class="note" style="margin-top:0">Your bow equipment. It is saved together with your setups and is used by the tiller calculator.</p>
+    <h3>Riser &amp; limbs</h3>
+    <div class="ctrl">
+      <label><span>Riser</span><input id="eqRiser" type="text" maxlength="60" placeholder="e.g. Hoyt Formula Xi"></label>
+      <label><span>Riser length (″)</span><select id="eqRiserLen"><option value="23">23</option><option value="25" selected>25</option><option value="27">27</option></select></label>
+      <label><span>Limbs</span><input id="eqLimbs" type="text" maxlength="60" placeholder="e.g. Hoyt Velos, 38 lbs"></label>
+      <label><span>Limb length</span><select id="eqLimbLen"><option value="S">Short</option><option value="M" selected>Medium</option><option value="L">Long</option></select></label>
+    </div>
+    <div class="note" id="eqBowLen"></div>
+    <h3>String &amp; accessories</h3>
+    <div class="ctrl">
+      <label><span>String</span><input id="eqString" type="text" maxlength="60" placeholder="e.g. BCY 8125, 16 strands"></label>
+      <label><span>Plunger / rest</span><input id="eqPlunger" type="text" maxlength="60" placeholder="e.g. Shibuya Ultima RC"></label>
+      <label><span>Stabilizer / weights</span><input id="eqStab" type="text" maxlength="60" placeholder="e.g. none"></label>
+      <label><span>Tab / glove</span><input id="eqTab" type="text" maxlength="60" placeholder="e.g. Fairweather tab"></label>
+    </div>
+    <h3>Shooting style</h3>
+    <div class="ctrl">
+      <label><span>String hand</span><select id="eqGrip"><option value="split">Split fingers (1 over, 2 under)</option><option value="three">Three under</option></select></label>
+      <label><span>Nocking point height (mm above 90°)</span><input id="eqNock" type="number" value="8" min="0" max="25" step="0.5"><small>Height of the nocking point above a line square (90°) to the string from the arrow rest. Typical 3–12 mm.</small></label>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="tillerDlg" aria-labelledby="tillerTitle">
+  <div class="dhead"><h2 id="tillerTitle">Tiller calculator</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dbody">
+    <p class="note" style="margin-top:0">Tiller is the difference between the distances from the string to the limb pocket at the top and at the bottom of the riser (top minus bottom). Positive means the top distance is larger. The recommendation uses your string hand, nocking point height and bow length from <b>My equipment</b>.</p>
+    <div id="tlOut"></div>
+    <h3>Check your tiller</h3>
+    <p class="note" style="margin-top:0">With the bow strung and the brace height set, measure at 90° from the string to the limb at the point where the limb meets the riser, once at the top and once at the bottom.</p>
+    <div class="ctrl">
+      <label><span>Distance top (mm)</span><input id="tlTop" type="number" value="" min="50" max="400" step="0.5"></label>
+      <label><span>Distance bottom (mm)</span><input id="tlBottom" type="number" value="" min="50" max="400" step="0.5"></label>
+      <label><span>Or: tiller already known (mm)</span><input id="tlCur" type="number" value="4" min="-10" max="20" step="0.5"><small>Filled from the Tiller value in step 1 · Bow.</small></label>
+    </div>
+    <div id="tlCheck"></div>
+    <p class="note">The recommendation is a rule of thumb for finger shooters; the final tiller is found by shooting. Change the limb bolts in small steps (a quarter turn), always the same amount on both limbs but in opposite directions so the draw weight stays the same, and measure again after every step. Always set the brace height first.</p>
   </div>
 </dialog>
 
@@ -326,6 +372,9 @@
 
     <h3>Spine &amp; FOC calculators</h3>
     <p>Open <b>Spine calculator</b> or <b>FOC calculator</b> in the menu. The spine calculator estimates the static spine for your draw weight, arrow length and point weight and can tell you whether your current shaft is too stiff or too weak. The FOC calculator turns a measured balance point into an FOC value and finds the point weight for a target FOC. Both are estimates: confirm the spine with a bare shaft test.</p>
+
+    <h3>Tiller &amp; equipment</h3>
+    <p>Enter your riser, limbs, string, accessories, string hand and nocking point height under <b>My equipment</b>; it is saved with your setups. <b>Tiller calculator</b> then gives a recommended tiller range for your bow length, string hand and nocking point height. Enter the two distances you measured at your bow (string to limb pocket, top and bottom) and it tells you how much to change each side.</p>
 
     <h3>3D-printable string walk gauge</h3>
     <p>A gauge for measuring your string walk, set up for a 2.38 mm string and a scale up to 70 mm: <a href="downloads/string-walk-gauge.scad" download>Download SCAD</a></p>

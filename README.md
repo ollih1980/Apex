@@ -1,6 +1,15 @@
 # BareboWorks
 
-Barebow toolbox: flight path, string walk, spine, FOC and tiller calculators. Runs entirely in the browser, with no server and no account. Installable as a PWA and works offline.
+Barebow toolbox: flight path, string walk, spine, FOC and tiller calculators, plus logs for tuning, scoring, arrow weight & speed, and draw weight & arrow length. Runs entirely in the browser, with no server and no account. Installable as a PWA and works offline.
+
+## Tools
+- **Flight path, string walk, spine, FOC, tiller:** calculators.
+- **My equipment:** bow and arrow configs, with a ☆/★ default that loads at start.
+- **Tuning log:** record tuning sessions.
+- **Arrow weight & speed:** arrow weight and speed.
+- **Draw weight & arrow length:** draw weight and arrow length by riser.
+- **Scoring:** training log with ends of 3 or 6 arrows, target clicks or ring buttons, MPI, group size and trend charts.
+- **Backup:** export configs, full backup (configs, defaults, tuning, scores) and import / restore.
 
 Live: https://ollih1980.github.io/Apex/
 

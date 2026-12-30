@@ -1,7 +1,7 @@
 {
-  "name": "Apex – Barebow Flight Path",
-  "short_name": "Apex",
-  "description": "Flight path, arrow speed and anchor-point offset (string walking) for barebow archery",
+  "name": "BareboWorks – Barebow Toolbox",
+  "short_name": "BareboWorks",
+  "description": "Barebow toolbox: flight path, string walk, spine, FOC and tiller calculators",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

@@ -1,28 +1,37 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Apex – Barebow Flight Path</title>
+<title>BareboWorks – Barebow Toolbox</title>
 <meta name="description" content="Arrow speed, flight path and string walk for barebow archers.">
 <meta name="theme-color" content="#0f141b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Apex">
+<meta name="apple-mobile-web-app-title" content="BareboWorks">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
+<script>try{var t=localStorage.getItem('blankbogen.theme')||'auto';if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>
-  :root { --bg:#0f141b; --card:#18202b; --line:#2a3646; --txt:#e6edf5; --dim:#8fa0b5; --acc:#f5b83d; --acc2:#4aa3ff; --bad:#ff6b6b; }
+  :root { color-scheme:dark; --bg:#0f141b; --bg2:#0f141b; --card:#18202b; --line:#2a3646; --txt:#e6edf5; --dim:#8fa0b5; --acc:#f5b83d; --acc2:#4aa3ff; --bad:#ff6b6b;
+    --hover:#202b3a; --sel:#22304a; --appbar:rgba(15,20,27,.94); --toast:rgba(24,32,43,.96); --onacc:#1a1200; }
+  :root[data-theme="light"] { color-scheme:light; --bg:#f1f4f8; --bg2:#f1f4f8; --card:#ffffff; --line:#d3dbe6; --txt:#1b2430; --dim:#5b6b80; --acc:#b06a00; --acc2:#1565c0; --bad:#c62828;
+    --hover:#e8eef6; --sel:#dbe7fb; --appbar:rgba(255,255,255,.94); --toast:rgba(255,255,255,.97); --onacc:#ffffff; }
+  :root[data-theme="black"] { --bg:#000000; --bg2:#000000; --card:#0c0c0e; --line:#26272b; --txt:#eeeeee; --dim:#8e929a; --hover:#1a1b1f; --sel:#1c2a44; --appbar:rgba(0,0,0,.94); --toast:rgba(12,12,14,.97); }
+  :root[data-theme="forest"] { --bg:#0e1612; --bg2:#0e1612; --card:#16221b; --line:#2a3d31; --txt:#e3efe6; --dim:#8fa898; --acc:#8fd36a; --acc2:#5fc4b0; --bad:#ff7a6b;
+    --hover:#1e2f25; --sel:#24402f; --appbar:rgba(14,22,18,.94); --toast:rgba(22,34,27,.97); --onacc:#0b1a08; }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin:0; min-height:100vh; display:flex; flex-direction:column; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--txt); -webkit-tap-highlight-color:transparent; }
   :focus-visible { outline:2px solid var(--acc2); outline-offset:2px; }
 
   /* App bar */
-  .appbar { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:.5rem; background:rgba(15,20,27,.94); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+  .appbar { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:.5rem; background:var(--appbar); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
     padding:calc(.45rem + env(safe-area-inset-top)) calc(.75rem + env(safe-area-inset-right)) .45rem calc(.75rem + env(safe-area-inset-left)); }
+  .unitbtn { background:var(--card); color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:.32rem .6rem; font:inherit; font-size:.85rem; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .unitbtn:hover { background:var(--hover); border-color:var(--acc); }
   .iconbtn { width:44px; height:44px; display:grid; place-items:center; background:transparent; border:0; color:var(--txt); border-radius:10px; cursor:pointer; }
   .iconbtn:hover { background:var(--card); }
   .iconbtn svg { width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; }
@@ -30,6 +39,9 @@
   .brand img { width:30px; height:30px; border-radius:7px; }
   .brand b { font-size:1.2rem; letter-spacing:.02em; }
   .brand small { color:var(--acc); font-size:.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .brandtxt { display:flex; flex-direction:column; min-width:0; }
+  .brandrow { display:flex; align-items:baseline; gap:.6rem; min-width:0; }
+  .brand .cfginfo { color:var(--dim); font-size:.75rem; }
 
   /* Drawer */
   .scrim { position:fixed; inset:0; background:rgba(0,0,0,.55); opacity:0; pointer-events:none; transition:opacity .2s; z-index:30; }
@@ -43,28 +55,26 @@
   .dr-head span { color:var(--dim); font-size:.8rem; }
   .menu { padding:.5rem; flex:1; overflow:auto; }
   .menu button { display:block; width:100%; text-align:left; background:transparent; border:0; color:var(--txt); font:inherit; font-size:1rem; padding:.85rem 1rem; border-radius:10px; cursor:pointer; }
-  .menu button:hover { background:#202b3a; }
-  .menu hr { border:0; border-top:1px solid var(--line); margin:.4rem .5rem; }
+  .menu button:hover { background:var(--hover); }
+  .menu h3 { margin:1rem 1rem .3rem; font-size:.75rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); }
   .dr-foot { padding:.9rem 1.1rem; border-top:1px solid var(--line); color:var(--dim); font-size:.78rem; line-height:1.5; }
 
-  /* Steps: pills on desktop, bottom tab bar on phones */
-  .tabs { max-width:1250px; width:100%; margin:0 auto; padding:.9rem 1.5rem 0; }
+  /* Steps (inside the flight path dialog): pills on desktop, tab bar on phones */
+  .tabs { margin-bottom:.9rem; }
   #nav { display:flex; gap:.5rem; flex-wrap:wrap; }
   #nav button { background:var(--card); color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:.4rem 1rem; cursor:pointer; font:inherit; font-size:.9rem; }
   #nav button i { font-style:normal; font-weight:700; margin-right:.4rem; }
-  #nav button.on { background:var(--acc); color:#1a1200; border-color:var(--acc); font-weight:600; }
+  #nav button.on { background:var(--acc); color:var(--onacc); border-color:var(--acc); font-weight:600; }
   #nav button.done { color:var(--txt); }
 
-  main { display:grid; grid-template-columns: minmax(0,1fr) 280px; gap:1rem; padding:1rem 1.5rem 1.5rem; max-width:1250px; width:100%; margin:0 auto; }
+  main { display:grid; grid-template-columns: minmax(0,1fr) 280px; gap:1rem; }
   @media (max-width:900px) { main { grid-template-columns:1fr; } }
   @media (max-width:700px) {
-    main { padding:.8rem .75rem 1rem; }
-    .tabs { position:fixed; left:0; right:0; bottom:0; z-index:15; max-width:none; padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background:var(--card); border-top:1px solid var(--line); }
+    .tabs { border-bottom:1px solid var(--line); }
     #nav { display:grid; grid-template-columns:repeat(4,1fr); gap:0; flex-wrap:nowrap; }
-    #nav button { border:0; border-radius:0; background:transparent; padding:.5rem .15rem .55rem; font-size:.68rem; line-height:1.2; display:flex; flex-direction:column; align-items:center; gap:.15rem; border-top:3px solid transparent; }
+    #nav button { border:0; border-radius:0; background:transparent; padding:.5rem .15rem .55rem; font-size:.68rem; line-height:1.2; display:flex; flex-direction:column; align-items:center; gap:.15rem; border-bottom:3px solid transparent; }
     #nav button i { margin:0; font-size:1rem; }
-    #nav button.on { background:transparent; color:var(--acc); border-top-color:var(--acc); }
-    body { padding-bottom:4.6rem; }
+    #nav button.on { background:transparent; color:var(--acc); border-bottom-color:var(--acc); }
   }
 
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:1rem 1.25rem; }
@@ -73,20 +83,25 @@
   .intro { color:var(--dim); margin:.1rem 0 1rem; font-size:.9rem; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:.9rem 1.2rem; }
   label { display:flex; flex-direction:column; font-size:.85rem; gap:.2rem; }
+  /* Step panels: label, input and hint share rows across the grid so all inputs of a row are equally high */
+  @supports (grid-template-rows: subgrid) {
+    .grid { row-gap:0; }
+    .grid > label { display:grid; grid-row:span 3; grid-template-rows:subgrid; row-gap:.2rem; padding-bottom:.9rem; align-content:start; }
+  }
   label small { color:var(--dim); font-size:.75rem; line-height:1.25; }
-  input, select { background:#0f141b; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:.45rem .5rem; font-size:1rem; width:100%; }
+  input, select { background:var(--bg); color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:.45rem .5rem; font-size:1rem; width:100%; }
   input:focus, select:focus { outline:2px solid var(--acc2); }
   input.bad { border-color:var(--bad); }
   label.info span::after { content:" (info only)"; color:var(--dim); }
   .btns { display:flex; justify-content:space-between; margin-top:1.2rem; }
-  .btns button, .act { background:var(--acc); color:#1a1200; border:0; border-radius:8px; padding:.55rem 1.2rem; font:inherit; font-size:1rem; font-weight:600; cursor:pointer; }
+  .btns button, .act { background:var(--acc); color:var(--onacc); border:0; border-radius:8px; padding:.55rem 1.2rem; font:inherit; font-size:1rem; font-weight:600; cursor:pointer; }
   .btns button.sec, .act.sec { background:var(--card); color:var(--txt); border:1px solid var(--line); }
   #msg { color:var(--bad); min-height:1.2rem; margin-top:.5rem; font-size:.9rem; }
   aside h3 { margin-top:0; }
   .kv { display:flex; justify-content:space-between; gap:.5rem; padding:.28rem 0; border-bottom:1px solid var(--line); font-size:.88rem; }
   .kv b { text-align:right; } .kv span { color:var(--dim); }
   .hero { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:.8rem; margin:.8rem 0; }
-  .hero div { background:#0f141b; border:1px solid var(--line); border-radius:10px; padding:.7rem .9rem; }
+  .hero div { background:var(--bg2); border:1px solid var(--line); border-radius:10px; padding:.7rem .9rem; }
   .hero em { display:block; font-style:normal; color:var(--dim); font-size:.78rem; }
   .hero strong { font-size:1.5rem; color:var(--acc); } .hero small { color:var(--dim); display:block; font-size:.75rem; margin-top:.2rem; }
   .stage { display:grid; grid-template-columns:minmax(0,1fr) 190px; gap:.8rem; align-items:start; margin-top:.8rem; }
@@ -98,8 +113,14 @@
   .ctrl label { min-width:140px; flex:1; }
   table { width:100%; border-collapse:collapse; font-size:.85rem; margin-top:.4rem; }
   th, td { text-align:right; padding:.35rem .5rem; border-bottom:1px solid var(--line); } th:first-child, td:first-child { text-align:left; }
-  th { color:var(--dim); font-weight:500; } tr.sel td { background:#22304a; }
+  th { color:var(--dim); font-weight:500; } tr.sel td { background:var(--sel); }
   .note { color:var(--dim); font-size:.78rem; margin-top:.8rem; line-height:1.4; }
+
+  /* Long-press conversion feedback & toast */
+  #toast { position:fixed; bottom:calc(2rem + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%) translateY(20px); background:var(--toast); color:var(--acc); border:1px solid var(--acc); border-radius:8px; padding:.5rem 1.1rem; font-size:.9rem; font-weight:600; z-index:100; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; box-shadow:0 4px 16px rgba(0,0,0,.5); }
+  #toast.on { opacity:1; transform:translateX(-50%) translateY(0); }
+  .converted-flash { animation: flash-acc .5s ease-out; }
+  @keyframes flash-acc { 0% { outline:3px solid var(--acc); background:var(--hover); } 100% { outline:none; } }
 
   /* Footer */
   .foot { margin-top:auto; text-align:center; color:var(--dim); font-size:.78rem; padding:.8rem 1rem calc(.8rem + env(safe-area-inset-bottom)); }
@@ -111,6 +132,7 @@
   dialog::backdrop { background:rgba(0,0,0,.65); }
   .dhead { display:flex; align-items:center; justify-content:space-between; padding:.5rem .6rem .5rem 1.25rem; border-bottom:1px solid var(--line); }
   .dhead h2 { margin:0; font-size:1.2rem; }
+  .dact { display:flex; align-items:center; gap:.4rem; }
   .dbody { overflow:auto; padding:1rem 1.25rem 1.5rem; line-height:1.55; font-size:.92rem; }
   .dbody h3 { margin:1.4rem 0 .35rem; } .dbody h3:first-child { margin-top:0; }
   .dbody ul, .dbody ol { padding-left:1.3rem; margin:.3rem 0; } .dbody li { margin:.25rem 0; }
@@ -124,7 +146,51 @@
   #wzText p { margin:.4rem 0; color:var(--dim); }
   #wzField { margin-top:1rem; }
   #wzErr { color:var(--bad); min-height:1.2rem; margin-top:.4rem; font-size:.85rem; }
+  #tuneCv { width:100%; max-width:380px; aspect-ratio:1; display:block; margin:.8rem auto; cursor:crosshair; touch-action:manipulation; }
+  #tuneStats, #tuneHint, #tuneSnap { margin-top:.4rem; }
+  #tuneList td .act { padding:.2rem .6rem; font-size:.8rem; }
+  .tune-verdict { border:2px solid; border-radius:10px; padding:.6rem .9rem; margin:.4rem 0 .8rem; }
+  .tune-verdict b { display:block; font-size:1.15rem; }
+  .tune-verdict p { margin:.3rem 0 0; }
+  .tune-verdict.ok { border-color:#00c98d; background:rgba(0,201,141,.14); }
+  .tune-verdict.ok b { color:#00c98d; }
+  .tune-verdict.bad { border-color:var(--bad); background:rgba(255,107,107,.14); }
+  .tune-verdict.bad b { color:var(--bad); }
+  #scCv { width:100%; max-width:380px; aspect-ratio:1; display:block; margin:.8rem auto; cursor:crosshair; touch-action:manipulation; }
+  .sc-trend { width:100%; max-width:600px; height:auto; aspect-ratio:600/160; display:block; margin:.4rem 0; color:var(--dim); }
+  #scStats { margin-top:.4rem; }
+  .sc-ring { display:inline-block; min-width:1.7rem; margin:.1rem .15rem .1rem 0; padding:.05rem .3rem; border:1px solid rgba(120,120,120,.8); border-radius:6px; text-align:center; font-weight:600; }
+  #scStats button.sc-ring { font:inherit; font-weight:600; cursor:pointer; }
+  #scStats .sc-ring.on { outline:3px solid var(--acc); outline-offset:1px; }
+  #scRings .act { min-width:2.6rem; padding:.4rem .5rem; }
+  .act.star { padding:.3rem .6rem; font-size:1.15rem; line-height:1.2; min-width:0; flex:0 0 auto; }
+  .act.star[aria-pressed="true"] { color:var(--acc); }
+  #scList td .act { padding:.2rem .6rem; font-size:.8rem; }
+  #dwOut, #arOut { margin-top:.4rem; }
+
   #spOut, #focOut1, #focOut2 { margin-top:.8rem; }
+
+  /* Start screen: bow config + tool tiles */
+  [hidden] { display:none !important; }
+  .home { max-width:1250px; width:100%; margin:0 auto; padding:1rem 1.5rem 1.5rem; }
+  @media (max-width:700px) { .home { padding:.8rem .75rem 1rem; } }
+  .home h2 { margin-bottom:.2rem; }
+  .home .ctrl .act { height:2.45rem; }
+  #homeLive { margin-top:.8rem; }
+  .tools-h { margin:1.4rem 0 .6rem; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:.8rem; }
+  .tile { background:var(--card); color:var(--txt); font:inherit; text-align:left; cursor:pointer; border:1px solid var(--line); border-left:4px solid var(--acc); border-radius:12px; padding:.9rem 1rem; }
+  .tile:hover { background:var(--hover); }
+  .tile b { display:block; font-size:1rem; margin-bottom:.25rem; }
+  .tile span { display:block; color:var(--dim); font-size:.82rem; line-height:1.35; }
+  #flightDlg { width:min(1250px, calc(100vw - 1.5rem)); }
+  .cfgbar:has(.cfgbtn:not([hidden])) { margin-bottom:.9rem; }
+  .eqbox { margin-top:1.2rem; }
+  .eqbox h3 { margin:0 0 .4rem; }
+  .eqbox .act { margin-top:.7rem; }
+  .cfgbar { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; }
+  .cfgbtn { background:var(--card); color:var(--acc); border:1px solid var(--acc); border-radius:8px; padding:.35rem .85rem; font:inherit; font-size:.84rem; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:.4rem; transition:background .15s, color .15s; }
+  .cfgbtn:hover { background:var(--acc); color:var(--onacc); }
 
   @media (prefers-reduced-motion: reduce) { .scrim, .drawer, .drawer.on { transition:none; } }
 </style>
@@ -134,7 +200,9 @@
   <button class="iconbtn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <div class="brand"><img src="icons/icon-192.png" alt=""><b>Apex</b><small id="crumb"></small></div>
+  <div class="brand"><img src="icons/icon-192.png" alt=""><div class="brandtxt"><div class="brandrow"><b>BareboWorks</b></div><small class="cfginfo" id="cfgInfo"></small></div></div>
+  <button class="unitbtn" id="themeBtn" type="button" title="Switch theme" aria-label="Switch theme">Theme: Auto</button>
+  <button class="unitbtn" id="unitBtn" type="button" title="Switch length unit (inch / mm)" aria-label="Switch length unit">Unit: ″</button>
   <button class="iconbtn" type="button" data-open="manual" aria-label="User manual">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>
   </button>
@@ -142,23 +210,75 @@
 
 <div class="scrim" id="scrim"></div>
 <nav class="drawer" id="drawer" aria-label="Main menu" aria-hidden="true">
-  <div class="dr-head"><img src="icons/icon-192.png" alt=""><div><b>Apex</b><span>Barebow flight path &amp; string walk</span></div></div>
+  <div class="dr-head"><img src="icons/icon-192.png" alt=""><div><b>BareboWorks</b><span>Barebow toolbox</span></div></div>
   <div class="menu">
-    <button type="button" data-go="0">Calculator</button>
-    <button type="button" data-open="wizardDlg">Setup wizard</button>
-    <button type="button" data-open="spineDlg">Spine calculator</button>
-    <button type="button" data-open="focDlg">FOC calculator</button>
-    <button type="button" data-open="tillerDlg">Tiller calculator</button>
+    <button type="button" data-home>Home</button>
+    <h3>Calculators &amp; Tools</h3>
+    <button type="button" data-go="3" data-needs="bow arrow">Flight path &amp; string walk</button>
+    <button type="button" data-open="spineDlg" data-needs="bow arrow">Spine calculator</button>
+    <button type="button" data-open="focDlg" data-needs="arrow">FOC calculator</button>
+    <button type="button" data-open="tillerDlg" data-needs="bow">Tiller calculator</button>
+    <button type="button" data-open="tuneDlg" data-needs="bow arrow">Tuning log</button>
+    <button type="button" data-open="arrowDlg" data-needs="bow arrow">Arrow weight &amp; speed</button>
+    <button type="button" data-open="scoreDlg" data-needs="bow arrow">Scoring &amp; training log</button>
+    <button type="button" data-open="drawDlg" data-needs="bow">Draw weight &amp; arrow length</button>
+    <h3>Equipment &amp; Help</h3>
     <button type="button" data-open="equipDlg">My equipment</button>
     <button type="button" data-open="setupsDlg">My setups</button>
-    <hr>
+    <button type="button" data-open="wizardDlg">Setup wizard</button>
     <button type="button" data-open="manual">User manual</button>
     <button type="button" data-open="manual" data-target="m-install">Install on your phone</button>
     <button type="button" data-open="aboutDlg">About</button>
   </div>
-  <div class="dr-foot">© 2026 Oliver Hoffmann<br>Version 1.4.0</div>
+  <div class="dr-foot">© 2026 Oliver Hoffmann<br>Version 1.7.0</div>
 </nav>
 
+<div id="homeView" class="home">
+  <section class="card">
+    <h2>Your configs</h2>
+    <p class="intro">Bow and arrow configs are saved separately, so you can combine any bow with any arrow. Load one of each, or set up new ones with the wizard.</p>
+    <div class="ctrl">
+      <button class="act sec star" id="homeBowStar" type="button" aria-pressed="false" aria-label="Set as default" title="Set as default">☆</button><label><span>Bow config</span><select id="homeBow"></select></label>
+      <button class="act" id="homeBowLoad" type="button">Load</button><button class="act sec" id="homeBowEdit" type="button">Edit</button><button class="act sec" id="homeBowRename" type="button">Rename</button>
+      <button class="act sec" id="homeBowDel" type="button">Delete</button>
+    </div>
+    <div class="ctrl" style="margin-top:.5rem">
+      <button class="act sec star" id="homeArrowStar" type="button" aria-pressed="false" aria-label="Set as default" title="Set as default">☆</button><label><span>Arrow config</span><select id="homeArrow"></select></label>
+      <button class="act" id="homeArrowLoad" type="button">Load</button><button class="act sec" id="homeArrowEdit" type="button">Edit</button><button class="act sec" id="homeArrowRename" type="button">Rename</button>
+      <button class="act sec" id="homeArrowDel" type="button">Delete</button>
+    </div>
+    <div class="ctrl" style="margin-top:.5rem">
+      <button class="act sec" id="homeImport" type="button">Import from file</button>
+      <button class="act sec" type="button" data-open="wizardDlg">New setup (wizard)</button>
+      <button class="act sec" type="button" data-open="setupsDlg">Save / manage</button>
+    </div>
+    <div id="homeMsg" class="note" role="status"></div>
+    <div id="homeLive"></div>
+  </section>
+  <h3 class="tools-h">Calculators &amp; Tools</h3>
+  <div class="tiles">
+    <button class="tile" type="button" data-go="3" data-needs="bow arrow"><b>Flight path &amp; string walk</b><span>Arrow speed, trajectory, string walk and gap for any distance.</span></button>
+    <button class="tile" type="button" data-open="spineDlg" data-needs="bow arrow"><b>Spine calculator</b><span>Recommended spine for your draw weight, arrow length and point.</span></button>
+    <button class="tile" type="button" data-open="focDlg" data-needs="arrow"><b>FOC calculator</b><span>Front of center from a balance measurement, or the point weight for a target.</span></button>
+    <button class="tile" type="button" data-open="tillerDlg" data-needs="bow"><b>Tiller calculator</b><span>Recommended tiller and how to adjust your limbs.</span></button>
+    <button class="tile" type="button" data-open="tuneDlg" data-needs="bow arrow"><b>Tuning log</b><span>Click bare shaft and fletched arrow positions on a target and keep a log of your tuning.</span></button>
+    <button class="tile" type="button" data-open="arrowDlg" data-needs="bow arrow"><b>Arrow weight &amp; speed</b><span>Weight of every component, speed, energy and momentum, and what other point weights do.</span></button>
+    <button class="tile" type="button" data-open="scoreDlg" data-needs="bow arrow"><b>Scoring &amp; training log</b><span>Score your arrows on a target, see group size and MPI, and follow your trend.</span></button>
+    <button class="tile" type="button" data-open="drawDlg" data-needs="bow"><b>Draw weight &amp; arrow length</b><span>Draw weight for your draw and riser length, and the arrow length that fits.</span></button>
+  </div>
+  <h3 class="tools-h">Equipment &amp; Help</h3>
+  <div class="tiles">
+    <button class="tile" type="button" data-open="equipDlg"><b>My equipment</b><span>Riser, limbs, string, accessories and shooting style.</span></button>
+    <button class="tile" type="button" data-open="setupsDlg"><b>My setups</b><span>Save, load and delete bow and arrow configs, export and import them.</span></button>
+    <button class="tile" type="button" data-open="wizardDlg"><b>Setup wizard</b><span>Step-by-step guide through all values with explanations.</span></button>
+    <button class="tile" type="button" data-open="manual"><b>User manual</b><span>What every value means and how to use the tools.</span></button>
+  </div>
+</div>
+
+<dialog id="flightDlg" aria-labelledby="flightTitle">
+<div class="dhead"><h2 id="flightTitle">Flight path &amp; string walk</h2><span class="dact"><button class="unitbtn" id="dlgUnitBtn" type="button" title="Switch length unit (inch / mm)" aria-label="Switch length unit">Unit: ″</button><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
+<div class="dbody">
+<div class="cfgbar"><button class="cfgbtn" type="button" id="cfgSaveBow" hidden></button><button class="cfgbtn" type="button" id="cfgSaveArrow" hidden></button></div>
 <nav class="tabs" aria-label="Steps"><div id="nav"></div></nav>
 
 <main>
@@ -185,25 +305,37 @@
       <p class="note">Heights in the sketch are exaggerated. Model: energy balance of the bow (draw weight × power stroke × curve factor × efficiency), gravity and quadratic air drag, no wind. Inputs marked “estimate” (efficiency, equivalent masses, drag, body proportions) are best refined with a chronograph measurement and your own hit points – the app then calculates with your values instead of assumptions.</p>
     </section>
     <div id="msg" role="alert"></div>
-    <div class="btns"><button class="sec" id="back" type="button">Back</button><button id="next" type="button">Next</button></div>
+    <div class="btns"><button class="sec" id="back" type="button">Back</button><button class="act sec" id="stepSave" type="button" hidden>💾 Save config</button><button id="next" type="button">Next</button></div>
   </div>
   <aside class="card"><h3>Summary</h3><div id="live"></div></aside>
 </main>
+</div>
+</dialog>
 
-<footer class="foot">© 2026 Oliver Hoffmann · Apex 1.4.0 · <button class="link" type="button" data-open="aboutDlg">About</button></footer>
+<footer class="foot">© 2026 Oliver Hoffmann · BareboWorks 1.7.0 · <button class="link" type="button" data-open="aboutDlg">About</button></footer>
 
 <dialog id="setupsDlg" aria-labelledby="setupsTitle">
   <div class="dhead"><h2 id="setupsTitle">My setups</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dbody">
-    <label><span>Name</span><input id="setupName" type="text" maxlength="40" placeholder="e.g. My bow 38 lbs"></label>
-    <div class="ctrl" style="margin-top:.5rem"><button class="act" id="setupSave" type="button">Save current values</button></div>
-    <label style="margin-top:1rem"><span>Saved setups</span><select id="setupList"></select></label>
-    <div class="ctrl" style="margin-top:.5rem"><button class="act sec" id="setupLoad" type="button">Load</button><button class="act sec" id="setupDel" type="button">Delete</button></div>
+    <p class="note" style="margin-top:0">Bow and arrow configs are saved separately, so you can combine any bow config with any arrow config.</p>
+    <h3>Bow config</h3>
+    <p class="note" style="margin-top:0">Saves 1 · Bow, 3 · Archer &amp; environment and My equipment.</p>
+    <label><span>Name</span><input id="bowName" type="text" maxlength="40" placeholder="e.g. My bow 38 lbs"></label>
+    <div class="ctrl" style="margin-top:.5rem"><button class="act" id="bowSave" type="button">Save bow config</button></div>
+    <div class="ctrl" style="margin-top:.8rem"><button class="act sec star" id="bowStar" type="button" aria-pressed="false" aria-label="Set as default" title="Set as default">☆</button><label><span>Saved bow configs</span><select id="bowList"></select></label></div>
+    <div class="ctrl" style="margin-top:.5rem"><button class="act sec" id="bowLoad" type="button">Load</button><button class="act sec" id="bowEdit" type="button">Edit</button><button class="act sec" id="bowRename" type="button">Rename</button><button class="act sec" id="bowDel" type="button">Delete</button></div>
+    <h3>Arrow config</h3>
+    <p class="note" style="margin-top:0">Saves 2 · Arrow (including fletching).</p>
+    <label><span>Name</span><input id="arrowName" type="text" maxlength="40" placeholder="e.g. Carbon 470 · 120 gr"></label>
+    <div class="ctrl" style="margin-top:.5rem"><button class="act" id="arrowSave" type="button">Save arrow config</button></div>
+    <div class="ctrl" style="margin-top:.8rem"><button class="act sec star" id="arrowStar" type="button" aria-pressed="false" aria-label="Set as default" title="Set as default">☆</button><label><span>Saved arrow configs</span><select id="arrowList"></select></label></div>
+    <div class="ctrl" style="margin-top:.5rem"><button class="act sec" id="arrowLoad" type="button">Load</button><button class="act sec" id="arrowEdit" type="button">Edit</button><button class="act sec" id="arrowRename" type="button">Rename</button><button class="act sec" id="arrowDel" type="button">Delete</button></div>
     <h3>Backup &amp; transfer</h3>
-    <div class="ctrl"><button class="act sec" id="setupExport" type="button">Export to file</button><button class="act sec" id="setupImport" type="button">Import from file</button></div>
+    <div class="ctrl"><button class="act sec" id="setupExport" type="button">Export configs</button><button class="act sec" id="setupBackup" type="button">Full backup</button><button class="act sec" id="setupImport" type="button">Import / restore</button></div>
+    <p class="note">Export configs saves only your bow and arrow configs. Full backup also saves the stars (defaults), the tuning log and the scoring log. Import / restore reads either file.</p>
     <input id="setupFile" type="file" accept="application/json,.json" hidden>
     <div id="setupMsg" class="note" role="status"></div>
-    <p class="note">Setups are stored only on this device, in this browser or installed app. The installed app and the browser have separate storage – use export and import to move setups between them or to make a backup.</p>
+    <p class="note">Configs are stored only on this device, in this browser or installed app. The installed app and the browser have separate storage – use export and import to move configs between them or to make a backup. Files from earlier versions (combined setups) can be imported, too.</p>
   </div>
 </dialog>
 
@@ -211,13 +343,13 @@
   <div class="dhead"><h2 id="aboutTitle">About</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dbody about">
     <img src="icons/icon-192.png" alt="">
-    <h3>Apex</h3>
-    <p>Barebow flight path &amp; string walk calculator</p>
-    <p>Version 1.4.0</p>
+    <h3>BareboWorks</h3>
+    <p>Barebow toolbox: flight path, string walk, spine, FOC &amp; tiller</p>
+    <p>Version 1.7.0</p>
     <p>Created by <b>Oliver Hoffmann</b></p>
     <p>© 2026 Oliver Hoffmann. All rights reserved.</p>
     <p><a href="https://github.com/ollih1980/Apex" target="_blank" rel="noopener noreferrer">github.com/ollih1980/Apex</a></p>
-    <p class="note">Apex runs entirely on your device. Your inputs and setups are never sent anywhere and no tracking is used. All results are model estimates meant as a training aid, provided without warranty. Always shoot on a safe range.</p>
+    <p class="note">BareboWorks runs entirely on your device. Your inputs and setups are never sent anywhere and no tracking is used. All results are model estimates meant as a training aid, provided without warranty. Always shoot on a safe range.</p>
   </div>
 </dialog>
 
@@ -237,15 +369,17 @@
 <dialog id="spineDlg" aria-labelledby="spineTitle">
   <div class="dhead"><h2 id="spineTitle">Spine calculator</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dbody">
-    <p class="note" style="margin-top:0">Estimates the static spine your carbon arrows should have. The fields are filled from your Apex values when you open this page; changes here do not change your Apex values.</p>
+    <p class="note" style="margin-top:0">Estimates the static spine your carbon arrows should have. The fields are filled from your BareboWorks values when you open this page; changes here do not change your BareboWorks values.</p>
     <div class="ctrl">
       <label><span>Draw weight at your draw length (lbs)</span><input id="spW" type="number" value="38" min="10" max="100" step="0.5"></label>
       <label><span>Arrow length (″)</span><input id="spLen" type="number" value="29" min="20" max="34" step="0.25"></label>
-      <label><span>Point weight (gr)</span><input id="spPt" type="number" value="100" min="40" max="300" step="5"></label>
+      <label><span>Point incl. insert >25 gr (gr)</span><input id="spPt" type="number" value="100" min="40" max="300" step="5"></label>
+      <label><span>Limbs</span><select id="spLimbs"><option value="0">Carbon limbs</option><option value="-5">Glass / wood limbs (beginner)</option></select></label>
+      <label><span>String</span><select id="spString"><option value="0">Fast Flight / Dyneema</option><option value="-4">Dacron</option></select></label>
       <label><span>Your shaft spine (optional)</span><input id="spSpine" type="number" value="" min="100" max="2000" step="10"></label>
     </div>
     <div id="spOut"></div>
-    <p class="note">Rule of thumb for carbon shafts on a recurve: 24000 ÷ effective draw weight, where every 25 gr of point weight above 100 gr counts as 5 lbs more, and every extra inch of length makes the shaft weaker, so a stiffer spine is needed. Spine is the deflection in 1/1000″ (lower number = stiffer shaft). Manufacturer charts differ; confirm the result with a bare shaft test.</p>
+    <p class="note">Easton rule: effective draw weight = real draw weight + 5 lbs for every inch of arrow length above 28″ + 3 lbs for every 25 gr of point weight above 100 gr + correction for limbs (glass/wood −5 lbs) and string (Dacron −4 lbs). Spine ≈ 24500 ÷ effective draw weight<sup>1.05</sup>. Spine is the deflection in 1/1000″ (lower number = stiffer shaft). When in doubt, choose the slightly weaker shaft. Manufacturer charts differ; confirm the result with a bare shaft test.</p>
   </div>
 </dialog>
 
@@ -255,13 +389,14 @@
     <h3 style="margin-top:0">From a balance measurement</h3>
     <p class="note" style="margin-top:0">Balance the finished arrow on a finger or a ruler edge and measure from the bottom of the nock groove to the balance point.</p>
     <div class="ctrl">
-      <label><span>Arrow length (″)</span><input id="focLen" type="number" value="29" min="20" max="34" step="0.25"><small>Nock groove to end of shaft, without the point.</small></label>
+      <label><span>Arrow length (″)</span><input id="focLen" type="number" value="29" min="20" max="34" step="0.25"></label>
       <label><span>Balance point from nock groove (″)</span><input id="focBal" type="number" value="" min="10" max="30" step="0.1"></label>
     </div>
+    <p class="note" style="margin-top:.3rem">Arrow length: nock groove to end of shaft, without the point.</p>
     <div id="focOut1"></div>
 
     <h3>Point weight for a target FOC</h3>
-    <p class="note" style="margin-top:0">Uses the arrow from the Apex steps (length, shaft, insert, nock, wrap, fletching) and finds the point weight that gives your target.</p>
+    <p class="note" style="margin-top:0">Uses the arrow from the BareboWorks steps (length, shaft, insert, nock, wrap, fletching) and finds the point weight that gives your target.</p>
     <div class="ctrl">
       <label><span>Target FOC (%)</span><input id="focTarget" type="number" value="12" min="0" max="30" step="0.5"></label>
     </div>
@@ -273,58 +408,192 @@
 <dialog id="equipDlg" aria-labelledby="equipTitle">
   <div class="dhead"><h2 id="equipTitle">My equipment</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dbody">
-    <p class="note" style="margin-top:0">Your bow equipment. It is saved together with your setups and is used by the tiller calculator.</p>
+    <p class="note" style="margin-top:0">Your bow equipment. It is part of your bow config: use the buttons at the bottom to save it. The limb draw weight is entered under 1 · Bow.</p>
     <h3>Riser &amp; limbs</h3>
     <div class="ctrl">
-      <label><span>Riser</span><input id="eqRiser" type="text" maxlength="60" placeholder="e.g. Hoyt Formula Xi"></label>
+      <label><span>Riser manufacturer</span><select id="eqRiserMake"><option value="">– not set –</option><option value="hoyt">Hoyt</option><option value="ww">Win &amp; Win</option><option value="uukha">Uukha</option><option value="border">Border</option><option value="samick">Samick</option><option value="fivics">Fivics</option><option value="kinetic">Kinetic</option><option value="sf">SF Archery</option><option value="decut">Decut</option><option value="nika">Nika</option><option value="other">Other</option></select></label>
+      <label><span>Riser model</span><select id="eqRiser"></select></label>
+      <label hidden><span>Riser name (Other)</span><input id="eqRiserOther" type="text" maxlength="60" placeholder="e.g. Formula Xi"></label>
       <label><span>Riser length (″)</span><select id="eqRiserLen"><option value="23">23</option><option value="25" selected>25</option><option value="27">27</option></select></label>
-      <label><span>Limbs</span><input id="eqLimbs" type="text" maxlength="60" placeholder="e.g. Hoyt Velos, 38 lbs"></label>
+      <label><span>Limb manufacturer</span><select id="eqLimbMake"><option value="">– not set –</option><option value="hoyt">Hoyt</option><option value="ww">Win &amp; Win</option><option value="uukha">Uukha</option><option value="border">Border</option><option value="samick">Samick</option><option value="fivics">Fivics</option><option value="kinetic">Kinetic</option><option value="sf">SF Archery</option><option value="decut">Decut</option><option value="nika">Nika</option><option value="other">Other</option></select></label>
+      <label><span>Limb model</span><select id="eqLimbs"></select></label>
+      <label hidden><span>Limb name (Other)</span><input id="eqLimbsOther" type="text" maxlength="60" placeholder="e.g. Velos"></label>
       <label><span>Limb length</span><select id="eqLimbLen"><option value="S">Short</option><option value="M" selected>Medium</option><option value="L">Long</option></select></label>
+      <label><span>Limb type</span><select id="eqLimbType"><option value="fullcarbon">Full carbon</option><option value="carbon" selected>Carbon / foam core</option><option value="carbonwood">Carbon / wood core</option><option value="wood">Wood core / glass</option><option value="glassfoam">Foam core / glass</option><option value="solidwood">Solid wood / bamboo</option></select></label>
     </div>
     <div class="note" id="eqBowLen"></div>
-    <h3>String &amp; accessories</h3>
+    <h3>String</h3>
     <div class="ctrl">
-      <label><span>String</span><input id="eqString" type="text" maxlength="60" placeholder="e.g. BCY 8125, 16 strands"></label>
-      <label><span>Plunger / rest</span><input id="eqPlunger" type="text" maxlength="60" placeholder="e.g. Shibuya Ultima RC"></label>
+      <label><span>String material</span><select id="eqStringMat"><option value="">– not set –</option><option value="dacron">Dacron (B50)</option><option value="ff">Fast Flight / Dyneema</option><option value="bcy8125">BCY 8125 / 8190</option><option value="bcy452x">BCY 452X</option><option value="other">Other</option></select></label>
+      <label><span>String details</span><input id="eqString" type="text" maxlength="60" placeholder="e.g. 16 strands, 0.014 serving"></label>
+    </div>
+    <h3>Rest, shelf &amp; button</h3>
+    <div class="ctrl">
+      <label><span>Arrow rest</span><select id="eqRest"><option value="">– not set –</option><option value="none">No rest (arrow on the shelf)</option><option value="shelfpad">Shelf pad (felt / leather / hair)</option><option value="stickon">Stick-on rest (rigid ledge)</option><option value="stickonflip">Stick-on flipper (spring or magnetic)</option><option value="flip">Flip-up rest, spring (plunger-mounted)</option><option value="magnetic">Magnetic flipper (plunger-mounted)</option><option value="bidrop">Bi-Drop (magnetic, folds down and inward)</option><option value="wrap">Wrap-around rest</option><option value="dropaway">Drop-away rest</option><option value="capture">Capture / brush rest</option><option value="other">Other</option></select></label>
+      <label><span>Shoot over the shelf?</span><select id="eqShelf"><option value="">– not set –</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+      <label><span>Button / plunger</span><select id="eqButton"><option value="">– not set –</option><option value="none">None</option><option value="beiter">Beiter</option><option value="shibuya">Shibuya</option><option value="cartel">Cartel</option><option value="hoyt">Hoyt</option><option value="ww">Win &amp; Win</option><option value="other">Other</option></select></label>
+      <label><span>Button model / spring</span><input id="eqPlunger" type="text" maxlength="60" placeholder="e.g. Ultima RC"></label>
+    </div>
+    <h3>Accessories &amp; shooting style</h3>
+    <div class="ctrl">
       <label><span>Stabilizer / weights</span><input id="eqStab" type="text" maxlength="60" placeholder="e.g. none"></label>
-      <label><span>Tab / glove</span><input id="eqTab" type="text" maxlength="60" placeholder="e.g. Fairweather tab"></label>
+      <label><span>Tab / glove</span><input id="eqTab" type="text" maxlength="60" placeholder="e.g. Fairweather"></label>
+      <label><span>String hand</span><select id="eqGrip"><option value="split">Split fingers</option><option value="three">Three under</option></select></label>
+      <label><span>Nocking point height (″ above 90°)</span><input id="eqNockIn" type="number" value="0.3" min="0" max="1" step="0.01"></label>
     </div>
-    <h3>Shooting style</h3>
-    <div class="ctrl">
-      <label><span>String hand</span><select id="eqGrip"><option value="split">Split fingers (1 over, 2 under)</option><option value="three">Three under</option></select></label>
-      <label><span>Nocking point height (mm above 90°)</span><input id="eqNock" type="number" value="8" min="0" max="25" step="0.5"><small>Height of the nocking point above a line square (90°) to the string from the arrow rest. Typical 3–12 mm.</small></label>
-    </div>
+    <p class="note" style="margin-top:.3rem">Nocking point height: height of the nocking point above a line square (90°) to the string from the arrow rest. Typical 0.12–0.5″ (3–12 mm). Information only.</p>
+    <div class="ctrl" style="margin-top:1rem"><button class="act" id="eqSave" type="button"></button><button class="act sec" id="eqSaveAs" type="button">Save under new name…</button></div>
+    <div id="eqMsg" class="note" role="status"></div>
   </div>
 </dialog>
+
+<dialog id="welcomeDlg" aria-labelledby="welcomeTitle">
+  <div class="dhead"><h2 id="welcomeTitle">Welcome to BareboWorks</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dbody">
+    <p>No bow config found yet. Do you want the <b>setup wizard</b> to guide you step by step through your bow, equipment and arrow data? It explains every value and can save the result as your config.</p>
+    <div class="ctrl" style="margin-top:1rem"><button class="act" id="welcomeStart" type="button">Start setup wizard</button><button class="act sec" type="button" data-close>Not now</button></div>
+  </div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <dialog id="tillerDlg" aria-labelledby="tillerTitle">
   <div class="dhead"><h2 id="tillerTitle">Tiller calculator</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dbody">
-    <p class="note" style="margin-top:0">Tiller is the difference between the distances from the string to the limb pocket at the top and at the bottom of the riser (top minus bottom). Positive means the top distance is larger. The recommendation uses your string hand, nocking point height and bow length from <b>My equipment</b>.</p>
+    <p class="note" style="margin-top:0">Tiller is the difference between the distances from the string to the limb pocket at the bottom and at the top of the riser (bottom minus top). <b>Negative means the top distance is larger.</b> With string walking the lower limb is loaded more, so a negative tiller compensates (typically 0 to −6 mm / 0 to −0.24″ in practice). Without string walk about 0 to +2 mm (+0.08″) is ideal.</p>
+    <div class="ctrl">
+      <label><span>Target distance (m)</span><input id="tlDist" type="number" value="30" min="5" max="100" step="1"></label>
+      <label><span>String walk (mm)</span><input id="tlWalk" type="number" value="0" min="0" max="150" step="0.5"></label>
+    </div>
+    <p class="note" style="margin-top:.3rem">The string walk is calculated by BareboWorks for the distance; you can change it to your own value.</p>
     <div id="tlOut"></div>
     <h3>Check your tiller</h3>
     <p class="note" style="margin-top:0">With the bow strung and the brace height set, measure at 90° from the string to the limb at the point where the limb meets the riser, once at the top and once at the bottom.</p>
     <div class="ctrl">
-      <label><span>Distance top (mm)</span><input id="tlTop" type="number" value="" min="50" max="400" step="0.5"></label>
-      <label><span>Distance bottom (mm)</span><input id="tlBottom" type="number" value="" min="50" max="400" step="0.5"></label>
-      <label><span>Or: tiller already known (mm)</span><input id="tlCur" type="number" value="4" min="-10" max="20" step="0.5"><small>Filled from the Tiller value in step 1 · Bow.</small></label>
+      <label><span>Distance top (″)</span><input id="tlTop" type="number" value="" min="2" max="16" step="0.01"></label>
+      <label><span>Distance bottom (″)</span><input id="tlBottom" type="number" value="" min="2" max="16" step="0.01"></label>
+      <label><span>Or: tiller already known (″)</span><input id="tlCur" type="number" value="0" min="-1" max="1" step="0.01"></label>
     </div>
+    <p class="note" style="margin-top:.3rem">Tiller already known: bottom minus top, filled from the Tiller value in step 1 · Bow.</p>
     <div id="tlCheck"></div>
-    <p class="note">The recommendation is a rule of thumb for finger shooters; the final tiller is found by shooting. Change the limb bolts in small steps (a quarter turn), always the same amount on both limbs but in opposite directions so the draw weight stays the same, and measure again after every step. Always set the brace height first.</p>
+    <p class="note">The recommendation is a rule of thumb; the final tiller is found by shooting with a paper test or a bare shaft test. If the arrow strikes upward (high tear, the bare shaft sits deep), turn the tiller further negative. Change the limb bolts in small steps (a quarter turn), always the same amount on both limbs but in opposite directions so the draw weight stays the same, and measure again after every step. Always set the brace height first.</p>
   </div>
 </dialog>
+
+<dialog id="tuneDlg" aria-labelledby="tuneTitle">
+  <div class="dhead"><h2 id="tuneTitle">Tuning log</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dbody">
+    <p class="note" style="margin-top:0">Shoot fletched arrows and bare shafts at the same aiming point, choose the arrow type and click on the target where each arrow hit. Save the session with what you changed to follow your tuning over time.</p>
+    <div class="note" id="tuneInfo" role="status"></div>
+    <div class="ctrl">
+      <label><span>Distance (m)</span><input id="tuneDist" type="number" value="18" min="5" max="100" step="1"></label>
+      <label><span>Target face</span><select id="tuneFace"><option value="122">122 cm</option><option value="80">80 cm</option><option value="40">40 cm</option></select></label>
+      <label><span>Bow hand</span><select id="tuneHand"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label>
+    </div>
+    <div class="ctrl" style="margin-top:.8rem">
+      <button class="act" id="tuneTypeF" type="button" aria-pressed="true"><span style="color:#00c98d">●</span> Fletched arrow</button>
+      <button class="act sec" id="tuneTypeB" type="button" aria-pressed="false"><span style="color:#ff3d9a">◆</span> Bare shaft</button>
+      <button class="act sec" id="tuneTypeO" type="button" aria-pressed="false" title="Click an arrow to ignore it in the evaluation (or to include it again)">✕ Mark outlier</button>
+    </div>
+    <canvas id="tuneCv" width="380" height="380" aria-label="Target face: click to place an arrow"></canvas>
+    <div class="ctrl"><button class="act sec" id="tuneUndo" type="button">Undo last</button><button class="act sec" id="tuneClear" type="button">Clear target</button></div>
+    <h3>Result</h3>
+    <div id="tuneHint"></div>
+    <div id="tuneStats"></div>
+    <h3>Session</h3>
+    <div class="ctrl">
+      <label><span>What did you change?</span><input id="tuneChange" type="text" maxlength="120" placeholder="e.g. nocking point 1 mm up"></label>
+      <label><span>Notes</span><input id="tuneNotes" type="text" maxlength="300" placeholder="e.g. wind, form, fletching"></label>
+    </div>
+    <p class="note" style="margin-top:.8rem">Recorded with the session (from your current bow and arrow values):</p>
+    <div id="tuneSnap"></div>
+    <div class="ctrl" style="margin-top:.8rem"><button class="act" id="tuneSave" type="button">Save session</button><button class="act sec" id="tuneNew" type="button">New session</button></div>
+    <h3>Saved sessions</h3>
+    <div id="tuneList"></div>
+    <p class="note">Bare shaft tuning is a guide, not a rule: fix the vertical error (nocking point) first, then the horizontal one, and change only one thing at a time. The bare shaft counts as in line with the fletched group when it is within half the group spread (at least 1.5 cm). Sessions are stored only on this device.</p>
+  </div>
+</dialog>
+
+<dialog id="arrowDlg" aria-labelledby="arrowTitle">
+  <div class="dhead"><h2 id="arrowTitle">Arrow weight &amp; speed</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dbody">
+    <p class="note" style="margin-top:0">Weight of every arrow component and the resulting speed, energy and momentum, from your Bow and Arrow steps.</p>
+    <div id="arOut"></div>
+    <h3>Chronograph (optional)</h3>
+    <div class="ctrl">
+      <label><span>Measured speed</span><input id="arMeas" type="number" value="" min="1" max="400" step="0.1"></label>
+      <label><span>Unit</span><select id="arUnit"><option value="ms">m/s</option><option value="fps">fps</option></select></label>
+    </div>
+    <h3>Other point weights</h3>
+    <div id="arTable"></div>
+    <p class="note">Speed is calculated with the energy model of the Bow step. A heavier arrow is slower but keeps more of its energy and momentum, and is less affected by wind and drag.</p>
+  </div>
+</dialog>
+
+<dialog id="scoreDlg" aria-labelledby="scoreTitle">
+  <div class="dhead"><h2 id="scoreTitle">Scoring &amp; training log</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dbody">
+    <p class="note" style="margin-top:0">Click on the target where each arrow hit, or enter the ring value. Save the session to follow your results over time.</p>
+    <div class="note" id="scInfo" role="status"></div>
+    <div class="ctrl">
+      <label><span>Distance (m)</span><select id="scDist"><option>10</option><option selected>18</option><option>20</option><option>25</option><option>30</option><option>40</option><option>50</option><option>60</option><option>70</option></select></label>
+      <label><span>Target face</span><select id="scFace"><option value="122">122 cm</option><option value="80">80 cm</option><option value="40">40 cm</option></select></label>
+      <label><span>Arrows per end</span><select id="scEnd"><option value="3">3 arrows</option><option value="6">6 arrows</option></select></label>
+    </div>
+    <canvas id="scCv" width="380" height="380" aria-label="Target face: click to place an arrow"></canvas>
+    <p class="note" style="margin-bottom:.3rem">Or enter only the ring value (no position, so not used for MPI and group size):</p>
+    <div class="ctrl" id="scRings"></div>
+    <div class="ctrl"><button class="act" id="scNext" type="button" disabled>Next end</button><button class="act sec" id="scUndo" type="button">Undo last</button><button class="act sec" id="scClear" type="button">Clear target</button></div>
+    <h3>Result</h3>
+    <div id="scStats"></div>
+    <div class="ctrl" style="margin-top:.8rem">
+      <label><span>Notes</span><input id="scNotes" type="text" maxlength="300" placeholder="e.g. wind, form, competition"></label>
+    </div>
+    <div class="ctrl" style="margin-top:.8rem"><button class="act" id="scSave" type="button">Save session</button><button class="act sec" id="scNew" type="button">New session</button></div>
+    <h3>Trend</h3>
+    <div class="ctrl"><label><span>Distance</span><select id="scFilter"><option value="all">All distances</option></select></label></div>
+    <p class="note" id="scTrendNote">Save at least two sessions to see a trend.</p>
+
+    <canvas class="sc-trend" id="scT1" width="600" height="160" aria-label="Average ring over time"></canvas>
+    <canvas class="sc-trend" id="scT2" width="600" height="160" aria-label="Group size over time"></canvas>
+    <canvas class="sc-trend" id="scT3" width="600" height="160" aria-label="MPI deviation over time"></canvas>
+    <h3>Saved sessions</h3>
+    <div id="scList"></div>
+    <p class="note">Ring value = 10 in the center ring down to 1 at the edge, M = miss. MPI is the mean point of impact: the center of all arrows. Sessions are stored only on this device.</p>
+  </div>
+</dialog>
+
+<dialog id="drawDlg" aria-labelledby="drawTitle">
+  <div class="dhead"><h2 id="drawTitle">Draw weight &amp; arrow length</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dbody">
+    <p class="note" style="margin-top:0">The draw weight at your draw length and riser length, and the arrow length that fits your draw length. Lengths in inches. Prefilled from your Bow step and equipment.</p>
+    <div class="ctrl">
+      <label><span>Marked limb weight (lbs)</span><input id="dwW" type="number" value="" min="10" max="100" step="0.5"></label>
+      <label><span>Riser length (″)</span><select id="dwRiser"><option value="17">17</option><option value="19">19</option><option value="21">21</option><option value="23">23</option><option value="25" selected>25</option><option value="27">27</option></select></label>
+      <label><span>Draw length AMO (″)</span><input id="dwDl" type="number" value="28" min="20" max="36" step="0.25"></label>
+      <label><span>Limb bolt adjustment (lbs)</span><input id="dwBolt" type="number" value="0" min="-6" max="6" step="0.5"></label>
+    </div>
+    <div class="ctrl" style="margin-top:.8rem">
+      <label><span>Or: nock groove to pivot (″)</span><input id="dwPivot" type="number" value="" min="18" max="34" step="0.25"></label>
+      <label><span>Target draw weight (lbs, optional)</span><input id="dwTarget" type="number" value="" min="10" max="100" step="0.5"></label>
+    </div>
+    <h3>Result</h3>
+    <div id="dwOut"></div>
+  </div>
+</dialog>
+
 
 <dialog id="manual" aria-labelledby="manualTitle">
   <div class="dhead"><h2 id="manualTitle">User manual</h2><button class="iconbtn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dbody">
-    <h3>What Apex does</h3>
-    <p>Apex calculates the speed and flight path of your arrow from your bow, arrow and body data. It tells you the <b>string walk</b> (or the <b>gap</b>) you need to hit the center at any distance, and shows the flight in slow motion. Everything is calculated on your device. Wind is not modelled.</p>
+    <h3>What BareboWorks does</h3>
+    <p>BareboWorks calculates the speed and flight path of your arrow from your bow, arrow and body data. It tells you the <b>string walk</b> (or the <b>gap</b>) you need to hit the center at any distance, and shows the flight in slow motion. Everything is calculated on your device. Wind is not modelled.</p>
 
     <h3>Quick start</h3>
-    <p>New to Apex? Open <b>Setup wizard</b> in the menu. It guides you through every value, one at a time, and explains what to enter and how to measure it.</p>
+    <p>BareboWorks opens on the <b>start screen</b>: load a saved setup under <i>Your bow config</i> (or import one from a file), then pick a tool. Every tool opens in its own window; close it to return to the start screen.</p>
+    <p>New to BareboWorks? Open <b>Setup wizard</b> in the menu. It guides you through every value, one at a time, and explains what to enter and how to measure it.</p>
     <ol>
-      <li>Fill in <b>1 · Bow</b>, <b>2 · Arrow</b> and <b>3 · Archer &amp; environment</b>. Use the tabs or <i>Next</i>. All masses are in grain (gr), draw weight in lbs, lengths in inches, brace height in cm.</li>
-      <li>Open <b>4 · Result</b> and enter your target distance and target face. Apex fills in the string walk and gap that put the arrow in the center.</li>
+      <li>Fill in <b>1 · Bow</b>, <b>2 · Arrow</b> and <b>3 · Archer &amp; environment</b>. Use the tabs or <i>Next</i>. Lengths can be entered in inches (″) or mm (switch with the unit button in the header), masses in grain (gr), draw weight in lbs, string walk in mm.</li>
+      <li>Open <b>4 · Result</b> and enter your target distance and target face. BareboWorks fills in the string walk and gap that put the arrow in the center.</li>
       <li>Press <b>Shoot</b> to watch the flight, or change the string walk / aiming point and see where the arrow lands.</li>
       <li>Compare with real shots and calibrate the model (see below).</li>
     </ol>
@@ -333,11 +602,11 @@
     <h3>1 · Bow</h3>
     <dl>
       <dt>Draw weight at 28″</dt><dd>The weight printed on the limb. It has the biggest influence on speed.</dd>
-      <dt>Measured draw weight (optional)</dt><dd>Weight measured with a scale at <i>your</i> draw length. If empty, Apex uses the weight at 28″ plus 2 lbs for every extra inch.</dd>
+      <dt>Measured draw weight (optional)</dt><dd>Weight measured with a scale at <i>your</i> draw length. If empty, BareboWorks uses the weight at 28″ plus 2 lbs for every extra inch.</dd>
       <dt>Draw length AMO</dt><dd>Nock groove to grip pivot point + 1¾″.</dd>
-      <dt>Brace height</dt><dd>Grip pivot point to string. Together with draw length it sets the power stroke.</dd>
+      <dt>Brace height</dt><dd>Grip pivot point to string, in inches. Together with draw length it sets the power stroke.</dd>
       <dt>Curve factor, string mass, limb equivalent mass, efficiency</dt><dd>Estimates of how much energy the bow stores and passes on. Leave them unless you have better data; a chronograph measurement (step 2) replaces the efficiency estimate.</dd>
-      <dt>Tiller</dt><dd>Information only. It does not change the calculation.</dd>
+      <dt>Tiller</dt><dd>In inches. Information only, it does not change the calculation. Bottom minus top limb distance to the string (negative = top distance larger).</dd>
     </dl>
 
     <h3>2 · Arrow</h3>
@@ -350,7 +619,7 @@
     </dl>
 
     <h3>3 · Archer &amp; environment</h3>
-    <p>Enter your <b>body height</b>. Apex estimates your eye height and the distance between your eye and the arrow from it. The <b>target center height</b> is 1.30 m for WA targets. Temperature and altitude only change the air density slightly.</p>
+    <p>Enter your <b>body height</b>. BareboWorks estimates your eye height and the distance between your eye and the arrow from it. The <b>target center height</b> is 1.30 m for WA targets. Temperature and altitude only change the air density slightly.</p>
 
     <h3>4 · Result</h3>
     <dl>
@@ -365,23 +634,35 @@
 
     <h3>Calibrating the model</h3>
     <ul>
-      <li><b>Your real string walk:</b> in step 3 enter the string walk (mm) you really use and the distance (m) at which you use it. Apex adjusts the eye-to-arrow distance so the model matches. This is the most sensitive value: a small change moves the result by several millimetres.</li>
+      <li><b>Your real string walk:</b> in step 3 enter the string walk (mm) you really use and the distance (m) at which you use it. BareboWorks adjusts the eye-to-arrow distance so the model matches. This is the most sensitive value: a small change moves the result by several millimetres.</li>
       <li><b>Chronograph:</b> enter the measured speed in step 2. The efficiency is calibrated to it.</li>
       <li><b>Long distance:</b> adjust the drag factor until the hit height at 50–70 m fits.</li>
     </ul>
 
     <h3>Spine &amp; FOC calculators</h3>
-    <p>Open <b>Spine calculator</b> or <b>FOC calculator</b> in the menu. The spine calculator estimates the static spine for your draw weight, arrow length and point weight and can tell you whether your current shaft is too stiff or too weak. The FOC calculator turns a measured balance point into an FOC value and finds the point weight for a target FOC. Both are estimates: confirm the spine with a bare shaft test.</p>
+    <p>Open <b>Spine calculator</b> or <b>FOC calculator</b> in the menu. The spine calculator uses the Easton rule: your real draw weight plus corrections for arrow length (5 lbs per inch above 28″), point weight (3 lbs per 25 gr above 100 gr; inserts above 25 gr count as point), limbs (glass/wood −5 lbs) and string (Dacron −4 lbs) gives the effective draw weight; spine ≈ 24500 ÷ effective weight<sup>1.05</sup>. It recommends the next standard spine that is slightly weaker, because in doubt the weaker shaft is the better choice, and tells you whether your current shaft is too stiff or too weak. The FOC calculator turns a measured balance point into an FOC value and finds the point weight for a target FOC. Both are estimates: confirm the spine with a bare shaft test.</p>
 
     <h3>Tiller &amp; equipment</h3>
-    <p>Enter your riser, limbs, string, accessories, string hand and nocking point height under <b>My equipment</b>; it is saved with your setups. <b>Tiller calculator</b> then gives a recommended tiller range for your bow length, string hand and nocking point height. Enter the two distances you measured at your bow (string to limb pocket, top and bottom) and it tells you how much to change each side.</p>
+    <p>Choose your riser, limbs, string, arrow rest, shelf, button, accessories, string hand and nocking point height under <b>My equipment</b>. Riser and limb models are offered per manufacturer; if yours is not listed choose <i>Other</i> and type the name. It is saved with your bow config. The <b>Setup wizard</b> asks for all of it, too. <b>Tiller calculator</b>: tiller is the bottom minus the top distance from string to limb pocket, so a larger top distance is negative. In practice, barebow string walking is tuned with 0 to −6 mm (0 to −0.24″); without string walk about 0 to +2 mm (+0.08″); for Field/3D with changing distances a compromise of −3 to −5 mm (−0.12 to −0.20″). The string walk comes from BareboWorks for your target distance and can be edited. Enter the two distances you measured at your bow and it tells you how much to change each side. Confirm the result with a paper test or bare shaft test; if the arrow strikes upward (high tear), turn the tiller further negative.</p>
 
     <h3>3D-printable string walk gauge</h3>
-    <p>A gauge for measuring your string walk, set up for a 2.38 mm string and a scale up to 70 mm: <a href="downloads/string-walk-gauge.scad" download>Download SCAD</a></p>
-    <p>The file is a parametric <a href="https://openscad.org" target="_blank" rel="noopener noreferrer">OpenSCAD</a> model. Open it in OpenSCAD, adjust the values at the top if needed (e.g. string diameter or scale length), then export an STL for printing.</p>
+    <p>A gauge for measuring your string walk, set up for a 2.38 mm string and a scale up to 70 mm, printed in one piece: <a href="downloads/string-walk-gauge.stl" download>Download STL</a> · <a href="downloads/string-walk-gauge.scad" download>Download SCAD</a></p>
+    <p>The STL is ready to print. The SCAD file is a parametric <a href="https://openscad.org" target="_blank" rel="noopener noreferrer">OpenSCAD</a> model: open it in OpenSCAD, adjust the values at the top if needed (e.g. string diameter or scale length), then export your own STL.</p>
+
+    <h3>Tuning log</h3>
+    <p>Open <b>Tuning log</b> in the menu to record bare shaft tuning. Choose <i>Fletched arrow</i> or <i>Bare shaft</i> and click on the target where the arrow hit; every click places one arrow (green circle = fletched, pink diamond = bare shaft). <i>Undo last</i> removes the last arrow, <i>Clear target</i> all of them. Choose <i>Mark outlier</i> and click on an arrow to cross it out: an outlier is ignored in the group center, spread and nocking point reading; click it again to include it again. BareboWorks shows the group center and spread of both types and how far the bare shaft is from the fletched group. Vertical offset points to the nocking point (bare shaft high = nocking point too low), horizontal offset to the spine (bare shaft left = too stiff for a right-handed archer; choose <i>Left-handed</i> to mirror this). Fix the vertical error first, then the horizontal one, and change only one thing at a time. Write down what you changed under <i>What did you change?</i> and press <b>Save session</b>. The current bow values (draw weight, brace height, tiller, nocking point, plunger, point weight, spine) are saved with the session. In <i>Saved sessions</i> you can open or delete earlier sessions and compare the results. Sessions are stored only on this device.</p>
+
+    <h3>Arrow weight &amp; speed</h3>
+    <p>Open <b>Arrow weight &amp; speed</b> in the menu. It lists every component of your arrow (shaft, point, insert, nock, wrap, fletching) in grains, grams and percent of the total, and calculates the total weight, grains per pound of draw weight, FOC, speed, kinetic energy and momentum from your Bow and Arrow steps. If you have a chronograph value, enter it (m/s or fps): the efficiency is then calibrated to your arrow. The table below shows the same arrow with other point weights, so you can see what a heavier or lighter point does to speed and FOC.</p>
+
+    <h3>Scoring &amp; training log</h3>
+    <p>Open <b>Scoring &amp; training log</b> in the menu. Choose the distance (preselected: 50 m from 1 April to 30 September, otherwise 18 m; the target face follows: 40 cm at 18 m, 122 cm at 50 m), target face and the number of arrows per end (3 or 6); the result lists the score of every end. Then either click on the target where each arrow hit, or press the ring value (10 to 1, M = miss) if you only know the score. Both can be mixed, up to 72 arrows per session. An end takes only as many arrows as you chose (3 or 6); when it is complete, press <b>Next end</b> to start the next one. <i>Undo last</i> removes the last arrow, <i>Clear target</i> all of them. To delete a single arrow, click its ring value in the result. To change it instead, press the new ring value or click the target right afterwards: the new arrow takes the place of the deleted one (<i>Just delete</i> skips this). BareboWorks shows the total, the average, the group center (MPI, mean point of impact) with its distance from the center and the group size (mean distance of the arrows from the group center); both use only the arrows you placed on the target. A large MPI deviation means a sight or string walk error you can correct; a large group size means form or tuning. Press <b>Save session</b> to keep it. Under <i>Trend</i> three charts follow the average ring, the group size and the MPI deviation over your saved sessions; use the distance filter to compare like with like. Sessions are stored only on this device.</p>
+
+    <h3>Draw weight &amp; arrow length</h3>
+    <p>Open <b>Draw weight &amp; arrow length</b> in the menu. The marked limb weight is valid at 28″ draw length on a 25″ riser. The draw weight changes by about 2 lbs per inch of draw length and by 1 lb per inch of riser shorter than 25″ (longer riser: lighter). Enter the limb bolt adjustment in lbs if you turned the bolts. Optionally enter your target draw weight to see which marked limb weight you need, or the measured nock groove to pivot distance (draw length AMO = distance + 1¾″). The recommended arrow length is the AMO draw length + 1″ (range +½″ to +1½″). All values are rules of thumb; check them with a scale and a bare shaft test.</p>
 
     <h3>Setups &amp; backup</h3>
-    <p>Open <b>My setups</b> in the menu to save the current values under a name, load or delete them. <b>Export</b> writes all setups to a file <code>apex-setups.json</code>; <b>Import</b> reads such a file and replaces setups with the same name. Setups are stored only on your device. If you clear the browser data they are gone, so export a backup from time to time.</p>
+    <p>Bow and arrow configs are saved separately, so you can combine any bow with any arrow. A <b>bow config</b> holds 1 · Bow, 3 · Archer &amp; environment and My equipment; an <b>arrow config</b> holds 2 · Arrow. Open <b>My setups</b> in the menu (or use the start screen) to save the current values under a name, load, edit, rename or delete a config. <b>☆</b> left of the list marks the selected config as default (★): one bow config and one arrow config can be default, and they are loaded automatically when the app starts. Press the button again to remove the star. <b>Edit</b> loads the config and opens the matching step (bow config: 1 · Bow, arrow config: 2 · Arrow); equipment is under <b>My equipment</b>. Afterwards use <i>Save changes to …</i> at the top of the calculator to overwrite the config, or save it under a new name in My setups. <b>Export configs</b> writes your bow and arrow configs to a file <code>apex-setups.json</code>; <b>Full backup</b> writes everything in one file <code>apex-backup-DATE.json</code>: configs, stars, tuning log and scoring log. <b>Import / restore</b> reads either file (also files from earlier versions) and replaces configs with the same name and sessions with the same id; everything else on the device is kept. Configs are stored only on your device. If you clear the browser data they are gone, so export a backup from time to time.</p>
 
     <h3 id="m-install">Install on your phone</h3>
     <ul>
@@ -389,7 +670,7 @@
       <li><b>Android:</b> open the page in Chrome, open the menu and choose <i>Install app</i> or <i>Add to Home screen</i>.</li>
       <li><b>Computer:</b> in Chrome or Edge use the install icon in the address bar.</li>
     </ul>
-    <p>After the first start Apex also works offline. The installed app and the browser keep separate setups – use export and import to move them. New versions load automatically; close and reopen the app once or twice to get an update.</p>
+    <p>After the first start BareboWorks also works offline. The installed app and the browser keep separate setups – use export and import to move them. New versions load automatically; close and reopen the app once or twice to get an update.</p>
 
     <h3>Good to know</h3>
     <ul>
@@ -405,6 +686,10 @@
 <script src="archer.js"></script>
 <script src="app.js"></script>
 <script src="tools.js"></script>
+<script src="tuning.js"></script>
+<script src="arrow.js"></script>
+<script src="scoring.js"></script>
+<script src="drawlen.js"></script>
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>

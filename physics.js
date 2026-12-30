@@ -156,20 +156,23 @@
     return (lo + hi) / 2;
   }
 
-  // Rule-of-thumb tiller (mm, top distance minus bottom distance) for finger shooters.
-  // Start from +3 mm (split fingers) or +1.5 mm (three under, pulls lower on the string), +0.25 mm per mm of nocking point height above 8 mm.
-  function tillerRec(grip, nockMm, bowLenIn) {
-    const base = grip === 'three' ? 1.5 : 3;
-    const rec = Math.min(6, Math.max(0, Math.round((base + 0.25 * (nockMm - 8)) * 2) / 2));
-    const tol = bowLenIn >= 68 ? 1.5 : 1;   // shorter bows react more strongly to a tiller change
-    return { rec, lo: rec - tol, hi: rec + tol };
+  // Target tiller (mm; bottom distance minus top distance, so a larger top distance is negative) for barebow string walking.
+  // In practice, string walking is tuned with neutral to moderately negative tiller (0 to −6 mm / 0 to −0.24″).
+  // Extreme negative tillers (> −6 mm) cause bow instability and noise across changing distances.
+  function tillerRec(walkMm) {
+    if (!(walkMm >= 1)) return { rec: 1, lo: 0, hi: 2 };
+    const rec = Math.max(-5.0, -(walkMm <= 20 ? walkMm * 0.1 : 2.0 + (walkMm - 20) * 0.08));
+    const lo = Math.max(-6.0, rec - 1.2);
+    const hi = Math.min(0, rec + 1.2);
+    return { rec, lo, hi };
   }
 
-  // Rule-of-thumb static spine (deflection in 1/1000″, 28″ test span) for carbon arrows on a recurve.
-  // Reference: 24000 / draw weight at 100 gr point and 28″ arrow; +5 lbs per 25 gr more point; deflection grows with length³.
-  function spineIdeal(w, len, point) {
-    const weff = Math.max(5, w + (point - 100) / 5);
-    return { weff, ideal: 24000 / weff * Math.pow(28 / len, 3) };
+  // Static spine (deflection in 1/1000″, 28″ span, 880 g) after the Easton conversion rules.
+  // Effective draw weight = real + 5 lbs per inch arrow length over 28″ + 3 lbs per 25 gr point weight over 100 gr + bow/string correction (lbs);
+  // spine ≈ 24500 / Weff^1.05.
+  function spineIdeal(w, len, point, corr) {
+    const weff = Math.max(5, w + (len - 28) * 5 + (point - 100) / 25 * 3 + (corr || 0));
+    return { weff, ideal: 24500 / Math.pow(weff, 1.05) };
   }
 
   const api = { GR, airDensity, arrowMass, focPct, focFromBalance, pointForFoc, spineIdeal, tillerRec, dragArea, launchSpeed, simulate, atDistance, solveAngle, aimY, eyeOffsetNeeded, analyse, shot, calibrateS0 };

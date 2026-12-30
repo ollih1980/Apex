@@ -1,6 +1,6 @@
-# Apex
+# BareboWorks
 
-Flight path, arrow speed and anchor-point offset (string walking) for barebow archery. Runs entirely in the browser, with no server and no account. Installable as a PWA and works offline.
+Barebow toolbox: flight path, string walk, spine, FOC and tiller calculators. Runs entirely in the browser, with no server and no account. Installable as a PWA and works offline.
 
 Live: https://ollih1980.github.io/Apex/
 

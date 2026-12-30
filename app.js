@@ -7,18 +7,258 @@ const TABLE_D = [10, 15, 18, 20, 25, 30, 35, 40, 50, 60, 70];
 const FLETCH = { vane2: [3, 50, 12, 7], vane15: [3, 38, 9, 5], feder4: [3, 100, 14, 5.5], feder5: [3, 125, 15, 7] };
 const FLETCH_KEYS = [...Object.keys(FLETCH), 'custom'];
 
+const LEN_FIELDS = {
+  dl: {
+    in: { label: 'Draw length AMO (″)', min: 20, max: 36, step: 0.25, def: 28 },
+    mm: { label: 'Draw length AMO (mm)', min: 500, max: 920, step: 1, def: 711 }
+  },
+  bhIn: {
+    in: { label: 'Brace height (″)', min: 6, max: 12, step: 0.05, def: 8.25 },
+    mm: { label: 'Brace height (mm)', min: 150, max: 310, step: 1, def: 210 }
+  },
+  tillerIn: {
+    in: { label: 'Tiller (″)', min: -1, max: 1, step: 0.01, def: 0 },
+    mm: { label: 'Tiller (mm)', min: -25, max: 25, step: 0.5, def: 0 }
+  },
+  len: {
+    in: { label: 'Arrow length (″)', min: 20, max: 34, step: 0.25, def: 29 },
+    mm: { label: 'Arrow length (mm)', min: 500, max: 870, step: 1, def: 737 }
+  },
+  eqNockIn: {
+    in: { label: 'Nocking point height (″ above 90°)', min: 0, max: 1, step: 0.01, def: 0.3 },
+    mm: { label: 'Nocking point height (mm above 90°)', min: 0, max: 25, step: 0.5, def: 7.5 }
+  },
+  spLen: {
+    in: { label: 'Arrow length (″)', min: 20, max: 34, step: 0.25, def: 29 },
+    mm: { label: 'Arrow length (mm)', min: 500, max: 870, step: 1, def: 737 }
+  },
+  focLen: {
+    in: { label: 'Arrow length (″)', min: 20, max: 34, step: 0.25, def: 29 },
+    mm: { label: 'Arrow length (mm)', min: 500, max: 870, step: 1, def: 737 }
+  },
+  focBal: {
+    in: { label: 'Balance point from nock groove (″)', min: 10, max: 30, step: 0.1, def: '' },
+    mm: { label: 'Balance point from nock groove (mm)', min: 250, max: 760, step: 1, def: '' }
+  },
+  tlTop: {
+    in: { label: 'Distance top (″)', min: 2, max: 16, step: 0.01, def: '' },
+    mm: { label: 'Distance top (mm)', min: 50, max: 400, step: 0.5, def: '' }
+  },
+  tlBottom: {
+    in: { label: 'Distance bottom (″)', min: 2, max: 16, step: 0.01, def: '' },
+    mm: { label: 'Distance bottom (mm)', min: 50, max: 400, step: 0.5, def: '' }
+  },
+  tlCur: {
+    in: { label: 'Or: tiller already known (″)', min: -1, max: 1, step: 0.01, def: 0 },
+    mm: { label: 'Or: tiller already known (mm)', min: -25, max: 25, step: 0.5, def: 0 }
+  },
+  calw: {
+    in: { label: 'Calibration: your real string walk (″, optional)', min: 0, max: 6, step: 0.05, def: '' },
+    mm: { label: 'Calibration: your real string walk (mm, optional)', min: 0, max: 150, step: 0.5, def: '' }
+  },
+  grip: {
+    in: { label: 'Own string walk (″ below reference position)', min: -1, max: 6, step: 0.05, def: 0 },
+    mm: { label: 'Own string walk (mm below reference position)', min: -20, max: 150, step: 0.5, def: 0 }
+  },
+  tlWalk: {
+    in: { label: 'String walk (″)', min: 0, max: 6, step: 0.05, def: 0 },
+    mm: { label: 'String walk (mm)', min: 0, max: 150, step: 0.5, def: 0 }
+  },
+  dia: {
+    in: { label: 'Shaft outer diameter (″)', min: 0.12, max: 0.5, step: 0.005, def: 0.244 },
+    mm: { label: 'Shaft outer diameter (mm)', min: 3, max: 12, step: 0.05, def: 6.2 }
+  },
+  fl: {
+    in: { label: 'Fletching length (″)', min: 0.75, max: 6, step: 0.05, def: 1.97 },
+    mm: { label: 'Fletching length (mm)', min: 20, max: 150, step: 1, def: 50 }
+  },
+  fh: {
+    in: { label: 'Fletching height (″)', min: 0.2, max: 1.0, step: 0.02, def: 0.47 },
+    mm: { label: 'Fletching height (mm)', min: 5, max: 25, step: 0.5, def: 12 }
+  },
+  hgt: {
+    in: { label: 'Body height (″)', min: 55, max: 85, step: 0.5, def: 68.9 },
+    mm: { label: 'Body height (cm)', min: 140, max: 210, step: 1, def: 175 }
+  },
+  gapAim: {
+    in: { label: 'Aiming point below center (″, negative = above)', min: -240, max: 120, step: 0.5, def: 0 },
+    mm: { label: 'Aiming point below center (cm, negative = above)', min: -600, max: 300, step: 1, def: 0 }
+  }
+};
+
+let unitLen = 'in';
+try { unitLen = localStorage.getItem('blankbogen.unit.len') || 'in'; } catch (e) {}
+
+function setUnitLen(unit, convert = true) {
+  const oldUnit = unitLen;
+  unitLen = unit;
+  try { localStorage.setItem('blankbogen.unit.len', unit); } catch (e) {}
+  for (const id of ['unitBtn', 'dlgUnitBtn']) $(id).textContent = 'Unit: ' + (unit === 'mm' ? 'mm' : '″');
+  for (const [id, cfg] of Object.entries(LEN_FIELDS)) {
+    const inp = $(id);
+    if (!inp) continue;
+    const c = cfg[unit];
+    inp.min = c.min; inp.max = c.max; inp.step = c.step;
+    const span = inp.closest('label')?.querySelector(':scope > span');
+    if (span) span.textContent = c.label;
+    if (convert && oldUnit !== unit) {
+      const raw = inp.value.trim();
+      if (raw !== '') {
+        const val = parseFloat(raw);
+        if (Number.isFinite(val)) {
+          if (id === 'hgt' || id === 'gapAim') {
+            inp.value = unit === 'mm' ? +(val * 2.54).toFixed(0) : +(val / 2.54).toFixed(1);
+          } else {
+            const dec = (id === 'dia' || id === 'fh') ? 3 : 2;
+            inp.value = unit === 'mm' ? +(val * 25.4).toFixed(1) : +(val / 25.4).toFixed(dec);
+          }
+        }
+      }
+    }
+  }
+  STEPS.slice(0, 3).forEach(st => {
+    st.fields.forEach(f => {
+      if (LEN_FIELDS[f[0]]) {
+        const c = LEN_FIELDS[f[0]][unit];
+        f[1] = c.label; f[3] = c.min; f[4] = c.max; f[5] = c.step;
+      }
+    });
+  });
+  update(false);
+  if (typeof spineUpdate === 'function') spineUpdate();
+  if (typeof focUpdate === 'function') focUpdate();
+  if (typeof tillerUpdate === 'function') tillerUpdate();
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = $('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 1800);
+}
+
+function convertValue(inp) {
+  const raw = inp.value.trim();
+  if (raw === '') return;
+  const val = parseFloat(raw);
+  if (!Number.isFinite(val)) return;
+  let converted, fromUnit, toUnit;
+  const id = inp.id;
+  if (id === 'hgt' || id === 'gapAim') {
+    if (val < 100) {
+      converted = +(val * 2.54).toFixed(0);
+      fromUnit = '″'; toUnit = 'cm';
+    } else {
+      converted = +(val / 2.54).toFixed(1);
+      fromUnit = 'cm'; toUnit = '″';
+    }
+  } else if (['w28', 'wmeas', 'spW'].includes(id)) {
+    if (val < 25) {
+      converted = +(val * 2.20462).toFixed(1);
+      fromUnit = ' kg'; toUnit = ' lbs';
+    } else {
+      converted = +(val / 2.20462).toFixed(1);
+      fromUnit = ' lbs'; toUnit = ' kg';
+    }
+  } else if (['point', 'insert', 'nock', 'wrap', 'ms', 'ml', 'fm', 'spPt'].includes(id)) {
+    if (val < 20) {
+      converted = +(val / Physics.GR).toFixed(0);
+      fromUnit = ' g'; toUnit = ' gr';
+    } else {
+      converted = +(val * Physics.GR).toFixed(1);
+      fromUnit = ' gr'; toUnit = ' g';
+    }
+  } else if (id === 'vmeas') {
+    if (val < 120) {
+      converted = +(val / 0.3048).toFixed(0);
+      fromUnit = ' m/s'; toUnit = ' fps';
+    } else {
+      converted = +(val * 0.3048).toFixed(1);
+      fromUnit = ' fps'; toUnit = ' m/s';
+    }
+  } else if (['dia', 'fh', 'tillerIn', 'tlCur', 'eqNockIn'].includes(id)) {
+    if (Math.abs(val) <= 1.5) {
+      converted = +(val * 25.4).toFixed(1);
+      fromUnit = '″'; toUnit = 'mm';
+    } else {
+      converted = +(val / 25.4).toFixed(3);
+      fromUnit = 'mm'; toUnit = '″';
+    }
+  } else if (['dl', 'bhIn', 'len', 'spLen', 'focLen', 'focBal', 'tlTop', 'tlBottom', 'calw', 'grip', 'tlWalk', 'fl'].includes(id)) {
+    if (val < 40) {
+      converted = +(val * 25.4).toFixed(1);
+      fromUnit = '″'; toUnit = 'mm';
+    } else {
+      converted = +(val / 25.4).toFixed(2);
+      fromUnit = 'mm'; toUnit = '″';
+    }
+  } else {
+    return;
+  }
+  inp.value = converted;
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+  inp.classList.add('converted-flash');
+  setTimeout(() => inp.classList.remove('converted-flash'), 600);
+  if (navigator.vibrate) navigator.vibrate(40);
+  showToast(val + fromUnit + ' → ' + converted + toUnit);
+}
+
+function bindLongPress(target, inp) {
+  if (!target || !inp) return;
+  let timer = null, startX = 0, startY = 0;
+  const start = e => {
+    if (e.button && e.button !== 0) return;
+    startX = e.clientX || (e.touches && e.touches[0]?.clientX) || 0;
+    startY = e.clientY || (e.touches && e.touches[0]?.clientY) || 0;
+    timer = setTimeout(() => {
+      timer = null;
+      convertValue(inp);
+    }, 500);
+  };
+  const cancel = e => {
+    if (e && e.type === 'touchmove') {
+      const x = (e.touches && e.touches[0]?.clientX) || 0;
+      const y = (e.touches && e.touches[0]?.clientY) || 0;
+      if (Math.hypot(x - startX, y - startY) > 10) { clearTimeout(timer); timer = null; }
+      return;
+    }
+    clearTimeout(timer); timer = null;
+  };
+  target.addEventListener('mousedown', start);
+  target.addEventListener('mouseup', cancel);
+  target.addEventListener('mouseleave', cancel);
+  target.addEventListener('touchstart', start, { passive: true });
+  target.addEventListener('touchend', cancel);
+  target.addEventListener('touchcancel', cancel);
+  target.addEventListener('touchmove', cancel, { passive: true });
+}
+
+function setupLongPressConversions() {
+  document.querySelectorAll('input[type="number"]').forEach(inp => {
+    bindLongPress(inp, inp);
+    const lab = inp.closest('label');
+    if (lab) {
+      const span = lab.querySelector(':scope > span');
+      if (span) bindLongPress(span, inp);
+    }
+  });
+}
+
 // Field: [id, label, default, min, max, step, hint, infoOnly]
 const STEPS = [
   { name: 'Bow', intro: 'From draw weight, draw length and brace height the app calculates the energy stored in the bow and from that the launch speed of the arrow.', fields: [
     ['w28', 'Draw weight at 28″ (lbs)', 38, 10, 100, 0.5, 'Printed on the limb. Biggest influence on speed.'],
-    ['wmeas', 'Measured draw weight at your draw length (lbs, optional)', '', 10, 150, 0.1, 'Measured with a scale at your own draw length, e.g. 43.8. Empty = calculated from the weight at 28″ and your draw length.'],
+    ['wmeas', 'Measured draw weight (lbs, optional)', '', 10, 150, 0.1, 'Measured with a scale at your own draw length, e.g. 43.8. Empty = calculated from the weight at 28″ and your draw length.'],
     ['dl', 'Draw length AMO (″)', 28, 20, 36, 0.25, 'Nock groove to grip pivot point + 1¾″. Determines draw weight (+2 lbs per inch) and power stroke.'],
-    ['bh', 'Brace height (cm)', 21, 15, 30, 0.1, 'Grip pivot point to string. Lower brace height = longer power stroke = more energy.'],
+    ['bhIn', 'Brace height (″)', 8.25, 6, 12, 0.05, 'Grip pivot point to string. Lower brace height = longer power stroke = more energy.'],
     ['fs', 'Force-draw curve factor', 0.58, 0.4, 0.75, 0.01, 'Share of draw weight × power stroke stored as energy. Linear 0.50; recurve 0.55–0.62. Estimate.'],
     ['ms', 'String mass (gr)', 140, 50, 400, 5, 'One third is accelerated with the arrow. Typically 100–190 gr.'],
     ['ml', 'Limb equivalent mass (gr)', 45, 0, 230, 5, 'Accelerated mass of the limb tips. Estimate, typically 30–80 gr.'],
     ['eta', 'Efficiency (0–1)', 0.92, 0.6, 1, 0.01, 'Losses from friction, damping and vibration. Estimate; replaced by a measurement in step 2.'],
-    ['tiller', 'Tiller (mm)', 4, -10, 20, 0.5, 'Important for tuning and arrow flight, but does not change the calculated trajectory.', 1]
+    ['tillerIn', 'Tiller (″)', 0, -1, 1, 0.01, 'Lower minus upper limb distance to the string (negative = upper distance larger). Important for tuning, but does not change the calculated trajectory.', 1]
   ] },
   { name: 'Arrow', intro: 'Mass, cross-section and fletching determine speed, drag and therefore the trajectory.', fields: [
     ['len', 'Arrow length (″)', 29, 20, 34, 0.25, 'Nock groove to end of shaft. Affects mass and the geometry for the string walk.'],
@@ -48,13 +288,80 @@ const STEPS = [
   { name: 'Result' }
 ];
 // Bow equipment (saved with the setups): [field id, 'text' | 'num' | allowed values]
+const MAKES = ['', 'hoyt', 'ww', 'uukha', 'border', 'samick', 'fivics', 'kinetic', 'sf', 'decut', 'nika', 'other'];
+// Common ILF riser and limb models per manufacturer (from the makers' catalogues and shops). "Other" lets the user type any name.
+const MODELS = {
+  riser: {
+    hoyt: ['Xceed 2', 'Xceed', 'Formula Xi', 'Satori', 'GMX', 'RCRV Podium', 'RCRV Comp'],
+    ww: ['ATF-DX', 'ATF-X', 'ATF-EX', 'Winex', 'CX7', 'Inno CXT', 'Meta LX', 'Meta DX', 'Radical Pro'],
+    uukha: ['Xpro2', 'Xpro', 'Upro'],
+    kinetic: ['Elezo 25', 'Elezo 27', 'Sovren 23', 'Sovren 25', 'Sovren 27', 'Invinso V2 25', 'Invinso V2 27', 'Valenz V2', 'Vygo V2', 'Vygo', 'Zivio V2', 'Novius V2', 'Evolium 21', 'Evolium 23', 'Evolium 25', 'Lancer V2', 'Novana V2', 'Ember V2'],
+    fivics: ['Skadi-TX', 'Onix Pro', 'Onix', 'Titan-NXT', 'VX'],
+    sf: ['Premium Plus', 'Forged Plus', 'Premium', 'Forged'],
+    nika: ['ET-9', 'ET-11', 'ET-19 Stars'],
+    border: ['Tempest']
+  },
+  limbs: {
+    hoyt: ['Axia', 'Satori', 'Velos', 'RCRV Podium GP', 'RCRV Comp'],
+    ww: ['MXT-XT', 'MXT-XP', 'NS-XP', 'NS-G', 'CX7', 'Winex', 'EX-Power'],
+    uukha: ['SX+', 'VX+', 'VX1000', 'XX', 'UX100'],
+    kinetic: ['Fury X', 'Fury', 'Astonix', 'Invelta+', 'Avantage V2', 'Honoric V2', 'Mentum', 'Vaultage', 'Palmaris V2'],
+    fivics: ['Skadi', 'Titan-NX'],
+    sf: ['Elite Carbon', 'Axiom Plus', 'Premium Plus Carbon', 'Premium Plus'],
+    nika: ['N3 Pro', 'N3', 'S7 Glory', 'S3 Pioneer', 'C1', 'F3'],
+    border: ['Hex 7', 'Hex 6', 'Hex 5', 'CX'],
+    samick: ['Masters Max']
+  }
+};
+const MODEL_FIELD = { eqRiserMake: ['eqRiser', 'riser'], eqLimbMake: ['eqLimbs', 'limbs'] };
 const EQUIP = [
-  ['eqRiser', 'text'], ['eqRiserLen', ['23', '25', '27']], ['eqLimbs', 'text'], ['eqLimbLen', ['S', 'M', 'L']],
-  ['eqString', 'text'], ['eqPlunger', 'text'], ['eqStab', 'text'], ['eqTab', 'text'], ['eqGrip', ['split', 'three']], ['eqNock', 'num']
+  ['eqRiserMake', MAKES], ['eqRiser', 'text'], ['eqRiserOther', 'text'], ['eqRiserLen', ['23', '25', '27']],
+  ['eqLimbMake', MAKES], ['eqLimbs', 'text'], ['eqLimbsOther', 'text'], ['eqLimbLen', ['S', 'M', 'L']], ['eqLimbType', ['fullcarbon', 'carbon', 'carbonwood', 'wood', 'glassfoam', 'solidwood']],
+  ['eqStringMat', ['', 'dacron', 'ff', 'bcy8125', 'bcy452x', 'other']], ['eqString', 'text'],
+  ['eqRest', ['', 'none', 'shelfpad', 'stickon', 'stickonflip', 'flip', 'magnetic', 'bidrop', 'wrap', 'dropaway', 'capture', 'other']], ['eqShelf', ['', 'yes', 'no']],
+  ['eqButton', ['', 'none', 'beiter', 'shibuya', 'cartel', 'hoyt', 'ww', 'other']], ['eqPlunger', 'text'],
+  ['eqStab', 'text'], ['eqTab', 'text'], ['eqGrip', ['split', 'three']], ['eqNockIn', 'num']
 ];
+// Selected text of an equipment dropdown ('' if not set)
+const eqSel = id => $(id).value ? $(id).selectedOptions[0].textContent : '';
+// "Hoyt Formula Xi + Hoyt Velos" style name of riser and limbs
+// Model name of the riser / limbs: chosen from the list, or typed in when 'Other' is selected
+const modelName = id => $(id).value === 'other' ? $(id + 'Other').value.trim() : $(id).value;
+const equipBowName = () => [[eqSel('eqRiserMake'), modelName('eqRiser')], [eqSel('eqLimbMake'), modelName('eqLimbs')]]
+  .map(p => p.filter(Boolean).join(' ')).filter(Boolean).join(' + ');
 // Bow length in inches: riser length + 41 / 43 / 45 for short / medium / long limbs
 const equipBowLength = () => (parseInt($('eqRiserLen').value, 10) + { S: 41, M: 43, L: 45 }[$('eqLimbLen').value]) || 68;
-const renderEquip = () => { $('eqBowLen').textContent = 'Bow length: ' + equipBowLength() + '″ (riser length + limbs)'; };
+// Rebuilds the model list of riser / limbs after the manufacturer changed
+function fillModels(makeId) {
+  const [id, kind] = MODEL_FIELD[makeId], sel = $(id), keep = sel.value;
+  const items = [['', '– not set –'], ...(MODELS[kind][$(makeId).value] || []).map(m => [m, m]), ['other', 'Other (enter name)']];
+  sel.replaceChildren(...items.map(([v, txt]) => { const o = el('option', '', txt); o.value = v; return o; }));
+  sel.value = items.some(i => i[0] === keep) ? keep : '';
+  showOtherModel(id);
+}
+const showOtherModel = id => { $(id + 'Other').closest('label').hidden = $(id).value !== 'other'; };
+// Sets a model from a saved value: a listed model, 'other', or free text from earlier versions
+function setModel(id, v) {
+  const sel = $(id);
+  if ([...sel.options].some(o => o.value === v)) sel.value = v;
+  else if (v) { sel.value = 'other'; $(id + 'Other').value = v; }
+  else sel.value = '';
+  showOtherModel(id);
+}
+const bowLenText = () => equipBowLength() + '″ / ' + Math.round(equipBowLength() * 25.4) + ' mm';
+const renderEquip = () => { $('eqBowLen').textContent = 'Bow length: ' + bowLenText() + ' (riser length + limbs)'; };
+// Rows for the equipment overview in step 1 · Bow
+const equipRows = () => {
+  const txt = (...p) => p.map(x => x.trim()).filter(Boolean).join(' · ') || '–';
+  return [
+    ['Riser / limbs', txt(equipBowName(), bowLenText(), eqSel('eqLimbType') || '')],
+    ['String', txt(eqSel('eqStringMat'), $('eqString').value)],
+    ['Arrow rest', txt(eqSel('eqRest'), eqSel('eqShelf') ? 'shelf: ' + eqSel('eqShelf') : '')],
+    ['Button / plunger', txt(eqSel('eqButton'), $('eqPlunger').value)],
+    ['Stabilizer', txt($('eqStab').value)],
+    ['Tab / glove', txt($('eqTab').value)]
+  ];
+};
 
 
 
@@ -79,12 +386,25 @@ function buildPanels() {
       if (f[6]) lab.append(el('small', '', f[6]));
       g.append(lab);
     }
-    p.append(g); $('panels').append(p);
+    p.append(g);
+    if (i === 0) {
+      const eq = el('div', 'eqbox');
+      const b = el('button', 'act sec', 'Edit equipment'); b.type = 'button'; b.dataset.open = 'equipDlg';
+      eq.append(el('h3', '', 'Equipment'), el('div', '', ''), b);
+      eq.children[1].id = 'eqSum';
+      p.append(eq);
+    }
+    $('panels').append(p);
   });
   $('panels').addEventListener('input', e => {
     if (e.target.id === 'fletch') {
       const v = FLETCH[e.target.value];
-      if (v) ['fn', 'fl', 'fh', 'fm'].forEach((id, k) => { $(id).value = v[k]; });
+      if (v) {
+        $('fn').value = v[0];
+        $('fl').value = unitLen === 'mm' ? v[1] : +(v[1] / 25.4).toFixed(2);
+        $('fh').value = unitLen === 'mm' ? v[2] : +(v[2] / 25.4).toFixed(2);
+        $('fm').value = v[3];
+      }
     } else if (['fn', 'fl', 'fh', 'fm'].includes(e.target.id)) $('fletch').value = 'custom';
     update(false);
   });
@@ -92,13 +412,29 @@ function buildPanels() {
   STEPS.forEach((st, i) => { const b = el('button'); b.type = 'button'; b.append(el('i', '', String(i + 1)), el('span', '', st.name)); b.onclick = () => go(i); nav.append(b); });
 }
 
-function go(i) {
-  if (i > step && !read()) return;
-  step = i; $('crumb').textContent = STEPS[i].name;
+function updateStepSave() {
+  const b = $('stepSave');
+  if (!b) return;
+  if (step === 0) {
+    b.hidden = false;
+    b.textContent = active.bow ? '💾 Save Bow “' + active.bow + '”' : '💾 Save Bow…';
+  } else if (step === 1) {
+    b.hidden = false;
+    b.textContent = active.arrow ? '💾 Save Arrow “' + active.arrow + '”' : '💾 Save Arrow…';
+  } else {
+    b.hidden = true;
+  }
+}
+
+// Opens the flight path dialog at step i (open = false only prepares the step)
+function go(i, open = true) {
+  step = i;
+  if (open && !$('flightDlg').open) $('flightDlg').showModal();
   document.querySelectorAll('.panel').forEach((p, k) => p.classList.toggle('on', k === i));
   [...$('nav').children].forEach((b, k) => { b.classList.toggle('on', k === i); b.classList.toggle('done', k < i); });
   $('back').style.visibility = i === 0 ? 'hidden' : 'visible';
   $('next').style.visibility = i === 3 ? 'hidden' : 'visible';
+  updateStepSave();
   update(false);
 }
 
@@ -116,17 +452,26 @@ function read() {
     v[f[0]] = x;
   }
   if (!err) {
-    const a = { len: v.len, gpi: v.gpi, point: v.point, insert: v.insert, nock: v.nock, wrap: v.wrap, fn: v.fn, fm: v.fm * Physics.GR, fl: v.fl, fh: v.fh, dia: v.dia, dragcal: v.dragcal };
-    const b = { w28: v.w28, wmeas: v.wmeas, dl: v.dl, bh: v.bh, fs: v.fs, ms: v.ms * Physics.GR, ml: v.ml * Physics.GR, eta: v.eta, vmeas: v.vmeas };
+    const lenIn = unitLen === 'mm' ? v.len / 25.4 : v.len;
+    const dlIn = unitLen === 'mm' ? v.dl / 25.4 : v.dl;
+    const bhCm = unitLen === 'mm' ? v.bhIn / 10 : v.bhIn * 2.54;
+    const diaMm = unitLen === 'mm' ? v.dia : v.dia * 25.4;
+    const flMm = unitLen === 'mm' ? v.fl : v.fl * 25.4;
+    const fhMm = unitLen === 'mm' ? v.fh : v.fh * 25.4;
+    const hgtCm = unitLen === 'mm' ? v.hgt : v.hgt * 2.54;
+    const a = { len: lenIn, gpi: v.gpi, point: v.point, insert: v.insert, nock: v.nock, wrap: v.wrap, fn: v.fn, fm: v.fm * Physics.GR, fl: flMm, fh: fhMm, dia: diaMm, dragcal: v.dragcal };
+    const b = { w28: v.w28, wmeas: v.wmeas, dl: dlIn, bh: bhCm, fs: v.fs, ms: v.ms * Physics.GR, ml: v.ml * Physics.GR, eta: v.eta, vmeas: v.vmeas };
     const m = Physics.arrowMass(a), L = Physics.launchSpeed(b, m);
     if (!(L.d > 0)) err = 'Power stroke is ≤ 0: check draw length and brace height.';
     else {
-      const G = { m, cda: Physics.dragArea(a), rho: Physics.airDensity(v.temp, v.alt), v0: L.v, he: v.hgt / 100 * 0.936, s0: v.hgt / 100 * 0.04, e: v.hgt / 100 * 0.057, Lt: v.len * 0.0254 + 0.02, th: v.th };
+      const G = { m, cda: Physics.dragArea(a), rho: Physics.airDensity(v.temp, v.alt), v0: L.v, he: hgtCm / 100 * 0.936, s0: hgtCm / 100 * 0.04, e: hgtCm / 100 * 0.057, Lt: lenIn * 0.0254 + 0.02, th: v.th };
       $('msg').textContent = '';
       let cal = false;
       if (v.calw > 0) {
-        const s = v.cald > 0 ? Physics.calibrateS0(G, v.cald, v.calw / 1000) : null;
-        if (s === null) err = v.cald > 0 ? 'Calibration: ' + v.calw + ' mm at ' + v.cald + ' m cannot be reached with this data.' : 'Calibration: please also enter the distance at which you use a string walk of ' + v.calw + ' mm (e.g. 18).'; else { G.s0 = s; cal = true; }
+        const calwM = unitLen === 'mm' ? v.calw / 1000 : v.calw * 0.0254;
+        const s = v.cald > 0 ? Physics.calibrateS0(G, v.cald, calwM) : null;
+        const calwStr = v.calw + (unitLen === 'mm' ? ' mm' : '″');
+        if (s === null) err = v.cald > 0 ? 'Calibration: ' + calwStr + ' at ' + v.cald + ' m cannot be reached with this data.' : 'Calibration: please also enter the distance at which you use a string walk of ' + calwStr + ' (e.g. 18).'; else { G.s0 = s; cal = true; }
       }
       if (!err) return { cal, v, a, b, m, L, G, foc: Physics.focPct(a), etaEff: 0.5 * (m + b.ms / 3000 + b.ml / 1000) * L.v * L.v / L.E, key: JSON.stringify(v) };
     }
@@ -145,7 +490,7 @@ function renderLive(S) {
   const { L, m, G } = S;
   kv($('live'), [
     ['Draw weight at your draw length', (L.W / 4.44822).toFixed(1) + ' lbs'],
-    ['Power stroke', (L.d * 100).toFixed(1) + ' cm'],
+    ['Power stroke', (L.d / 0.0254).toFixed(1) + '″ / ' + (L.d * 1000).toFixed(0) + ' mm'],
     ['Stored energy', L.E.toFixed(1) + ' J'],
     ['Arrow mass', (m * 1000 / Physics.GR).toFixed(0) + ' gr / ' + (m * 1000).toFixed(1) + ' g'],
     ['FOC', S.foc.toFixed(1) + ' %'],
@@ -153,13 +498,21 @@ function renderLive(S) {
     ['Arrow energy', L.ke.toFixed(1) + ' J'],
     ['Efficiency' + (S.b.vmeas > 0 ? ' (calibrated)' : ''), S.etaEff.toFixed(3)],
     ['Cd·A arrow', (G.cda * 1e4).toFixed(2) + ' cm²'],
-    ['Eye above arrow axis' + (S.cal ? ' (calibrated)' : ' (estimated)'), (G.s0 * 100).toFixed(1) + ' cm'],
-    ['Bow length', equipBowLength() + '″'],
-    ['Riser / limbs', [$('eqRiser').value.trim(), $('eqLimbs').value.trim()].filter(Boolean).join(' + ') || '–']
+    ['Eye above arrow axis' + (S.cal ? ' (calibrated)' : ' (estimated)'), (G.s0 * 1000).toFixed(0) + ' mm / ' + (G.s0 * 100 / 2.54).toFixed(1) + '″'],
+    ['Bow length', bowLenText()],
+    ...equipRows()
+  ]);
+  kv($('eqSum'), equipRows());
+  kv($('homeLive'), [
+    ['Config', 'Bow: ' + (active.bow || 'none') + ' · Arrow: ' + (active.arrow || 'none')],
+    ['Bow', bowLenText() + ' · ' + (equipBowName() || 'riser / limbs not set')],
+    ['Draw weight at your draw length', (L.W / 4.44822).toFixed(1) + ' lbs'],
+    ['Arrow', (m * 1000 / Physics.GR).toFixed(0) + ' gr · FOC ' + S.foc.toFixed(1) + ' %'],
+    ['Speed ' + (S.b.vmeas > 0 ? '(measured)' : '(calculated)'), L.v.toFixed(1) + ' m/s / ' + (L.v / 0.3048).toFixed(0) + ' fps']
   ]);
 }
 
-const gapText = g => Math.abs(g * 100).toFixed(0) + ' cm ' + (g >= 0 ? 'below' : 'above') + ' center';
+const gapText = g => Math.abs(g * 100).toFixed(0) + ' cm / ' + Math.abs(g / 0.0254).toFixed(1) + '″ ' + (g >= 0 ? 'below' : 'above') + ' center';
 
 function findPointOn(G) {
   const w = d => { const r = Physics.analyse(G, d); return r ? r.walk : -1; };
@@ -179,10 +532,17 @@ function renderResult(S, manual) {
   const optKey = S.key + '|' + D;
   if (!manual && optKey !== lastOpt) {
     lastOpt = optKey;
-    if (r.walk >= 0) { $('grip').value = (r.walk * 1000).toFixed(1); $('gapAim').value = 0; }
-    else { $('grip').value = 0; $('gapAim').value = (r.gap * 100).toFixed(0); }
+    if (r.walk >= 0) {
+      $('grip').value = unitLen === 'mm' ? (r.walk * 1000).toFixed(1) : (r.walk / 0.0254).toFixed(2);
+      $('gapAim').value = 0;
+    }
+    else {
+      $('grip').value = 0;
+      $('gapAim').value = unitLen === 'mm' ? (r.gap * 100).toFixed(0) : (r.gap / 0.0254).toFixed(1);
+    }
   }
-  const walk = (parseFloat($('grip').value) || 0) / 1000, gapM = (parseFloat($('gapAim').value) || 0) / 100;
+  const rawGrip = parseFloat($('grip').value) || 0, rawGap = parseFloat($('gapAim').value) || 0;
+  const walk = unitLen === 'mm' ? rawGrip / 1000 : rawGrip * 0.0254, gapM = unitLen === 'mm' ? rawGap / 100 : rawGap * 0.0254;
   const sh = Physics.shot(S.G, D, walk, gapM);
   const faceD = parseFloat($('face').value);
   const dev = sh.hit ? (sh.hit.y - S.G.th) * 100 : null;
@@ -191,12 +551,12 @@ function renderResult(S, manual) {
 
   const hero = $('hero'); hero.replaceChildren();
   const card = (t, big, small) => { const d = el('div'); d.append(el('em', '', t), el('strong', '', big), el('small', '', small)); hero.append(d); };
-  card('String walk', r.walk >= 0 ? (r.walk * 1000).toFixed(0) + ' mm' : 'Gap needed', r.walk >= 0 ? 'below the reference position, tip on center' : 'Distance is beyond the point-on');
+  card('String walk', r.walk >= 0 ? (r.walk * 1000).toFixed(0) + ' mm / ' + (r.walk / 0.0254).toFixed(2) + '″' : 'Gap needed', r.walk >= 0 ? 'below the reference position, tip on center' : 'Distance is beyond the point-on');
   card('Gap (fingers at the nock)', gapText(r.gap), 'Aiming point relative to target center');
   card('Launch angle', r.alpha.toFixed(2) + ' °', 'Arrow axis against horizontal');
   card('Point-on', pointOn ? '≈ ' + pointOn.toFixed(0) + ' m' : '< 5 m', 'Beyond this a gap is needed instead of a string walk');
   card('Flight time / speed at target', r.t.toFixed(2) + ' s · ' + r.vD.toFixed(1) + ' m/s', 'Launch at ' + S.L.v.toFixed(1) + ' m/s');
-  card('Hit deviation (your string walk)', dev === null ? 'Ground' : Math.abs(dev).toFixed(1) + ' cm ' + (dev >= 0 ? 'high' : 'low'), dev === null ? 'Arrow lands short of the target' : 'with string walk ' + (walk * 1000).toFixed(1) + ' mm, aiming point ' + gapText(gapM));
+  card('Hit deviation (your string walk)', dev === null ? 'Ground' : Math.abs(dev * 10).toFixed(0) + ' mm / ' + Math.abs(dev / 2.54).toFixed(2) + '″ ' + (dev >= 0 ? 'high' : 'low'), dev === null ? 'Arrow lands short of the target' : 'with string walk ' + (walk * 1000).toFixed(1) + ' mm (' + (walk / 0.0254).toFixed(2) + '″), aiming point ' + gapText(gapM));
 
   const tbl = el('table'), head = el('tr');
   ['Distance', 'Angle', 'String walk', 'Gap', 'Flight time', 'Speed'].forEach(t => head.append(el('th', '', t)));
@@ -204,7 +564,7 @@ function renderResult(S, manual) {
   for (const row of tableRows) {
     if (!row) continue;
     const tr = el('tr', row.D === D ? 'sel' : '');
-    [row.D + ' m', row.alpha.toFixed(2) + ' °', row.walk >= 0 ? (row.walk * 1000).toFixed(0) + ' mm' : '–', gapText(row.gap), row.t.toFixed(2) + ' s', row.vD.toFixed(1) + ' m/s'].forEach(t => tr.append(el('td', '', t)));
+    [row.D + ' m', row.alpha.toFixed(2) + ' °', row.walk >= 0 ? (row.walk * 1000).toFixed(0) + ' mm / ' + (row.walk / 0.0254).toFixed(2) + '″' : '–', gapText(row.gap), row.t.toFixed(2) + ' s', row.vD.toFixed(1) + ' m/s'].forEach(t => tr.append(el('td', '', t)));
     tbl.append(tr);
   }
   $('table').replaceChildren(tbl);
@@ -237,7 +597,7 @@ function drawFace() {
     const dy = Math.max(-R * 1.05, Math.min(R * 1.05, dev));
     ctx.fillStyle = '#00e0a0'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(c, c - dy * k, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    txt = (v >= 1 ? 'Ring ' + v : 'Miss') + ' · ' + Math.abs(dev).toFixed(1) + ' cm ' + (dev >= 0 ? 'high' : 'low');
+    txt = (v >= 1 ? 'Ring ' + v : 'Miss') + ' · ' + Math.abs(dev * 10).toFixed(0) + ' mm / ' + Math.abs(dev / 2.54).toFixed(2) + '″ ' + (dev >= 0 ? 'high' : 'low');
   }
   $('faceTxt').textContent = txt;
 }
@@ -251,84 +611,266 @@ function tickAnim(now) {
   if (anim.mode === 'run') requestAnimationFrame(tickAnim);
 }
 
-// ---------- Setups (localStorage) ----------
-const SETUP_KEY = 'blankbogen.setups.v2';
-const MAX_IMPORT_BYTES = 1e6;
-const fieldIds = () => STEPS.slice(0, 3).flatMap(st => st.fields.map(f => f[0]).filter(id => id[0] !== '@')).concat(EQUIP.map(e => e[0]));
+// ---------- Configs (localStorage): bow and arrow configs are stored separately ----------
+// Bow config = 1 · Bow, 3 · Archer & environment and My equipment. Arrow config = 2 · Arrow.
+// Any bow config can be combined with any arrow config.
+const KEYS = { bow: 'blankbogen.bows.v1', arrow: 'blankbogen.arrows.v1' };
+const LAST = { bow: 'blankbogen.last.bow', arrow: 'blankbogen.last.arrow' };
+const OLD_SETUP_KEY = 'blankbogen.setups.v2';   // combined setups of earlier versions
+const KIND_NAME = { bow: 'Bow config', arrow: 'Arrow config' };
+const SELECTS = { bow: ['bowList', 'homeBow'], arrow: ['arrowList', 'homeArrow'] };
+const MAX_IMPORT_BYTES = 5e6;
+const stepIds = i => STEPS[i].fields.map(f => f[0]).filter(id => id[0] !== '@');
+const CFG_IDS = { bow: [...stepIds(0), ...stepIds(2), ...EQUIP.map(e => e[0])], arrow: [...stepIds(1), 'fletch'] };
+const active = { bow: '', arrow: '' };   // names loaded or saved in this session
 
-function loadSetups() {
+// Message in the setups dialog and on the start screen
+function setupMsg(t) { $('setupMsg').textContent = t; $('homeMsg').textContent = t; $('eqMsg').textContent = t; }
+
+// Earlier versions stored brace height in cm and tiller / nocking point height in mm; they are inches now
+const LEGACY_UNITS = { bh: ['bhIn', 2.54], tiller: ['tillerIn', 25.4], eqNock: ['eqNockIn', 25.4] };
+function upgradeValues(values) {
+  const out = { ...values };
+  for (const [old, [nw, f]] of Object.entries(LEGACY_UNITS)) {
+    if (!(old in out)) continue;
+    const x = parseFloat(out[old]);
+    if (!(nw in out) && Number.isFinite(x)) out[nw] = String(+(x / f).toFixed(3));
+    delete out[old];
+  }
+  return out;
+}
+
+function loadList(kind) {
   try {
-    const list = JSON.parse(localStorage.getItem(SETUP_KEY));
-    return Array.isArray(list) ? list.filter(s => s && typeof s.name === 'string' && s.values && typeof s.values === 'object') : [];
+    const list = JSON.parse(localStorage.getItem(KEYS[kind]));
+    return Array.isArray(list) ? list.filter(s => s && typeof s.name === 'string' && s.values && typeof s.values === 'object').map(s => ({ ...s, values: upgradeValues(s.values) })) : [];
   } catch (e) { return []; }
 }
 
-function saveSetups(list) {
-  try { localStorage.setItem(SETUP_KEY, JSON.stringify(list)); return true; }
-  catch (e) { $('setupMsg').textContent = 'Saving in the browser is not possible.'; return false; }
+function saveList(kind, list) {
+  try { localStorage.setItem(KEYS[kind], JSON.stringify(list)); return true; }
+  catch (e) { setupMsg('Saving in the browser is not possible.'); return false; }
 }
 
-function refreshSetups(selected) {
-  const sel = $('setupList'); sel.replaceChildren();
-  const list = loadSetups();
-  if (!list.length) { const o = el('option', '', '– none saved –'); o.value = ''; sel.append(o); return; }
-  list.forEach(s => { const o = el('option', '', s.name); o.value = s.name; sel.append(o); });
-  if (selected) sel.value = selected;
+// Splits combined setups of earlier versions into one bow config and one arrow config each
+function splitSetups(list) {
+  const pick = (v, kind) => Object.fromEntries(CFG_IDS[kind].filter(id => id in v).map(id => [id, v[id]]));
+  const out = { bow: [], arrow: [] };
+  for (const s of list) {
+    if (!s || typeof s.name !== 'string' || !s.values || typeof s.values !== 'object') continue;
+    const all = upgradeValues(s.values);
+    for (const kind of ['bow', 'arrow']) { const values = pick(all, kind); if (Object.keys(values).length) out[kind].push({ name: s.name, values }); }
+  }
+  return out;
 }
 
-function saveSetup() {
-  const name = $('setupName').value.trim();
-  if (!name) { $('setupMsg').textContent = 'Please enter a name.'; return; }
+function migrateSetups() {
+  try {
+    if (localStorage.getItem(KEYS.bow) !== null || localStorage.getItem(KEYS.arrow) !== null) return;
+    const old = JSON.parse(localStorage.getItem(OLD_SETUP_KEY));
+    const parts = splitSetups(Array.isArray(old) ? old : []);
+    saveList('bow', parts.bow); saveList('arrow', parts.arrow);
+  } catch (e) { /* nothing to migrate */ }
+}
+
+function setActive(kind, name) {
+  active[kind] = name;
+  try { localStorage.setItem(LAST[kind], name); } catch (e) { /* storage not available */ }
+  renderCfgBar();
+}
+
+// Shortcuts in the calculator to save changes into the loaded configs
+function renderCfgBar() {
+  for (const kind of ['bow', 'arrow']) {
+    const b = $(kind === 'bow' ? 'cfgSaveBow' : 'cfgSaveArrow');
+    b.hidden = !active[kind];
+    b.textContent = '💾 Save ' + (kind === 'bow' ? 'Bow' : 'Arrow') + ' “' + active[kind] + '”';
+  }
+  $('eqSave').textContent = active.bow ? 'Save to bow config “' + active.bow + '”' : 'Save as new bow config…';
+  $('cfgInfo').textContent = 'Bow: ' + (active.bow || 'none') + ' · Arrow: ' + (active.arrow || 'none');
+  updateStepSave();
+}
+
+// Loads the selected config and opens the calculator at the step where it is edited
+function editConfig(kind, selId) {
+  if (!loadConfig(kind, selId)) return;
+  if ($('setupsDlg').open) $('setupsDlg').close();
+  go(kind === 'bow' ? 0 : 1);
+}
+
+// selected: {bow?: name, arrow?: name}; otherwise the config used last is preselected
+function refreshSetups(selected = {}) {
+  for (const kind of ['bow', 'arrow']) {
+    const list = loadList(kind), def = getDefault(kind);
+    let last = '';
+    try { last = localStorage.getItem(LAST[kind]) || ''; } catch (e) { /* storage not available */ }
+    const want = selected[kind] || last;
+    for (const id of SELECTS[kind]) {
+      const sel = $(id); sel.replaceChildren();
+      if (!list.length) { const o = el('option', '', '– none saved –'); o.value = ''; sel.append(o); continue; }
+      list.forEach(s => { const o = el('option', '', (s.name === def ? '★ ' : '') + s.name); o.value = s.name; sel.append(o); });
+      if (list.some(s => s.name === want)) sel.value = want;
+    }
+  }
+  renderStars();
+}
+
+// Star = default config: it is loaded at start. One per kind (bow, arrow).
+const DEFAULT_KEYS = { bow: 'blankbogen.default.bow', arrow: 'blankbogen.default.arrow' };
+const STARS = { bow: [['bowList', 'bowStar'], ['homeBow', 'homeBowStar']], arrow: [['arrowList', 'arrowStar'], ['homeArrow', 'homeArrowStar']] };
+function getDefault(kind) {
+  try { return localStorage.getItem(DEFAULT_KEYS[kind]) || ''; } catch (e) { return ''; }
+}
+function setDefault(kind, name) {
+  try { if (name) localStorage.setItem(DEFAULT_KEYS[kind], name); else localStorage.removeItem(DEFAULT_KEYS[kind]); } catch (e) { /* storage not available */ }
+}
+// Star button of the selected config: filled when it is the default
+function renderStars() {
+  for (const kind of ['bow', 'arrow']) {
+    for (const [selId, btnId] of STARS[kind]) {
+      const name = $(selId).value, b = $(btnId), on = !!name && name === getDefault(kind);
+      b.disabled = !name; b.setAttribute('aria-pressed', String(on));
+      b.textContent = on ? '★' : '☆';
+      b.title = on ? 'Default (click to remove)' : 'Set as default'; b.setAttribute('aria-label', b.title);
+    }
+  }
+}
+function toggleDefault(kind, selId) {
+  const name = $(selId).value;
+  if (!name) { setupMsg('No ' + KIND_NAME[kind].toLowerCase() + ' selected.'); return; }
+  const remove = getDefault(kind) === name;
+  setDefault(kind, remove ? '' : name);
+  refreshSetups({ [kind]: name });
+  setupMsg(remove ? KIND_NAME[kind] + ' “' + name + '” is no longer the default.' : '★ ' + KIND_NAME[kind] + ' “' + name + '” is the default and is loaded at start.');
+}
+
+function saveConfig(kind) {
+  const name = $(kind + 'Name').value.trim();
+  if (!name) { setupMsg('Please enter a name for the ' + KIND_NAME[kind].toLowerCase() + '.'); return false; }
   const values = {};
-  fieldIds().forEach(id => { values[id] = $(id).value; });
-  values.fletch = $('fletch').value;
-  const list = loadSetups(), i = list.findIndex(s => s.name === name);
+  CFG_IDS[kind].forEach(id => {
+    let val = $(id).value;
+    if (unitLen === 'mm' && LEN_FIELDS[id] && val !== '') {
+      const num = parseFloat(val);
+      if (Number.isFinite(num)) {
+        if (id === 'hgt' || id === 'gapAim') val = String(+(num / 2.54).toFixed(2));
+        else val = String(+(num / 25.4).toFixed(3));
+      }
+    }
+    values[id] = val;
+  });
+  const list = loadList(kind), i = list.findIndex(s => s.name === name);
   if (i >= 0) list[i] = { name, values }; else list.push({ name, values });
-  if (!saveSetups(list)) return;
-  refreshSetups(name);
-  $('setupMsg').textContent = '“' + name + '” saved.';
+  if (!saveList(kind, list)) return false;
+  refreshSetups({ [kind]: name });
+  setActive(kind, name);
+  setupMsg(KIND_NAME[kind] + ' “' + name + '” saved.');
+  showToast('💾 ' + KIND_NAME[kind] + ' “' + name + '” saved');
+  update(false);
+  return true;
 }
 
-function loadSetup() {
-  const s = loadSetups().find(x => x.name === $('setupList').value);
-  if (!s) { $('setupMsg').textContent = 'No setup selected.'; return; }
-  fieldIds().forEach(id => { if (id in s.values) $(id).value = String(s.values[id]); });
-  if (FLETCH_KEYS.includes(s.values.fletch)) $('fletch').value = s.values.fletch;
-  $('setupName').value = s.name;
-  $('setupMsg').textContent = '“' + s.name + '” loaded.';
+function loadConfig(kind, selId) {
+  const s = loadList(kind).find(x => x.name === $(selId).value);
+  if (!s) { setupMsg('No ' + KIND_NAME[kind].toLowerCase() + ' selected.'); return false; }
+  CFG_IDS[kind].forEach(id => {
+    if (!(id in s.values) || (id === 'fletch' && !FLETCH_KEYS.includes(s.values.fletch))) return;
+    if (id === 'eqRiser' || id === 'eqLimbs') { setModel(id, String(s.values[id])); return; }
+    let val = String(s.values[id]);
+    if (val !== '' && Number.isFinite(parseFloat(val))) {
+      const num = parseFloat(val);
+      if (unitLen === 'mm') {
+        if (id === 'dl' || id === 'len') { if (num < 45) val = String(+(num * 25.4).toFixed(1)); }
+        else if (id === 'bhIn') { if (num < 20) val = String(+(num * 25.4).toFixed(1)); }
+        else if (id === 'tillerIn' || id === 'eqNockIn') { if (Math.abs(num) <= 1.5) val = String(+(num * 25.4).toFixed(1)); }
+        else if (id === 'dia' || id === 'fh') { if (num < 1.5) val = String(+(num * 25.4).toFixed(2)); }
+        else if (id === 'fl') { if (num < 10) val = String(+(num * 25.4).toFixed(1)); }
+        else if (id === 'hgt') { if (num < 100) val = String(+(num * 2.54).toFixed(0)); }
+        else if (id === 'calw') { if (num < 10) val = String(+(num * 25.4).toFixed(1)); }
+        else if (id === 'gapAim') { if (Math.abs(num) < 10) val = String(+(num * 2.54).toFixed(0)); }
+      } else {
+        if (id === 'dl' || id === 'len') { if (num > 45) val = String(+(num / 25.4).toFixed(2)); }
+        else if (id === 'bhIn') { if (num > 20) val = String(+(num / 25.4).toFixed(2)); }
+        else if (id === 'tillerIn' || id === 'eqNockIn') { if (Math.abs(num) > 1.5) val = String(+(num / 25.4).toFixed(2)); }
+        else if (id === 'dia' || id === 'fh') { if (num >= 1.5) val = String(+(num / 25.4).toFixed(3)); }
+        else if (id === 'fl') { if (num >= 10) val = String(+(num / 25.4).toFixed(2)); }
+        else if (id === 'hgt') { if (num >= 100) val = String(+(num / 2.54).toFixed(1)); }
+        else if (id === 'calw') { if (num >= 10) val = String(+(num / 25.4).toFixed(2)); }
+        else if (id === 'gapAim') { if (Math.abs(num) >= 10) val = String(+(num / 2.54).toFixed(1)); }
+      }
+    }
+    $(id).value = val;
+    if (MODEL_FIELD[id]) fillModels(id);
+  });
+  $(kind + 'Name').value = s.name;
+  setActive(kind, s.name);
+  setupMsg(KIND_NAME[kind] + ' “' + s.name + '” loaded.');
+  update(false);
+  return true;
+}
+
+function deleteConfig(kind, selId) {
+  const name = $(selId).value;
+  if (!name) { setupMsg('No ' + KIND_NAME[kind].toLowerCase() + ' selected.'); return; }
+  if (!window.confirm('Delete ' + KIND_NAME[kind].toLowerCase() + ' “' + name + '”?')) return;
+  if (!saveList(kind, loadList(kind).filter(s => s.name !== name))) return;
+  if (getDefault(kind) === name) setDefault(kind, '');
+  refreshSetups();
+  if (name === active[kind]) setActive(kind, '');
+  setupMsg(KIND_NAME[kind] + ' “' + name + '” deleted.');
   update(false);
 }
 
-function deleteSetup() {
-  const name = $('setupList').value;
-  if (!name) { $('setupMsg').textContent = 'No setup selected.'; return; }
-  if (!saveSetups(loadSetups().filter(s => s.name !== name))) return;
-  refreshSetups();
-  $('setupMsg').textContent = '“' + name + '” deleted.';
+function renameConfig(kind, selId) {
+  const name = $(selId).value;
+  if (!name) { setupMsg('No ' + KIND_NAME[kind].toLowerCase() + ' selected.'); return; }
+  const input = window.prompt('New name for ' + KIND_NAME[kind].toLowerCase() + ' “' + name + '”:', name);
+  const newName = input === null ? '' : input.trim().slice(0, 40);
+  if (!newName || newName === name) return;
+  const list = loadList(kind);
+  if (list.some(s => s.name === newName)) { setupMsg('A ' + KIND_NAME[kind].toLowerCase() + ' named “' + newName + '” already exists.'); return; }
+  list.find(s => s.name === name).name = newName;
+  if (!saveList(kind, list)) return;
+  if (getDefault(kind) === name) setDefault(kind, newName);
+  refreshSetups({ [kind]: newName });
+  if (name === active[kind]) setActive(kind, newName);
+  else { try { if (localStorage.getItem(LAST[kind]) === name) localStorage.setItem(LAST[kind], newName); } catch (e) { /* storage not available */ } }
+  setupMsg(KIND_NAME[kind] + ' renamed to “' + newName + '”.');
+}
+
+function downloadJson(data, filename) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob), a = el('a');
+  a.href = url; a.download = filename;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function exportSetups() {
-  const list = loadSetups();
-  if (!list.length) { $('setupMsg').textContent = 'No saved setups to export.'; return; }
-  const blob = new Blob([JSON.stringify({ app: 'apex', version: 1, setups: list }, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob), a = el('a');
-  a.href = url; a.download = 'apex-setups.json';
-  document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  $('setupMsg').textContent = list.length + ' setup(s) exported.';
+  const bows = loadList('bow'), arrows = loadList('arrow');
+  if (!bows.length && !arrows.length) { setupMsg('Nothing to export.'); return; }
+  downloadJson({ app: 'apex', version: 2, bows, arrows }, 'apex-setups.json');
+  setupMsg(bows.length + ' bow and ' + arrows.length + ' arrow config(s) exported.');
 }
 
-// Accepts only known fields with numeric values; everything else in an imported file is ignored.
-function sanitizeSetups(data) {
-  const list = Array.isArray(data) ? data : data && Array.isArray(data.setups) ? data.setups : null;
-  if (!list) return null;
-  const ids = new Set([...fieldIds(), 'fletch']), out = [];
+// Full backup: configs, defaults (stars), tuning log and scoring log in one file
+function exportBackup() {
+  const bows = loadList('bow'), arrows = loadList('arrow'), tuning = tuneLoadAll(), scores = scLoadAll();
+  if (!(bows.length + arrows.length + tuning.length + scores.length)) { setupMsg('Nothing to back up.'); return; }
+  downloadJson({ app: 'apex', version: 3, backup: true, bows, arrows, defaults: { bow: getDefault('bow'), arrow: getDefault('arrow') }, tuning, scores },
+    'apex-backup-' + new Date().toISOString().slice(0, 10) + '.json');
+  setupMsg('Backup saved: ' + bows.length + ' bow and ' + arrows.length + ' arrow config(s), ' + tuning.length + ' tuning and ' + scores.length + ' scoring session(s).');
+}
+
+// Accepts only known fields of the given kind with valid values; everything else in an imported file is ignored.
+function sanitizeList(list, kind) {
+  const ids = new Set(CFG_IDS[kind]), out = [];
   for (const s of list) {
     if (!s || typeof s.name !== 'string' || !s.values || typeof s.values !== 'object') continue;
     const name = s.name.trim().slice(0, 40);
     if (!name) continue;
     const values = {};
-    for (const [k, val] of Object.entries(s.values)) {
+    for (const [k, val] of Object.entries(upgradeValues(s.values))) {
       if (!ids.has(k)) continue;
       const eq = EQUIP.find(e => e[0] === k);
       if (eq) {
@@ -341,25 +883,54 @@ function sanitizeSetups(data) {
       else if (val === '') values[k] = '';
       else if (Number.isFinite(parseFloat(val))) values[k] = String(parseFloat(val));
     }
-    out.push({ name, values });
+    if (Object.keys(values).length) out.push({ name, values });
   }
   return out;
 }
 
+// Understands the current file format (bows + arrows) and the combined setups of earlier versions
+function sanitizeImport(data) {
+  if (data && (Array.isArray(data.bows) || Array.isArray(data.arrows))) {
+    return { bow: sanitizeList(Array.isArray(data.bows) ? data.bows : [], 'bow'), arrow: sanitizeList(Array.isArray(data.arrows) ? data.arrows : [], 'arrow') };
+  }
+  const old = Array.isArray(data) ? data : data && Array.isArray(data.setups) ? data.setups : null;
+  return old ? { bow: sanitizeList(old, 'bow'), arrow: sanitizeList(old, 'arrow') } : null;
+}
+
+// Adds the incoming sessions to the saved ones; a session with the same id is replaced
+function mergeSessions(saved, incoming, max) {
+  const out = [...saved];
+  for (const s of incoming) {
+    const i = out.findIndex(x => x.id === s.id);
+    if (i >= 0) out[i] = s; else out.push(s);
+  }
+  return out.sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, max);
+}
+
 async function importSetups(file) {
   if (!file) return;
-  if (file.size > MAX_IMPORT_BYTES) { $('setupMsg').textContent = 'File is too large.'; return; }
-  let incoming;
-  try { incoming = sanitizeSetups(JSON.parse(await file.text())); } catch (e) { incoming = null; }
-  if (!incoming || !incoming.length) { $('setupMsg').textContent = 'No valid setups found in this file.'; return; }
-  const list = loadSetups();
-  for (const s of incoming) {
-    const i = list.findIndex(x => x.name === s.name);
-    if (i >= 0) list[i] = s; else list.push(s);
+  if (file.size > MAX_IMPORT_BYTES) { setupMsg('File is too large.'); return; }
+  let data, incoming;
+  try { data = JSON.parse(await file.text()); incoming = sanitizeImport(data) || { bow: [], arrow: [] }; } catch (e) { incoming = null; }
+  const part = key => (data && typeof data === 'object' && !Array.isArray(data) ? data[key] : null);
+  const tuning = incoming ? tuneClean(part('tuning')) : [], scores = incoming ? scClean(part('scores')) : [];
+  if (!incoming || !(incoming.bow.length + incoming.arrow.length + tuning.length + scores.length)) { setupMsg('No valid data found in this file.'); return; }
+  for (const kind of ['bow', 'arrow']) {
+    const list = loadList(kind);
+    for (const s of incoming[kind]) {
+      const i = list.findIndex(x => x.name === s.name);
+      if (i >= 0) list[i] = s; else list.push(s);
+    }
+    if (!saveList(kind, list)) return;
+    const d = part('defaults') && part('defaults')[kind];   // default (star) of a full backup
+    if (typeof d === 'string' && list.some(s => s.name === d)) setDefault(kind, d);
   }
-  if (!saveSetups(list)) return;
-  refreshSetups(incoming[0].name);
-  $('setupMsg').textContent = incoming.length + ' setup(s) imported. Setups with the same name were replaced.';
+  if (tuning.length && !tuneSaveAll(mergeSessions(tuneLoadAll(), tuning, TUNE_MAX_SESSIONS))) return;
+  if (scores.length && !scSaveAll(mergeSessions(scLoadAll(), scores, SC_MAX_SESSIONS))) return;
+  refreshSetups({ bow: incoming.bow[0] && incoming.bow[0].name, arrow: incoming.arrow[0] && incoming.arrow[0].name });
+  setupMsg(incoming.bow.length + ' bow and ' + incoming.arrow.length + ' arrow config(s)'
+    + (tuning.length || scores.length ? ', ' + tuning.length + ' tuning and ' + scores.length + ' scoring session(s)' : '')
+    + ' imported. Configs and sessions with the same name or id were replaced.');
 }
 
 // ---------- Menu and dialogs ----------
@@ -372,8 +943,25 @@ function setupMenu() {
   btn.onclick = () => toggle(!drawer.classList.contains('on'));
   scrim.onclick = () => toggle(false);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') toggle(false); });
-  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { toggle(false); go(parseInt(b.dataset.go, 10)); }));
+  // A tool that needs a bow and / or arrow config is not started without it
+  const configMissing = b => {
+    const missing = (b.dataset.needs || '').split(' ').filter(k => k && !active[k]);
+    if (!missing.length) return false;
+    const what = 'No active ' + missing.join(' and ') + ' config';
+    toggle(false);
+    window.scrollTo(0, 0);
+    setupMsg(what + '. Load one under “Your configs” or use the setup wizard.');
+    showToast(what);
+    return true;
+  };
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { if (configMissing(b)) return; toggle(false); go(parseInt(b.dataset.go, 10)); }));
+  document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => {
+    toggle(false);
+    document.querySelectorAll('dialog[open]').forEach(d => d.close());
+    window.scrollTo(0, 0);
+  }));
   document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => {
+    if (configMissing(b)) return;
     toggle(false);
     const dlg = $(b.dataset.open);
     if (b.dataset.open === 'wizardDlg') wizOpen();
@@ -381,11 +969,6 @@ function setupMenu() {
     if (b.dataset.target) $(b.dataset.target).scrollIntoView();
   }));
   document.querySelectorAll('dialog').forEach(dlg => {
-    dlg.addEventListener('click', e => {
-      if (e.target !== dlg) return;
-      const r = dlg.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close();
-    });
     dlg.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => dlg.close()));
   });
 }
@@ -394,15 +977,34 @@ function setupMenu() {
 // ---------- Setup wizard ----------
 // [field id, title, explanation (\n = new paragraph)]
 const WIZ = [
-  ['w28', 'Draw weight at 28″', 'The draw weight printed on your limbs, e.g. 38#. It is always stated for a draw length of 28″.\nLook for the sticker on the lower side of each limb. Enter the value in lbs. This is the most important input for arrow speed.'],
-  ['wmeas', 'Measured draw weight', 'Optional. If you have measured your bow with a scale at your own draw length, enter that value in lbs.\nIf you leave it empty, Apex calculates it: weight at 28″ plus about 2 lbs for every additional inch of draw length.'],
+  ['eqRiserMake', 'Riser manufacturer', 'Choose the maker of your riser (the handle section of the bow). Choose “Other” if it is not listed.'],
+  ['eqRiser', 'Riser model', 'Choose your riser model from the list of the manufacturer. The name is printed on the riser. Choose Other if it is not listed; the next step then asks for the name.'],
+  ['eqRiserOther', 'Riser name', 'Enter the model name of your riser, e.g. Formula Xi.'],
+  ['eqRiserLen', 'Riser length', 'The length of the riser in inches: 23″, 25″ or 27″. It is stamped on the riser or listed in its data sheet. Together with the limb length it gives the bow length.'],
+  ['eqLimbMake', 'Limb manufacturer', 'Choose the maker of your limbs. Choose “Other” if it is not listed.'],
+  ['eqLimbs', 'Limb model', 'Choose your limb model from the list of the manufacturer. The name is printed on the limbs. Choose Other if it is not listed; the next step then asks for the name. The limb weight comes in a later step.'],
+  ['eqLimbsOther', 'Limb name', 'Enter the model name of your limbs, e.g. Velos.'],
+  ['eqLimbLen', 'Limb length', 'Short, medium or long, as printed on the limbs. Riser length plus limb length gives the bow length, e.g. a 25″ riser with medium limbs is a 68″ bow.'],
+  ['eqLimbType', 'Limb type', 'Full carbon, carbon with foam or wood core, wood core with glass fibre, foam core with glass fibre, or solid wood. Carbon limbs are stiff and quick; glass and wood limbs (typical beginner limbs) are softer. The spine calculator takes this into account.'],
+  ['w28', 'Limb draw weight (at 28″)', 'The draw weight printed on your limbs, e.g. 38#. It is always stated for a draw length of 28″.\nLook for the sticker on the lower side of each limb. Enter the value in lbs. This is the most important input for arrow speed.'],
+  ['wmeas', 'Measured draw weight', 'Optional. If you have measured your bow with a scale at your own draw length, enter that value in lbs.\nIf you leave it empty, BareboWorks calculates it: weight at 28″ plus about 2 lbs for every additional inch of draw length.'],
   ['dl', 'Draw length (AMO)', 'Measure the distance from the nock groove to the pivot point of the grip (the deepest point of the grip) at full draw, and add 1¾″. A marked arrow or your bow shop can help.\nTypical values are 26–30″.'],
-  ['bh', 'Brace height', 'The distance from the pivot point of the grip to the string, in cm. Measure it with a ruler or bracing gauge with the bow strung.\nTypical values are 20–23 cm. A lower brace height means a longer power stroke and more speed.'],
+  ['bhIn', 'Brace height', 'The distance from the pivot point of the grip to the string, in inches. Measure it with a ruler or bracing gauge with the bow strung.\nTypical values are 8–9″. A lower brace height means a longer power stroke and more speed.'],
   ['fs', 'Force-draw curve factor', 'Estimate. It describes how much of “draw weight × power stroke” is stored as energy. A linear bow would be 0.50, recurve bows are 0.55–0.62.\nLeave the default unless you have better data.'],
   ['ms', 'String mass', 'Estimate. The mass of your string including serving and nocking point, in grain. Typical strings weigh 100–190 gr. One third of it is accelerated with the arrow.\nLeave the default if you do not know it.'],
   ['ml', 'Limb equivalent mass', 'Estimate. The part of the limb mass that is accelerated together with the arrow, in grain. Typically 30–80 gr.\nLeave the default if you do not know it.'],
   ['eta', 'Efficiency', 'Estimate. The share of the stored energy that reaches the arrow; the rest is lost to friction and vibration. 0.92 is a good starting value.\nIf you enter a chronograph speed later, this value is calibrated automatically.'],
-  ['tiller', 'Tiller', 'Information only, it does not change the calculation. The difference between the upper and lower limb distance to the string, in mm.'],
+  ['tillerIn', 'Tiller', 'Information only, it does not change the calculation. Lower limb distance minus upper limb distance to the string, in inches. Negative means the upper distance is larger. The Tiller calculator gives the recommended value for your string walk.'],
+  ['eqStringMat', 'String material', 'The material of your string. Dacron stretches more and is slower; modern Dyneema-type materials (Fast Flight, BCY 8125 / 8190, 452X) are faster. Choose the closest match.'],
+  ['eqString', 'String details', 'Optional. Maker, number of strands and serving, e.g. “16 strands, 0.014 serving”.'],
+  ['eqRest', 'Arrow rest', 'What your arrow lies on. Without a rest it lies on the shelf, often with a pad of felt, leather or hair. Stick-on rests are glued to the riser window; flipper rests have a spring or magnetic arm that gets out of the way when the arrow is released and are mounted either with adhesive or under the plunger; wrap-around rests are held by the plunger; a Bi-Drop (e.g. Zniper) is a passive magnetic flipper whose finger folds both down and inward when the arrow is released and snaps back by magnet. Drop-away rests (mostly compound) fall away on release, capture and brush rests surround the arrow. Pick the closest match.'],
+  ['eqShelf', 'Shoot over the shelf?', 'Yes: the arrow lies on or directly above the shelf of the riser.\nNo: the rest holds the arrow clear of the shelf.'],
+  ['eqButton', 'Button / plunger', 'The spring-loaded plunger (button) in the riser that cushions the arrow. Choose the maker, or “None” if you shoot without one.'],
+  ['eqPlunger', 'Button model / spring', 'Optional. The model and spring setting of your button, e.g. “Ultima RC, medium spring”.'],
+  ['eqStab', 'Stabilizer / weights', 'Optional. Your stabilizer and weights. Enter “none” if you shoot without a stabilizer.'],
+  ['eqTab', 'Tab / glove', 'Optional. The finger protection you use, e.g. a tab and its model.'],
+  ['eqGrip', 'String hand', 'How you hold the string: split fingers (one finger above the arrow, two below) or three under (all fingers below the arrow). Information only.'],
+  ['eqNockIn', 'Nocking point height', 'The height of your nocking point above a line square (90°) to the string from the arrow rest, in inches. You can measure it with a nock-point square. Typical values are 0.12–0.5″. Information only.'],
   ['len', 'Arrow length', 'Measure from the bottom of the nock groove to the end of the shaft (without the point), in inches.\nThe length affects the arrow mass and the geometry for the string walk.'],
   ['gpi', 'Shaft weight (GPI)', 'Grains per inch of your bare shaft. You find it on the manufacturer’s data sheet or on the shaft box, e.g. 8.0.'],
   ['point', 'Point weight', 'The weight of the point in grain, e.g. 100. It is printed on the packaging or you can weigh it.\nA heavier point increases the FOC, but makes the arrow slower.'],
@@ -418,27 +1020,32 @@ const WIZ = [
   ['dragcal', 'Drag factor', 'Leave it at 1.0 for now, this is the model estimate.\nLater, if your arrows hit lower than calculated at 50–70 m, raise it; if they hit higher, lower it.'],
   ['vmeas', 'Measured speed', 'Optional. If you have measured the speed of exactly this arrow with a chronograph, enter it in m/s. It replaces the calculated speed and calibrates the efficiency.\nLeave it empty if you do not have one.'],
   ['spine', 'Spine', 'Information only, it does not change the calculation. The stiffness value of your shaft.'],
-  ['hgt', 'Body height', 'Your body height in cm. From it Apex estimates your eye height and the distance between your eye and the arrow.'],
+  ['hgt', 'Body height', 'Your body height in cm. From it BareboWorks estimates your eye height and the distance between your eye and the arrow.'],
   ['th', 'Target center height', 'The height of the target center above the ground in metres. For WA targets it is 1.30 m. Change it only if your target is set up differently.'],
   ['temp', 'Temperature', 'The air temperature at the range in °C. It only changes the air density slightly.'],
   ['alt', 'Altitude', 'The altitude of the range above sea level in metres. It only changes the air density slightly.'],
-  ['calw', 'Your real string walk', 'Optional but very useful. If you already know the string walk you really use for a certain distance, enter it in mm. Apex adjusts the eye-to-arrow distance so the model matches your real value.\nLeave it empty if you do not know it yet.'],
+  ['calw', 'Your real string walk', 'Optional but very useful. If you already know the string walk you really use for a certain distance, enter it in mm. BareboWorks adjusts the eye-to-arrow distance so the model matches your real value.\nLeave it empty if you do not know it yet.'],
   ['cald', 'Distance of your string walk', 'The distance in metres at which the string walk from the previous step applies, e.g. 18. Leave it empty if you left the previous value empty.'],
-  ['dist', 'Target distance', 'The distance to the target in metres. Apex then shows the string walk and the aiming point that put the arrow in the center.'],
-  ['face', 'Target face', 'The diameter of the target face. It only matters for showing which ring you hit. In the next step you see your result.']
+  ['dist', 'Target distance', 'The distance to the target in metres. BareboWorks then shows the string walk and the aiming point that put the arrow in the center.'],
+  ['face', 'Target face', 'The diameter of the target face. It only matters for showing which ring you hit.'],
+  ['bowName', 'Save your bow config', 'Optional. Give your bow config a name, e.g. “My bow 38 lbs”. It saves your bow, archer and equipment values. Leave it empty to skip saving.'],
+  ['arrowName', 'Save your arrow config', 'Optional. Give your arrow config a name, e.g. “Carbon 470 · 120 gr”. It saves your arrow values, so you can combine it with any bow config later. Leave it empty to skip saving.\nThen you see your result.']
 ];
 const WIZ_CUSTOM = ['fn', 'fl', 'fh', 'fm'];
 let wz = 0;
 
-const wizList = () => WIZ.filter(w => $('fletch').value === 'custom' || !WIZ_CUSTOM.includes(w[0]));
+const wizList = () => WIZ.filter(w => ($('fletch').value === 'custom' || !WIZ_CUSTOM.includes(w[0]))
+  && (w[0] !== 'eqRiserOther' || $('eqRiser').value === 'other') && (w[0] !== 'eqLimbsOther' || $('eqLimbs').value === 'other'));
 
 function wizGroup(id) {
+  if (EQUIP.some(e => e[0] === id)) return 'Equipment';
+  if (id === 'bowName' || id === 'arrowName') return 'Save';
   const i = STEPS.slice(0, 3).findIndex(st => st.fields.some(f => f[0] === id || f[0] === '@' + id));
   return i < 0 ? '4 · Result' : (i + 1) + ' · ' + STEPS[i].name;
 }
 
 function wizValid(id, inp) {
-  if (inp.tagName === 'SELECT') return '';
+  if (inp.tagName === 'SELECT' || inp.type === 'text') return '';
   const raw = inp.value.trim();
   if (raw === '' && OPTIONAL.includes(id)) return '';
   const x = parseFloat(raw), min = parseFloat(inp.min), max = parseFloat(inp.max);
@@ -455,6 +1062,7 @@ function wizRender() {
   $('wzText').replaceChildren(...text.split('\n').map(t => el('p', '', t)));
   const lab = el('label'), inp = real.tagName === 'SELECT' ? el('select') : el('input');
   if (real.tagName === 'SELECT') [...real.options].forEach(o => { const n = el('option', '', o.textContent); n.value = o.value; inp.append(n); });
+  else if (real.type === 'text') { inp.type = 'text'; inp.maxLength = real.maxLength; inp.placeholder = real.placeholder; }
   else { inp.type = 'number'; inp.min = real.min; inp.max = real.max; inp.step = real.step; }
   inp.value = real.value;
   inp.addEventListener('input', () => {
@@ -464,8 +1072,10 @@ function wizRender() {
     inp.classList.toggle('bad', !!err); $('wzErr').textContent = err;
   });
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') wizNext(); });
-  lab.append(el('span', '', real.closest('label').firstElementChild.textContent), inp);
-  if (OPTIONAL.includes(id)) lab.append(el('small', '', 'Optional – may stay empty.'));
+  const spanEl = el('span', '', real.closest('label').firstElementChild.textContent);
+  lab.append(spanEl, inp);
+  if (LEN_FIELDS[id]) { bindLongPress(inp, inp); bindLongPress(spanEl, inp); }
+  if (OPTIONAL.includes(id) || inp.type === 'text') lab.append(el('small', '', 'Optional – may stay empty.'));
   $('wzField').replaceChildren(lab);
   $('wzErr').textContent = '';
   $('wzBack').style.visibility = wz === 0 ? 'hidden' : 'visible';
@@ -476,7 +1086,11 @@ function wizNext() {
   const list = wizList(), inp = $('wzField').querySelector('input, select');
   const err = wizValid(list[wz][0], inp);
   if (err) { inp.classList.add('bad'); $('wzErr').textContent = err; return; }
-  if (wz === list.length - 1) { $('wizardDlg').close(); go(3); return; }
+  if (wz === list.length - 1) {
+    if ($('bowName').value.trim()) saveConfig('bow');
+    if ($('arrowName').value.trim()) saveConfig('arrow');
+    $('wizardDlg').close(); go(3); return;
+  }
   wz++; wizRender();
 }
 
@@ -484,24 +1098,97 @@ function wizOpen() { wz = 0; wizRender(); }
 
 // ---------- Start ----------
 buildPanels();
+migrateSetups();
 refreshSetups();
-$('setupSave').onclick = saveSetup;
-$('setupLoad').onclick = loadSetup;
-$('setupDel').onclick = deleteSetup;
+Object.keys(MODEL_FIELD).forEach(fillModels);
+renderCfgBar();
+['bow', 'arrow'].forEach(kind => {
+  const K = kind[0].toUpperCase() + kind.slice(1);
+  $(kind + 'Save').onclick = () => saveConfig(kind);
+  $(kind + 'Star').onclick = () => toggleDefault(kind, kind + 'List');
+  $('home' + K + 'Star').onclick = () => toggleDefault(kind, 'home' + K);
+  SELECTS[kind].forEach(id => $(id).addEventListener('change', renderStars));
+  $(kind + 'Load').onclick = () => loadConfig(kind, kind + 'List');
+  $(kind + 'Del').onclick = () => deleteConfig(kind, kind + 'List');
+  $(kind + 'Edit').onclick = () => editConfig(kind, kind + 'List');
+  $(kind + 'Rename').onclick = () => renameConfig(kind, kind + 'List');
+  $('home' + K + 'Rename').onclick = () => renameConfig(kind, 'home' + K);
+  $('home' + K + 'Edit').onclick = () => editConfig(kind, 'home' + K);
+  $(kind === 'bow' ? 'cfgSaveBow' : 'cfgSaveArrow').onclick = () => { $(kind + 'Name').value = active[kind]; saveConfig(kind); };
+  $('home' + K + 'Load').onclick = () => loadConfig(kind, 'home' + K);
+  $('home' + K + 'Del').onclick = () => deleteConfig(kind, 'home' + K);
+});
+// Equipment dialog: save into the loaded bow config, or under a new name
+const askBowName = () => (window.prompt('Name for the bow config:', '') || '').trim().slice(0, 40);
+const saveBowAs = name => { if (!name) return; $('bowName').value = name; saveConfig('bow'); };
+$('eqSave').onclick = () => saveBowAs(active.bow || askBowName());
+$('eqSaveAs').onclick = () => saveBowAs(askBowName());
 $('setupExport').onclick = exportSetups;
+$('setupBackup').onclick = exportBackup;
 $('setupImport').onclick = () => $('setupFile').click();
 $('setupFile').onchange = e => { importSetups(e.target.files[0]); e.target.value = ''; };
+$('homeImport').onclick = () => $('setupFile').click();
 setupMenu();
+const toggleUnit = () => setUnitLen(unitLen === 'in' ? 'mm' : 'in', true);
+$('unitBtn').onclick = toggleUnit;
+$('dlgUnitBtn').onclick = toggleUnit;
+setUnitLen(unitLen, false);
+// The configs marked with a star are loaded at start
+for (const kind of ['bow', 'arrow']) {
+  const d = getDefault(kind);
+  if (!d || !loadList(kind).some(s => s.name === d)) continue;
+  refreshSetups({ [kind]: d });
+  loadConfig(kind, kind === 'bow' ? 'homeBow' : 'homeArrow');
+}
+// Themes: auto follows the system light/dark setting
+const THEMES = [['auto', 'Auto'], ['dark', 'Dark'], ['light', 'Light'], ['black', 'Black'], ['forest', 'Forest']];
+const systemLight = matchMedia('(prefers-color-scheme: light)');
+let themePref = 'auto';
+try { themePref = localStorage.getItem('blankbogen.theme') || 'auto'; } catch (e) {}
+if (!THEMES.some(t => t[0] === themePref)) themePref = 'auto';
+function applyTheme() {
+  const theme = themePref === 'auto' ? (systemLight.matches ? 'light' : 'dark') : themePref;
+  document.documentElement.dataset.theme = theme;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = getComputedStyle(document.body).backgroundColor;
+  $('themeBtn').textContent = 'Theme: ' + THEMES.find(t => t[0] === themePref)[1];
+}
+const cycleTheme = () => {
+  themePref = THEMES[(THEMES.findIndex(t => t[0] === themePref) + 1) % THEMES.length][0];
+  try { localStorage.setItem('blankbogen.theme', themePref); } catch (e) {}
+  applyTheme();
+};
+$('themeBtn').onclick = cycleTheme;
+systemLight.addEventListener('change', () => { if (themePref === 'auto') applyTheme(); });
+applyTheme();
+setupLongPressConversions();
 $('wzBack').onclick = () => { wz--; wizRender(); };
 $('wzNext').onclick = wizNext;
+$('welcomeStart').onclick = () => { $('welcomeDlg').close(); wizOpen(); $('wizardDlg').showModal(); };
 $('back').onclick = () => go(step - 1);
-
 $('next').onclick = () => go(step + 1);
+if ($('stepSave')) {
+  $('stepSave').onclick = () => {
+    if (step === 0) {
+      const name = active.bow || askBowName();
+      if (name) { $('bowName').value = name; saveConfig('bow'); }
+    } else if (step === 1) {
+      const name = active.arrow || (window.prompt('Name for the arrow config:', '') || '').trim().slice(0, 40);
+      if (name) { $('arrowName').value = name; saveConfig('arrow'); }
+    }
+  };
+}
 ['dist', 'face'].forEach(id => $(id).addEventListener('input', () => update(false)));
+Object.keys(MODEL_FIELD).forEach(id => $(id).addEventListener('input', () => fillModels(id)));
+['eqRiser', 'eqLimbs'].forEach(id => $(id).addEventListener('input', () => showOtherModel(id)));
 EQUIP.forEach(e => $(e[0]).addEventListener('input', () => update(false)));
 ['grip', 'gapAim'].forEach(id => $(id).addEventListener('input', () => update(true)));
 $('opt').onclick = () => { lastOpt = ''; update(false); };
 $('fire').onclick = () => { if (!state) return; anim = { mode: 'run', t: 0, t0: performance.now() }; requestAnimationFrame(tickAnim); };
 window.addEventListener('resize', () => { drawScene(); drawFace(); });
 const startStep = parseInt(location.hash.slice(1), 10);
-go(startStep >= 1 && startStep <= 4 ? startStep - 1 : 0);
+const hashStep = startStep >= 1 && startStep <= 4;
+go(hashStep ? startStep - 1 : 0, hashStep);   // a #1…#4 link opens the flight path dialog at that step
+if (!hashStep) {
+  if (!loadList('bow').length && !loadList('arrow').length) $('welcomeDlg').showModal();   // no config yet: offer the setup wizard
+}

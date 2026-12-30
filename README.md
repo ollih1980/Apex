@@ -11,7 +11,7 @@ Barebow toolbox: flight path, string walk, spine, FOC and tiller calculators, pl
 - **Scoring:** training log with ends of 3 or 6 arrows, target clicks or ring buttons, MPI, group size and trend charts.
 - **Backup:** export configs, full backup (configs, defaults, tuning, scores) and import / restore.
 
-Live: https://ollih1980.github.io/Apex/
+Live: https://ollih1980.github.io/BareboWorks/
 
 ## Install on your phone
 - **iPhone / iPad:** open the page in **Safari**, then Share → **Add to Home Screen**.

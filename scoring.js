@@ -266,7 +266,10 @@ for (let v = 10; v >= 0; v--) {   // ring buttons: add an arrow by ring value, w
   b.onclick = () => scPut({ v });
   $('scRings').append(b);
 }
-$('scNext').onclick = () => { scAllow = sc.shots.length; scRender(); };
+$('scNext').onclick = () => {
+  scAllow = sc.shots.length; scRender();
+  showToast('End ' + (scAllow / parseInt($('scEnd').value, 10) + 1) + ': place the next arrow');
+};
 $('scUndo').onclick = () => { sc.shots.pop(); scIns = -1; scRender(); };
 $('scClear').onclick = () => { if (sc.shots.length && window.confirm('Remove all arrows from the target?')) { sc.shots = []; scRender(); } };
 $('scSave').onclick = scSave;

@@ -99,22 +99,24 @@ function scDraw() {
 function scRenderStats() {
   const g = scStats(sc.shots, scFaceNow()), box = $('scStats');
   if (!g) { toolNote(box, 'Click on the target or press a ring value to add an arrow.'); return; }
+  const e = parseInt($('scEnd').value, 10), ends = [];
+  // The ring chips show only the current end (3 or 6 arrows); after 'Next end' it starts empty
+  const from = g.n % e === 0 && g.n === scAllow ? g.n : Math.floor((g.n - 1) / e) * e;
   const rows = [
     ['Arrows', String(g.n) + ' of ' + SC_MAX_SHOTS],
     ['Total · average', g.total + ' · ' + g.avg.toFixed(2)],
-    ['Rings', g.vals.map(scRingText).join(' ')]
+    ['Rings (end ' + (from / e + 1) + ')', g.vals.slice(from).map(scRingText).join(' ') || '–']
   ];
-  const e = parseInt($('scEnd').value, 10), ends = [];
   for (let i = 0; i < g.n; i += e) ends.push(g.vals.slice(i, i + e));
-  rows.push(['Ends of ' + e + ' arrows', ends.map((v, i) => (i + 1) + ': ' + v.reduce((a, x) => a + x, 0) + (v.length < e ? ' (' + v.length + ' of ' + e + ')' : '')).join(' · ')]);
+  ends.forEach((v, i) => rows.push(['End ' + (i + 1), v.map(scRingText).join(' ') + ' = ' + v.reduce((a, x) => a + x, 0) + (v.length < e ? ' (' + v.length + ' of ' + e + ')' : '')]));
   if (g.np) rows.push(
     ['Group center (MPI)', scOffset(g.x, g.y) + ' · ' + g.mpi.toFixed(1) + ' cm from the center' + (g.np < g.n ? ' (' + g.np + ' arrows with position)' : '')],
     ['Group size (mean radius)', g.r.toFixed(1) + ' cm']
   );
   kv(box, rows);
   const chips = box.children[2].lastChild;   // the 'Rings' row: show each ring in its target color; a click on one deletes that arrow
-  chips.replaceChildren(...g.vals.map((v, i) => {
-    const c = el('button', 'sc-ring', scRingText(v));
+  if (from < g.n) chips.replaceChildren(...g.vals.slice(from).map((v, j) => {
+    const i = from + j, c = el('button', 'sc-ring', scRingText(v));
     c.type = 'button'; c.setAttribute('aria-label', 'Delete arrow ' + (i + 1) + ': ' + (v ? 'ring ' + v : 'miss'));
     scRingColor(c, v);
     c.onclick = () => { sc.shots.splice(i, 1); scIns = i; scRender(); };

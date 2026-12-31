@@ -99,30 +99,51 @@ function scDraw() {
 function scRenderStats() {
   const g = scStats(sc.shots, scFaceNow()), box = $('scStats');
   if (!g) { toolNote(box, 'Click on the target or press a ring value to add an arrow.'); return; }
-  const e = parseInt($('scEnd').value, 10), ends = [];
-  // The ring chips show only the current end (3 or 6 arrows); after 'Next end' it starts empty
-  const from = g.n % e === 0 && g.n === scAllow ? g.n : Math.floor((g.n - 1) / e) * e;
+  const e = parseInt($('scEnd').value, 10);
   const rows = [
     ['Arrows', String(g.n) + ' of ' + SC_MAX_SHOTS],
     ['Total · average', g.total + ' · ' + g.avg.toFixed(2)],
-    ['Rings (end ' + (from / e + 1) + ')', g.vals.slice(from).map(scRingText).join(' ') || '–']
+    ['Hits · 10s · 9s', g.vals.filter(v => v > 0).length + ' · ' + g.vals.filter(v => v === 10).length + ' · ' + g.vals.filter(v => v === 9).length]
   ];
-  for (let i = 0; i < g.n; i += e) ends.push(g.vals.slice(i, i + e));
-  ends.forEach((v, i) => rows.push(['End ' + (i + 1), v.map(scRingText).join(' ') + ' = ' + v.reduce((a, x) => a + x, 0) + (v.length < e ? ' (' + v.length + ' of ' + e + ')' : '')]));
   if (g.np) rows.push(
     ['Group center (MPI)', scOffset(g.x, g.y) + ' · ' + g.mpi.toFixed(1) + ' cm from the center' + (g.np < g.n ? ' (' + g.np + ' arrows with position)' : '')],
     ['Group size (mean radius)', g.r.toFixed(1) + ' cm']
   );
   kv(box, rows);
-  const chips = box.children[2].lastChild;   // the 'Rings' row: show each ring in its target color; a click on one deletes that arrow
-  if (from < g.n) chips.replaceChildren(...g.vals.slice(from).map((v, j) => {
-    const i = from + j, c = el('button', 'sc-ring', scRingText(v));
-    c.type = 'button'; c.setAttribute('aria-label', 'Delete arrow ' + (i + 1) + ': ' + (v ? 'ring ' + v : 'miss'));
-    scRingColor(c, v);
-    c.onclick = () => { sc.shots.splice(i, 1); scIns = i; scRender(); };
-    return c;
-  }));
-  if (scIns < 0) { box.append(el('p', 'note', 'Click a ring value above to delete that arrow.')); return; }
+  // Score sheet: one row per end (labelled with the arrow count so far), one cell per arrow in its target color
+  // (a click on it deletes that arrow), the end sum, the running total and a button to delete the whole end
+  const tbl = el('table'), head = el('tr');
+  ['Arrows', ...Array.from({ length: e }, (_, j) => String(j + 1)), 'Sum', 'Carry', ''].forEach(t => head.append(el('th', '', t)));
+  tbl.append(head);
+  let carry = 0;
+  for (let k = 0; k * e < g.n; k++) {
+    const vals = g.vals.slice(k * e, (k + 1) * e), tr = el('tr'), del = el('button', 'act sec', 'Delete'), td = el('td');
+    const sum = vals.reduce((a, x) => a + x, 0);
+    carry += sum;
+    tr.append(el('td', '', String((k + 1) * e)));
+    for (let j = 0; j < e; j++) {
+      const cell = el('td');
+      if (j < vals.length) {
+        const i = k * e + j, c = el('button', 'sc-ring', scRingText(vals[j]));
+        c.type = 'button'; c.setAttribute('aria-label', 'Delete arrow ' + (i + 1) + ': ' + (vals[j] ? 'ring ' + vals[j] : 'miss'));
+        scRingColor(c, vals[j]);
+        c.onclick = () => { sc.shots.splice(i, 1); scIns = i; scRender(); };
+        cell.append(c);
+      }
+      tr.append(cell);
+    }
+    del.type = 'button'; del.setAttribute('aria-label', 'Delete end ' + (k + 1));
+    del.onclick = () => {
+      if (!window.confirm('Delete end ' + (k + 1) + '?')) return;
+      sc.shots.splice(k * e, e); scIns = -1; scAllow = -1; scRender();
+    };
+    td.append(del);
+    tr.append(el('td', '', String(sum)), el('td', '', String(carry)), td);
+    tbl.append(tr);
+  }
+  const wrap = el('div'); wrap.style.overflowX = 'auto'; wrap.append(tbl);
+  box.prepend(wrap);
+  if (scIns < 0) { box.append(el('p', 'note', 'Click a ring value in the table to delete that arrow, or Delete to remove a whole end.')); return; }
   const edit = el('div', 'sc-edit'), keep = el('button', 'act sec', 'Just delete');
   keep.type = 'button';
   keep.onclick = () => { scIns = -1; scRender(); };
@@ -191,10 +212,10 @@ function scRenderList() {
 const scEndFull = () => sc.shots.length > 0 && sc.shots.length % parseInt($('scEnd').value, 10) === 0 && sc.shots.length !== scAllow;
 
 function scRender() {
-  $('scInfo').textContent = sc.id ? 'Saved session from ' + scDate((scLoadAll().find(s => s.id === sc.id) || {}).date) : 'New session (not saved yet)';
   if (scIns >= sc.shots.length) scIns = -1;   // the deleted arrow was the last one: the next is appended anyway
   $('scNext').disabled = !scEndFull() || sc.shots.length >= SC_MAX_SHOTS;
-  scDraw(); scRenderStats();
+  scDraw(); scRenderStats(); scPersist();
+  $('scInfo').textContent = sc.id ? 'Session from ' + scDate((scLoadAll().find(s => s.id === sc.id) || {}).date) + ' · saved automatically' : 'New session · saved with the first arrow';
 }
 
 // ---------- Sessions ----------
@@ -216,20 +237,24 @@ function scNew() {
   scRender(); scRenderList(); scRenderTrend();
 }
 
-function scOpenSession(id) {
+function scOpenSession(id, scroll = true) {
   const s = scLoadAll().find(x => x.id === id);
   if (!s) return;
   sc = { id: s.id, snap: s.snap && typeof s.snap === 'object' ? s.snap : null, shots: s.shots.map(p => ({ ...p })) };
   scIns = -1; scAllow = -1;
   scFill(s);
   scRender(); scRenderList();
-  $('scCv').scrollIntoView({ block: 'center' });
+  if (scroll) $('scCv').scrollIntoView({ block: 'center' });
 }
 
-function scSave() {
-  if (!sc.shots.length) { showToast('Click on the target to place arrows first'); return; }
-  const dist = parseFloat($('scDist').value);
+// Every change is stored in the current session right away; a session without arrows is not kept
+function scPersist() {
   const list = scLoadAll(), old = sc.id ? list.find(s => s.id === sc.id) : null;
+  if (!sc.shots.length) {
+    if (old && scSaveAll(list.filter(s => s !== old))) { sc.id = null; scRenderList(); scRenderTrend(); }
+    return;
+  }
+  const dist = parseFloat($('scDist').value);
   const s = {
     id: old ? old.id : Date.now().toString(36), date: old ? old.date : new Date().toISOString(), dist, face: parseFloat($('scFace').value),
     end: parseInt($('scEnd').value, 10), notes: $('scNotes').value.trim().slice(0, 300), snap: old && old.snap ? old.snap : { bow: active.bow, arrow: active.arrow },
@@ -238,8 +263,7 @@ function scSave() {
   if (old) list[list.indexOf(old)] = s; else list.unshift(s);
   if (!scSaveAll(list.slice(0, SC_MAX_SESSIONS))) return;
   sc.id = s.id; sc.snap = s.snap;
-  scRender(); scRenderList(); scRenderTrend();
-  showToast('💾 Training session saved');
+  scRenderList(); scRenderTrend();
 }
 
 function scDelete(id) {
@@ -273,16 +297,24 @@ $('scNext').onclick = () => {
   showToast('End ' + (scAllow / parseInt($('scEnd').value, 10) + 1) + ': place the next arrow');
 };
 $('scUndo').onclick = () => { sc.shots.pop(); scIns = -1; scRender(); };
-$('scClear').onclick = () => { if (sc.shots.length && window.confirm('Remove all arrows from the target?')) { sc.shots = []; scRender(); } };
-$('scSave').onclick = scSave;
+$('scClear').onclick = () => { if (sc.shots.length && window.confirm('Remove all arrows of this session?')) { sc.shots = []; scRender(); } };
 $('scNew').onclick = scNew;
+$('scDelCur').onclick = () => { if (sc.id) scDelete(sc.id); else showToast('Nothing to delete: no arrows yet'); };
+$('scNotes').addEventListener('input', scPersist);
 $('scFace').addEventListener('input', scRender);
 $('scDist').addEventListener('input', () => {   // 18 m: 40 cm face, 50 m: 122 cm face
   const f = SC_FACE[$('scDist').value];
-  if (f) { $('scFace').value = String(f); scRender(); }
+  if (f) $('scFace').value = String(f);
+  scRender();
 });
 $('scEnd').addEventListener('input', scRender);
 $('scFilter').addEventListener('input', scRenderTrend);
+// The first time the dialog opens it continues the latest session; a new one is only started with 'New session'
+let scStarted = false;
 document.querySelectorAll('[data-open="scoreDlg"]').forEach(b => b.addEventListener('click', () => {
-  if (!sc.id && !sc.shots.length) scNew(); else { scRender(); scRenderList(); scRenderTrend(); }
+  if (!scStarted) {
+    scStarted = true;
+    const last = scSorted()[0];
+    if (last) { scOpenSession(last.id, false); scRenderTrend(); } else scNew();
+  } else { scRender(); scRenderList(); scRenderTrend(); }
 }));

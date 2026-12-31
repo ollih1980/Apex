@@ -14,7 +14,7 @@ function scClean(list) {
   if (!Array.isArray(list)) return [];
   return list.filter(s => s && typeof s.id === 'string' && Array.isArray(s.shots)).map(s => ({
     id: s.id.slice(0, 40), date: String(s.date || '').slice(0, 40), dist: Number(s.dist) || 0, face: Number(s.face) || 122,
-    end: s.end === 3 || s.end === 6 ? s.end : undefined, notes: String(s.notes || '').slice(0, 300),
+    end: s.end === 3 || s.end === 6 ? s.end : undefined, name: String(s.name || '').slice(0, 40), notes: String(s.notes || '').slice(0, 300),
     snap: s.snap && typeof s.snap === 'object' && !Array.isArray(s.snap) && JSON.stringify(s.snap).length < 3000 ? s.snap : null,
     shots: s.shots.filter(p => p && ((Number.isFinite(p.x) && Number.isFinite(p.y)) || (Number.isInteger(p.v) && p.v >= 0 && p.v <= 10))).slice(0, SC_MAX_SHOTS)
       .map(p => (Number.isFinite(p.x) && Number.isFinite(p.y) ? { x: p.x, y: p.y } : { v: p.v }))
@@ -192,11 +192,11 @@ function scRenderList() {
   const list = scSorted(), box = $('scList');
   if (!list.length) { toolNote(box, 'No sessions saved yet.'); return; }
   const tbl = el('table'), head = el('tr');
-  ['Date', 'Distance', 'Arrows', 'Total', 'Average', 'Notes', ''].forEach(t => head.append(el('th', '', t)));
+  ['Date', 'Name', 'Distance', 'Arrows', 'Total', 'Average', 'Notes', ''].forEach(t => head.append(el('th', '', t)));
   tbl.append(head);
   for (const s of list) {
     const g = scStats(s.shots, s.face), tr = el('tr', s.id === sc.id ? 'sel' : '');
-    [scDate(s.date), (Number(s.dist) || '–') + ' m', g ? String(g.n) : '0', g ? String(g.total) : '–', g ? g.avg.toFixed(2) : '–', String(s.notes || '–')].forEach(t => tr.append(el('td', '', t)));
+    [scDate(s.date), s.name || '–', (Number(s.dist) || '–') + ' m', g ? String(g.n) : '0', g ? String(g.total) : '–', g ? g.avg.toFixed(2) : '–', String(s.notes || '–')].forEach(t => tr.append(el('td', '', t)));
     const open = el('button', 'act sec', 'Open'), del = el('button', 'act sec', 'Delete'), td = el('td');
     open.type = del.type = 'button';
     open.onclick = () => scOpenSession(s.id);
@@ -224,6 +224,7 @@ function scFill(s) {
   if (![...sel.options].some(o => o.value === String(s.dist))) sel.add(new Option(s.dist + ' m', String(s.dist)));   // distance of an older session that is not in the list
   sel.value = String(s.dist);
   $('scFace').value = [122, 80, 40].includes(Number(s.face)) ? String(Number(s.face)) : '122';
+  $('scName').value = s.name || '';
   $('scNotes').value = s.notes || '';
   if (s.end === 3 || s.end === 6) $('scEnd').value = String(s.end);   // otherwise keep the current choice
 }
@@ -257,7 +258,7 @@ function scPersist() {
   const dist = parseFloat($('scDist').value);
   const s = {
     id: old ? old.id : Date.now().toString(36), date: old ? old.date : new Date().toISOString(), dist, face: parseFloat($('scFace').value),
-    end: parseInt($('scEnd').value, 10), notes: $('scNotes').value.trim().slice(0, 300), snap: old && old.snap ? old.snap : { bow: active.bow, arrow: active.arrow },
+    end: parseInt($('scEnd').value, 10), name: $('scName').value.trim().slice(0, 40), notes: $('scNotes').value.trim().slice(0, 300), snap: old && old.snap ? old.snap : { bow: active.bow, arrow: active.arrow },
     shots: sc.shots.map(p => (scPos(p) ? { x: p.x, y: p.y } : { v: p.v }))
   };
   if (old) list[list.indexOf(old)] = s; else list.unshift(s);
@@ -300,6 +301,7 @@ $('scUndo').onclick = () => { sc.shots.pop(); scIns = -1; scRender(); };
 $('scClear').onclick = () => { if (sc.shots.length && window.confirm('Remove all arrows of this session?')) { sc.shots = []; scRender(); } };
 $('scNew').onclick = scNew;
 $('scDelCur').onclick = () => { if (sc.id) scDelete(sc.id); else showToast('Nothing to delete: no arrows yet'); };
+$('scName').addEventListener('input', scPersist);
 $('scNotes').addEventListener('input', scPersist);
 $('scFace').addEventListener('input', scRender);
 $('scDist').addEventListener('input', () => {   // 18 m: 40 cm face, 50 m: 122 cm face

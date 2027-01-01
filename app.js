@@ -943,11 +943,12 @@ function applyImport(data, doneText, newest = false) {
     }
     if (!saveList(kind, list)) return false;
     const d = part('defaults') && part('defaults')[kind];   // default (star) of a full backup
-    if (typeof d === 'string' && list.some(s => s.name === d)) setDefault(kind, d);
+    const keep = newest && list.some(s => s.name === getDefault(kind));   // sync: a valid local star wins
+    if (!keep && typeof d === 'string' && list.some(s => s.name === d)) setDefault(kind, d);
   }
   if (tuning.length && !tuneSaveAll(mergeSessions(tuneLoadAll(), tuning, TUNE_MAX_SESSIONS))) return false;
   if (scores.length && !scSaveAll(mergeSessions(scLoadAll(), scores, SC_MAX_SESSIONS))) return false;
-  refreshSetups({ bow: incoming.bow[0] && incoming.bow[0].name, arrow: incoming.arrow[0] && incoming.arrow[0].name });
+  refreshSetups(newest ? {} : { bow: incoming.bow[0] && incoming.bow[0].name, arrow: incoming.arrow[0] && incoming.arrow[0].name });
   setupMsg(incoming.bow.length + ' bow and ' + incoming.arrow.length + ' arrow config(s)'
     + (tuning.length || scores.length ? ', ' + tuning.length + ' tuning and ' + scores.length + ' scoring session(s)' : '')
     + doneText);

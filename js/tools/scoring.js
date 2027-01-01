@@ -2,7 +2,8 @@
 // Scoring & training log: click arrows on a target face, get the score and group statistics, save sessions and follow the trend.
 // Uses helpers from app.js ($, el, kv, showToast, ringColor, active) and tools.js (toolVal, toolNote).
 const SC_KEY = 'blankbogen.scores.v1';
-const SC_MAX_SESSIONS = 300, SC_MAX_SHOTS = 72, SC_SIZE = 380;
+const SC_MAX_SESSIONS = 300, SC_MAX_SHOTS = 120, SC_SIZE = 380;
+const SC_ENDS = [5, 10, 20];   // selectable number of ends per session
 // Working session. Shots are {x, y} in cm from the target center (x right, y up)
 let sc = { id: null, snap: null, shots: [] };
 const SC_FACE = { 18: 40, 50: 122 };   // usual target face (cm) at these distances
@@ -14,7 +15,7 @@ function scClean(list) {
   if (!Array.isArray(list)) return [];
   return list.filter(s => s && typeof s.id === 'string' && Array.isArray(s.shots)).map(s => ({
     id: s.id.slice(0, 40), date: String(s.date || '').slice(0, 40), dist: Number(s.dist) || 0, face: Number(s.face) || 122,
-    end: s.end === 3 || s.end === 6 ? s.end : undefined, name: String(s.name || '').slice(0, 40), notes: String(s.notes || '').slice(0, 300),
+    end: s.end === 3 || s.end === 6 ? s.end : undefined, ends: SC_ENDS.includes(s.ends) ? s.ends : undefined, name: String(s.name || '').slice(0, 40), notes: String(s.notes || '').slice(0, 300),
     snap: s.snap && typeof s.snap === 'object' && !Array.isArray(s.snap) && JSON.stringify(s.snap).length < 3000 ? s.snap : null,
     shots: s.shots.filter(p => p && ((Number.isFinite(p.x) && Number.isFinite(p.y)) || (Number.isInteger(p.v) && p.v >= 0 && p.v <= 10))).slice(0, SC_MAX_SHOTS)
       .map(p => (Number.isFinite(p.x) && Number.isFinite(p.y) ? { x: p.x, y: p.y } : { v: p.v }))
@@ -97,10 +98,14 @@ function scDraw() {
 
 function scRenderStats() {
   const g = scStats(sc.shots, scFaceNow()), box = $('scStats');
-  if (!g) { toolNote(box, isDe() ? 'Tippe auf +, um Pfeile einzutragen.' : 'Press + to add arrows.'); return; }
+  if (!g) {
+    toolNote(box, isDe() ? 'Tippe unten auf +, um direkt loszulegen. Die Session startet automatisch mit dem ersten Pfeil.' : 'Press + below to start right away. The session begins automatically with the first arrow.');
+    Object.assign(box.firstChild.style, { color: 'var(--acc)', fontWeight: '600', textAlign: 'center' });
+    return;
+  }
   const e = parseInt($('scEnd').value, 10);
   const rows = [
-    [isDe() ? 'Pfeile' : 'Arrows', String(g.n) + (isDe() ? ' von ' : ' of ') + SC_MAX_SHOTS],
+    [isDe() ? 'Pfeile' : 'Arrows', String(g.n) + (isDe() ? ' von ' : ' of ') + scLimit()],
     [isDe() ? 'Gesamt · Schnitt' : 'Total · average', g.total + ' · ' + g.avg.toFixed(2)],
     [isDe() ? 'Treffer · 10er · 9er' : 'Hits · 10s · 9s', g.vals.filter(v => v > 0).length + ' · ' + g.vals.filter(v => v === 10).length + ' · ' + g.vals.filter(v => v === 9).length]
   ];
@@ -178,6 +183,9 @@ function scRenderList() {
   box.replaceChildren(wrap);
 }
 
+// Maximum number of arrows of the session: chosen number of ends times arrows per end
+const scLimit = () => parseInt($('scEnds').value, 10) * parseInt($('scEnd').value, 10);
+
 // The current end has all its arrows (3 or 6) and no new end was started yet
 const scEndFull = () => sc.shots.length > 0 && sc.shots.length % parseInt($('scEnd').value, 10) === 0 && sc.shots.length !== scAllow;
 
@@ -186,7 +194,7 @@ function scRender() {
   scDraw(); scRenderStats(); scRenderEntry(); scPersist();
   $('scInfo').textContent = sc.id
     ? (isDe() ? 'Session vom ' : 'Session from ') + scDate((scLoadAll().find(s => s.id === sc.id) || {}).date) + (isDe() ? ' · automatisch gespeichert' : ' · saved automatically')
-    : (isDe() ? 'Neue Session · wird mit dem ersten Pfeil gespeichert' : 'New session · saved with the first arrow');
+    : (isDe() ? 'Bereit · wird mit dem ersten Pfeil automatisch gespeichert' : 'Ready · saved automatically with the first arrow');
 }
 
 // ---------- Sessions ----------
@@ -198,6 +206,10 @@ function scFill(s) {
   $('scName').value = s.name || '';
   $('scNotes').value = s.notes || '';
   if (s.end === 3 || s.end === 6) $('scEnd').value = String(s.end);   // otherwise keep the current choice
+  // older sessions without a saved number of ends: the smallest choice that holds all their ends
+  if (SC_ENDS.includes(s.ends)) $('scEnds').value = String(s.ends);
+  else if (s.shots) $('scEnds').value = String(SC_ENDS.find(n => n * parseInt($('scEnd').value, 10) >= s.shots.length) || 20);
+  else $('scEnds').value = '10';   // new session: default
 }
 
 function scNew() {
@@ -248,7 +260,7 @@ function scDelete(id) {
 // After an arrow was deleted (scIns), the next one takes its place instead of being appended
 function scPut(shot) {
   if (scIns >= 0) { sc.shots.splice(scIns, 0, shot); scIns = -1; }
-  else if (sc.shots.length >= SC_MAX_SHOTS) { showToast(isDe() ? ('Maximal ' + SC_MAX_SHOTS + ' Pfeile pro Session') : ('Maximum ' + SC_MAX_SHOTS + ' arrows per session')); return; }
+  else if (sc.shots.length >= scLimit()) { showToast(isDe() ? ('Maximal ' + scLimit() + ' Pfeile pro Session') : ('Maximum ' + scLimit() + ' arrows per session')); return; }
   else if (scEndFull()) { showToast(isDe() ? 'Passe voll: Schließe das Fenster und tippe auf +' : 'End complete: close this panel and press +'); return; }
   else sc.shots.push(shot);
   scRender();
@@ -278,7 +290,10 @@ function scEntryShow(show) {
   $('scoreDlg').classList.toggle('sc-entering', show);
 }
 $('scAdd').onclick = () => {
-  if (scEndFull() && sc.shots.length < SC_MAX_SHOTS) scAllow = sc.shots.length;
+  if (scEndFull()) {
+    if (sc.shots.length >= scLimit()) { showToast(isDe() ? ('Alle ' + $('scEnds').value + ' Passen erfasst') : ('All ' + $('scEnds').value + ' ends recorded')); return; }
+    scAllow = sc.shots.length;
+  }
   scEntryMode($('scEntry').dataset.mode); scRender(); scEntryShow(true);
 };
 // ✓ completes the end (missing arrows count as misses) and closes the panel, so + starts a new end; ✕ discards the arrows of the current end
@@ -319,6 +334,7 @@ $('scDist').addEventListener('input', () => {   // 18 m: 40 cm face, 50 m: 122 c
   scRender();
 });
 $('scEnd').addEventListener('input', scRender);
+$('scEnds').addEventListener('input', scRender);
 // The first time the dialog opens it continues the latest session; a new one is only started with 'New session'
 let scStarted = false;
 document.querySelectorAll('[data-open="scoreDlg"]').forEach(b => b.addEventListener('click', () => {

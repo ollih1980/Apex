@@ -76,6 +76,10 @@
   label small { color:var(--dim); font-size:.75rem; line-height:1.25; }
   input, select { background:var(--bg); color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:.45rem .5rem; font-size:1rem; width:100%; }
   input:focus, select:focus { outline:2px solid var(--acc2); }
+  .expert { margin-top:1.2rem; } .expert summary { cursor:pointer; color:var(--acc); font-weight:600; margin-bottom:.8rem; }
+  .expert textarea { background:var(--bg); color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:.45rem .5rem; font:inherit; font-size:1rem; width:100%; box-sizing:border-box; resize:vertical; }
+  .expert textarea:focus { outline:2px solid var(--acc2); }
+  .expert .act { margin-top:.7rem; }
   input.bad { border-color:var(--bad); }
   label.info span::after { content:" (info only)"; color:var(--dim); }
   .btns { display:flex; justify-content:space-between; margin-top:1.2rem; }
@@ -439,9 +443,9 @@
       <h2 data-i18n="p3Title">Trajectory &amp; Crawl Prediction</h2>
       <p class="intro" data-i18n="p3Intro">Precision string walk crawl and sight window aiming point calculated for your target distance. Adjust values dynamically to inspect trajectory and impact point.</p>
       <div class="ctrl">
-        <label><span data-i18n="targetDist">Target distance (m)</span><input id="dist" type="number" value="30" min="5" max="100" step="1"></label>
+        <label><span data-i18n="targetDist">Target distance (m)</span><input id="dist" type="number" value="18" min="5" max="100" step="1"></label>
         <label><span data-i18n="targetFace">Target face</span>
-          <select id="face"><option value="122" data-i18n="face122">122 cm (field/outdoor)</option><option value="80" data-i18n="face80">80 cm</option><option value="40" data-i18n="face40">40 cm (indoor)</option></select></label>
+          <select id="face"><option value="122" data-i18n="face122">122 cm (field/outdoor)</option><option value="80" data-i18n="face80">80 cm</option><option value="40" selected data-i18n="face40">40 cm (indoor)</option></select></label>
         <label><span data-i18n="ownStringWalk">Own string walk (mm below reference position)</span><input id="grip" type="number" value="0" min="-20" max="150" step="0.5"></label>
         <label><span data-i18n="aimPointBelow">Aiming point below center (cm, negative = above)</span><input id="gapAim" type="number" value="0" min="-600" max="300" step="1"></label>
       </div>
@@ -723,7 +727,7 @@
   <div class="dbody">
     <p class="note" style="margin-top:0" data-i18n="tillerIntro">Tiller is the difference between the distances from the string to the limb pocket at the bottom and at the top of the riser (bottom minus top). Negative means the top distance is larger. With string walking the lower limb is loaded more, so a negative tiller compensates (typically 0 to −6 mm / 0 to −0.24″ in practice). Without string walk about 0 to +2 mm (+0.08″) is ideal.</p>
     <div class="ctrl">
-      <label><span data-i18n="targetDist">Target distance (m)</span><input id="tlDist" type="number" value="30" min="5" max="100" step="1"></label>
+      <label><span data-i18n="targetDist">Target distance (m)</span><input id="tlDist" type="number" value="18" min="5" max="100" step="1"></label>
       <label><span data-i18n="stringWalkMm">String walk (mm)</span><input id="tlWalk" type="number" value="0" min="0" max="150" step="0.5"></label>
     </div>
     <p class="note" style="margin-top:.3rem" data-i18n="tillerSubNote">The string walk is calculated by BareboWorks for the distance; you can change it to your own value.</p>
@@ -802,11 +806,12 @@
       <label><span data-i18n="distanceM">Distance (m)</span><select id="scDist"><option>10</option><option selected>18</option><option>20</option><option>25</option><option>30</option><option>40</option><option>50</option><option>60</option><option>70</option></select></label>
       <label><span data-i18n="targetFace">Target face</span><select id="scFace"><option value="122">122 cm</option><option value="80">80 cm</option><option value="40">40 cm</option></select></label>
       <label><span data-i18n="arrowsPerEnd">Arrows per end</span><select id="scEnd"><option value="3" data-i18n="threeArrows">3 arrows</option><option value="6" data-i18n="sixArrows">6 arrows</option></select></label>
-      <button class="act" id="scNew" type="button" style="align-self:flex-end" data-i18n="newSession">New session</button>
+      <label><span data-i18n="endsCount">Number of ends</span><select id="scEnds"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option></select></label>
     </div>
     <h3 data-i18n="scoreH3">Score</h3>
     <div id="scStats"></div>
     <div class="ctrl" style="justify-content:center; gap:.5rem">
+      <button class="act sec" id="scNew" type="button" data-i18n="newSession">New session</button>
       <button class="act sec" id="scClear" type="button" data-i18n="clearArrows">Clear arrows</button>
       <button class="act sec" id="scDelCur" type="button" data-i18n="delSession">Delete session</button>
     </div>

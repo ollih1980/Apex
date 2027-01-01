@@ -233,6 +233,7 @@ const I18N_DATA = {
 
     scoringLogTitle: 'Scoring & Training Log',
     arrowsPerEnd: 'Arrows per end',
+    endsCount: 'Number of ends',
     threeArrows: '3 arrows',
     sixArrows: '6 arrows',
     face122: '122 cm (field/outdoor)',
@@ -285,7 +286,7 @@ const I18N_DATA = {
     flightDlgTitle: 'Flight path & string walk',
     p3Title: 'Trajectory & Crawl Prediction',
     p3Intro: 'Precision string walk crawl and sight window aiming point calculated for your target distance. Adjust values dynamically to inspect trajectory and impact point.',
-    ownStringWalk: 'Own string walk (mm below reference position)',
+    ownStringWalk: 'Own string walk (mm)',
     aimPointBelow: 'Aiming point below center (cm, negative = above)',
     shootBtn: 'Shoot',
     setOptimum: 'Set optimum',
@@ -525,6 +526,7 @@ const I18N_DATA = {
 
     scoringLogTitle: 'Live-Scoring & Training',
     arrowsPerEnd: 'Pfeile pro Passe',
+    endsCount: 'Anzahl Passen',
     threeArrows: '3 Pfeile',
     sixArrows: '6 Pfeile',
     face122: '122 cm (Feld/3D)',
@@ -577,7 +579,7 @@ const I18N_DATA = {
     flightDlgTitle: 'Flugbahn & Stringwalk',
     p3Title: 'Trajektorie & Abgriff-Berechnung',
     p3Intro: 'Präziser Stringwalk-Abgriff (Crawl) und Zielpunkt im Bogenfenster für deine Zieldistanz.',
-    ownStringWalk: 'Eigener Abgriff (mm unter Referenzposition)',
+    ownStringWalk: 'Eigener Abgriff (mm)',
     aimPointBelow: 'Zielpunkt unter Zentrum (cm, negativ = darüber)',
     shootBtn: 'Schuss auslösen',
     setOptimum: 'Optimum setzen',

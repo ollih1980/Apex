@@ -58,8 +58,8 @@ const LEN_FIELDS = {
     mm: { label: 'Calibration: your real string walk (mm, optional)', labelDe: 'Kalibrierung: dein realer Abgriff (mm, optional)', min: 0, max: 150, step: 0.5, def: '' }
   },
   grip: {
-    in: { label: 'Own string walk (″ below reference position)', labelDe: 'Eigener Abgriff (″ unter Referenzposition)', min: -1, max: 6, step: 0.05, def: 0 },
-    mm: { label: 'Own string walk (mm below reference position)', labelDe: 'Eigener Abgriff (mm unter Referenzposition)', min: -20, max: 150, step: 0.5, def: 0 }
+    in: { label: 'Own string walk (″)', labelDe: 'Eigener Abgriff (″)', min: -1, max: 6, step: 0.05, def: 0 },
+    mm: { label: 'Own string walk (mm)', labelDe: 'Eigener Abgriff (mm)', min: -20, max: 150, step: 0.5, def: 0 }
   },
   tlWalk: {
     in: { label: 'String walk (″)', labelDe: 'Abgriff (″)', min: 0, max: 6, step: 0.05, def: 0 },
@@ -330,6 +330,21 @@ const EQUIP = [
   ['eqButton', ['', 'none', 'beiter', 'shibuya', 'cartel', 'hoyt', 'ww', 'other']], ['eqPlunger', 'text'],
   ['eqStab', 'text'], ['eqTab', 'text'], ['eqGrip', ['split', 'three']]
 ];
+// Speed model defaults per limb type [curve factor fs, limb equivalent mass ml (gr), efficiency eta]. Estimates; 'solidwood' has none and keeps the current values.
+const LIMB_PRESETS = {
+  fullcarbon: [0.59, 35, 0.955],
+  carbon: [0.56, 42, 0.94],
+  carbonwood: [0.55, 46, 0.925],
+  glassfoam: [0.53, 56, 0.90],
+  wood: [0.51, 65, 0.885]
+};
+// Limb type of models with a single known construction ('make:model'). Models that exist in several versions (e.g. wood and foam core) are left out: choose the type yourself.
+const LIMB_MODEL_TYPE = {
+  'uukha:SX+': 'fullcarbon', 'uukha:VX+': 'fullcarbon', 'uukha:VX1000': 'fullcarbon', 'uukha:XX': 'fullcarbon', 'uukha:UX100': 'fullcarbon',
+  'nika:N3 Pro': 'fullcarbon', 'nika:N3': 'carbon',
+  'kinetic:Fury X': 'carbon', 'kinetic:Astonix': 'carbon', 'kinetic:Vaultage': 'carbon', 'kinetic:Palmaris V2': 'carbon', 'kinetic:Mentum': 'carbonwood',
+  'ww:MXT-XT': 'carbon', 'ww:MXT-XP': 'carbon', 'ww:NS-XP': 'carbon', 'ww:CX7': 'carbon', 'ww:EX-Power': 'carbon'
+};
 // Selected text of an equipment dropdown ('' if not set)
 const eqSel = id => $(id).value ? $(id).selectedOptions[0].textContent : '';
 // "Hoyt Formula Xi + Hoyt Velos" style name of riser and limbs
@@ -403,6 +418,7 @@ function updatePanelsI18n() {
       if (small) small.textContent = isDe() ? (f[9] !== undefined ? f[9] : f[6]) : f[6];
     });
   });
+  expertI18n();
   const nav = $('nav');
   if (nav) {
     [...nav.children].forEach((b, i) => {
@@ -410,6 +426,64 @@ function updatePanelsI18n() {
       if (span && STEPS[i]) span.textContent = isDe() ? (STEPS[i].nameDe || STEPS[i].name) : STEPS[i].name;
     });
   }
+}
+
+// Expert / calibration area of step 1: measured force-draw curve and two-arrow calibration of the limb mass
+const EXPERT_TEXT = [
+  ['exSum', 'Expert / calibration', 'Experten- / Kalibrierungs-Bereich'],
+  ['fdCurveL', 'Force-draw curve (optional)', 'Kraft-Auszug-Kurve (optional)'],
+  ['fdCurveH', 'One point per line: draw length AMO (″ or mm), a space, draw weight (lbs), e.g. “28 38”. Start at brace height + 1¾″ with 0 lbs; at least 2 points. Replaces the curve factor; empty = the curve factor is used.', 'Ein Punkt pro Zeile: Auszugslänge AMO (″ oder mm), Leerzeichen, Zuggewicht (lbs), z. B. „28 38“. Beginne bei Standhöhe + 1¾″ mit 0 lbs; mindestens 2 Punkte. Ersetzt den Kurvenfaktor; leer = der Kurvenfaktor wird verwendet.'],
+  ['calH', 'Two-arrow calibration', 'Zwei-Pfeil-Kalibrierung'],
+  ['calN', 'Shoot two arrows of different weight over a chronograph with the same bow setup. The limb equivalent mass is calculated and written into the field above. Uses the string mass and assumes the same stored energy for both shots.', 'Schieße zwei unterschiedlich schwere Pfeile mit gleichem Bogen-Setup über den Chronographen. Die Wurfarm-Ersatzmasse wird berechnet und in das Feld oben eingetragen. Verwendet die Sehnenmasse und nimmt für beide Schüsse dieselbe gespeicherte Energie an.'],
+  ['calM1L', 'Arrow 1 weight (gr)', 'Pfeil 1 Gewicht (gr)'], ['calV1L', 'Arrow 1 speed (m/s or fps)', 'Pfeil 1 Geschwindigkeit (m/s oder fps)'],
+  ['calM2L', 'Arrow 2 weight (gr)', 'Pfeil 2 Gewicht (gr)'], ['calV2L', 'Arrow 2 speed (m/s or fps)', 'Pfeil 2 Geschwindigkeit (m/s oder fps)'],
+  ['calLimbBtn', 'Calculate limb mass', 'Wurfarm-Masse berechnen']
+];
+const expertI18n = () => EXPERT_TEXT.forEach(([id, en, de]) => { $(id).textContent = tr(en, de); });
+
+function buildExpert() {
+  const d = el('details', 'expert'), field = (id, tag, attrs) => {
+    const lab = el('label'), inp = el(tag), span = el('span'); inp.id = id; span.id = id + 'L'; Object.assign(inp, attrs);
+    lab.append(span, inp); return lab;
+  };
+  const sum = el('summary'); sum.id = 'exSum';
+  const curve = field('fdCurve', 'textarea', { rows: 6, placeholder: '10 0\n20 22\n28 38' }), hint = el('small'); hint.id = 'fdCurveH'; curve.append(hint);
+  const g1 = el('div', 'grid'), g2 = el('div', 'grid'), h = el('h3'), n = el('p', 'note'), btn = el('button', 'act sec'), msg = el('p', 'note');
+  h.id = 'calH'; n.id = 'calN'; btn.id = 'calLimbBtn'; btn.type = 'button'; msg.id = 'calMsg';
+  btn.onclick = calibrateLimb;
+  g1.append(curve);
+  g2.append(...[['calM1', 20, 2000, 5], ['calV1', 20, 400, 0.1], ['calM2', 20, 2000, 5], ['calV2', 20, 400, 0.1]].map(([id, min, max, step]) => field(id, 'input', { type: 'number', min, max, step, value: '' })));
+  d.append(sum, g1, h, n, g2, btn, msg);
+  return d;
+}
+
+// Limb mass from two chronograph shots (writes the result into the limb mass field)
+function calibrateLimb() {
+  const n = id => parseFloat($(id).value), fps = v => v >= 120 ? v * 0.3048 : v, msg = $('calMsg');
+  const g1 = n('calM1'), g2 = n('calM2'), v1 = fps(n('calV1')), v2 = fps(n('calV2')), ms = n('ms') * Physics.GR / 1000;
+  if (![g1, g2, v1, v2, ms].every(x => x > 0)) { msg.textContent = tr('Enter weight and speed of both arrows (and a valid string mass).', 'Gib Gewicht und Geschwindigkeit beider Pfeile ein (und eine gültige Sehnenmasse).'); return; }
+  const kg = Physics.calibrateLimbMass(g1 * Physics.GR / 1000, v1, g2 * Physics.GR / 1000, v2, ms);
+  if (kg === null) { msg.textContent = tr('Not possible with these values: the heavier arrow must be slower, and the speeds must differ.', 'Mit diesen Werten nicht möglich: der schwerere Pfeil muss langsamer sein, und die Geschwindigkeiten müssen sich unterscheiden.'); return; }
+  const gr = +(kg * 1000 / Physics.GR).toFixed(1), max = STEPS[0].fields.find(f => f[0] === 'ml')[4];
+  if (gr > max) { msg.textContent = tr('Result ' + gr + ' gr is above the allowed maximum of ' + max + ' gr, so it was not entered. Check the measurements.', 'Ergebnis ' + gr + ' gr liegt über dem erlaubten Maximum von ' + max + ' gr und wurde nicht eingetragen. Überprüfe die Messwerte.'); return; }
+  $('ml').value = gr;
+  $('ml').dispatchEvent(new Event('input', { bubbles: true }));
+  msg.textContent = tr('Limb equivalent mass set to ' + gr + ' gr.', 'Wurfarm-Ersatzmasse auf ' + gr + ' gr gesetzt.');
+}
+
+// Force-draw curve text: one "draw length force" pair per line (draw length in ″ or mm, force in lbs; a comma is a decimal comma).
+// Returns { pts } (null = empty field) or { err }.
+function parseCurve(text) {
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  if (!lines.length) return { pts: null };
+  const pts = [];
+  for (const l of lines) {
+    const p = l.replace(/,/g, '.').split(/[\s;]+/).map(Number);
+    if (p.length !== 2 || !p.every(Number.isFinite)) return { err: tr('Force-draw curve: each line needs a draw length and a draw weight, e.g. “28 38”.', 'Kraft-Auszug-Kurve: jede Zeile braucht Auszugslänge und Zuggewicht, z. B. „28 38“.') };
+    pts.push([p[0] >= 100 ? p[0] / 25.4 : p[0], p[1]]);
+  }
+  const ok = pts.length >= 2 && pts.every(([s, f], i) => s > 0 && s <= 40 && f >= 0 && f <= 150 && (i === 0 || s > pts[i - 1][0]));
+  return ok ? { pts } : { err: tr('Force-draw curve: at least 2 points, rising draw lengths (up to 36″ / 920 mm), draw weights from 0 to 150 lbs.', 'Kraft-Auszug-Kurve: mindestens 2 Punkte, aufsteigende Auszugslängen (bis 36″ / 920 mm), Zuggewichte von 0 bis 150 lbs.') };
 }
 
 function buildPanels() {
@@ -433,6 +507,7 @@ function buildPanels() {
     }
     p.append(g);
     if (i === 0) {
+      p.append(buildExpert());
       const eq = el('div', 'eqbox');
       const b = el('button', 'act sec', isDe() ? 'Equipment bearbeiten' : 'Edit equipment'); b.type = 'button'; b.dataset.open = 'equipDlg';
       eq.append(el('h3', '', isDe() ? 'Equipment' : 'Equipment'), el('div', '', ''), b);
@@ -441,6 +516,7 @@ function buildPanels() {
     }
     $('panels').append(p);
   });
+  expertI18n();
   $('panels').addEventListener('input', e => {
     if (e.target.id === 'fletch') {
       const v = FLETCH[e.target.value];
@@ -505,9 +581,13 @@ function read() {
     const fhMm = unitLen === 'mm' ? v.fh : v.fh * 25.4;
     const hgtCm = unitLen === 'mm' ? v.hgt : v.hgt * 2.54;
     const a = { len: lenIn, gpi: v.gpi, point: v.point, insert: v.insert, nock: v.nock, wrap: v.wrap, fn: v.fn, fm: v.fm * Physics.GR, fl: flMm, fh: fhMm, dia: diaMm, dragcal: v.dragcal };
-    const b = { w28: v.w28, wmeas: v.wmeas, dl: dlIn, bh: bhCm, fs: v.fs, ms: v.ms * Physics.GR, ml: v.ml * Physics.GR, eta: v.eta, vmeas: v.vmeas };
+    const cv = parseCurve($('fdCurve').value);
+    v.fdCurve = $('fdCurve').value.trim();
+    const b = { w28: v.w28, wmeas: v.wmeas, dl: dlIn, bh: bhCm, fs: v.fs, ms: v.ms * Physics.GR, ml: v.ml * Physics.GR, eta: v.eta, vmeas: v.vmeas, curve: cv.pts };
     const m = Physics.arrowMass(a), L = Physics.launchSpeed(b, m);
-    if (!(L.d > 0)) err = 'Power stroke is ≤ 0: check draw length and brace height.';
+    if (cv.err) err = cv.err;
+    else if (!(L.d > 0)) err = 'Power stroke is ≤ 0: check draw length and brace height.';
+    else if (!(L.E > 0)) err = tr('Force-draw curve: the stored energy is ≤ 0. Check the points and the brace height.', 'Kraft-Auszug-Kurve: die gespeicherte Energie ist ≤ 0. Überprüfe die Punkte und die Standhöhe.');
     else {
       // Nocking point: the arrow axis is tilted by atan(height / nock-to-rest distance) against the string push; NOCK_K of it lifts the axis above the flight direction
       const nockM = (unitLen === 'mm' ? v.eqNockIn : v.eqNockIn * 25.4) / 1000;
@@ -539,7 +619,7 @@ function renderLive(S) {
   kv($('live'), [
     [tr('Draw weight at your draw length', 'Zuggewicht bei deinem Auszug'), (L.W / 4.44822).toFixed(1) + ' lbs'],
     [tr('Power stroke', 'Beschleunigungsweg'), (L.d / 0.0254).toFixed(1) + '″ / ' + (L.d * 1000).toFixed(0) + ' mm'],
-    [tr('Stored energy', 'Gespeicherte Energie'), L.E.toFixed(1) + ' J'],
+    [tr('Stored energy', 'Gespeicherte Energie') + (S.b.curve ? tr(' (force-draw curve)', ' (Kraft-Auszug-Kurve)') : ''), L.E.toFixed(1) + ' J'],
     [tr('Arrow mass', 'Pfeilmasse'), (m * 1000 / Physics.GR).toFixed(0) + ' gr / ' + (m * 1000).toFixed(1) + ' g'],
     ['FOC', S.foc.toFixed(1) + ' %'],
     [tr('Speed ', 'Geschwindigkeit ') + (S.b.vmeas > 0 ? tr('(measured)', '(gemessen)') : tr('(calculated)', '(berechnet)')), L.v.toFixed(1) + ' m/s / ' + (L.v / 0.3048).toFixed(0) + ' fps'],
@@ -669,7 +749,7 @@ const KIND_NAME = { bow: 'Bow config', arrow: 'Arrow config' };
 const SELECTS = { bow: ['bowList', 'homeBow'], arrow: ['arrowList', 'homeArrow'] };
 const MAX_IMPORT_BYTES = 5e6;
 const stepIds = i => STEPS[i].fields.map(f => f[0]).filter(id => id[0] !== '@');
-const CFG_IDS = { bow: [...stepIds(0), ...stepIds(2), ...EQUIP.map(e => e[0])], arrow: [...stepIds(1), 'fletch'] };
+const CFG_IDS = { bow: [...stepIds(0), ...stepIds(2), ...EQUIP.map(e => e[0]), 'fdCurve'], arrow: [...stepIds(1), 'fletch'] };
 const active = { bow: '', arrow: '' };   // names loaded or saved in this session
 
 // Message in the setups dialog and on the start screen
@@ -826,7 +906,7 @@ function loadConfig(kind, selId) {
   const s = loadList(kind).find(x => x.name === $(selId).value);
   if (!s) { setupMsg(tr('No ' + KIND_NAME[kind].toLowerCase() + ' selected.', 'Kein ' + cfgKindLabel(kind) + ' ausgewählt.')); return false; }
   CFG_IDS[kind].forEach(id => {
-    if (!(id in s.values) && (id === 'calw' || id === 'cald' || id === 'eqNockIn')) { $(id).value = ''; return; }   // arrow configs from earlier versions have no calibration and nocking point
+    if (!(id in s.values) && (id === 'calw' || id === 'cald' || id === 'eqNockIn' || id === 'fdCurve')) { $(id).value = ''; return; }   // arrow configs from earlier versions have no calibration and nocking point
     if (!(id in s.values) || (id === 'fletch' && !FLETCH_KEYS.includes(s.values.fletch))) return;
     if (id === 'eqRiser' || id === 'eqLimbs') { setModel(id, String(s.values[id])); return; }
     let val = String(s.values[id]);
@@ -938,6 +1018,7 @@ function sanitizeList(list, kind) {
         else if (Number.isFinite(parseFloat(val))) values[k] = String(parseFloat(val));
       }
       else if (k === 'fletch') { if (FLETCH_KEYS.includes(val)) values[k] = val; }
+      else if (k === 'fdCurve') { if (typeof val === 'string') values[k] = val.replace(/[^0-9.,;\s-]/g, '').slice(0, 1000); }
       else if (val === '') values[k] = '';
       else if (Number.isFinite(parseFloat(val))) values[k] = String(parseFloat(val));
     }
@@ -1353,6 +1434,14 @@ if ($('stepSave')) {
 ['dist', 'face'].forEach(id => $(id).addEventListener('input', () => update(false)));
 Object.keys(MODEL_FIELD).forEach(id => $(id).addEventListener('input', () => fillModels(id)));
 ['eqRiser', 'eqLimbs'].forEach(id => $(id).addEventListener('input', () => showOtherModel(id)));
+$('eqLimbs').addEventListener('input', () => {
+  const t = LIMB_MODEL_TYPE[$('eqLimbMake').value + ':' + $('eqLimbs').value];
+  if (t) { $('eqLimbType').value = t; $('eqLimbType').dispatchEvent(new Event('input')); }
+});
+$('eqLimbType').addEventListener('input', () => {
+  const p = LIMB_PRESETS[$('eqLimbType').value];
+  if (p) [$('fs').value, $('ml').value, $('eta').value] = p;
+});
 EQUIP.forEach(e => $(e[0]).addEventListener('input', () => update(false)));
 ['grip', 'gapAim'].forEach(id => $(id).addEventListener('input', () => update(true)));
 $('opt').onclick = () => { lastOpt = ''; update(false); };

@@ -39,15 +39,33 @@
     return (front + skin + fletchSkin + fletchFront) * a.dragcal;
   }
 
-  // Energy balance: v = sqrt(2·η·E / (m_Pfeil + m_Sehne/3 + m_Wurfarm,eff))
+  // Stored energy (J) from a measured force-draw curve by the trapezoidal rule.
+  // curve: [[draw length in, force lbs], ...] ascending; bhCm: brace height in cm. Draw lengths are AMO like the rest of the model.
+  function curveEnergy(curve, bhCm) {
+    const s = curve.map(([dl]) => (dl - AMO_PIVOT_IN) * 0.0254 - bhCm / 100);
+    let E = 0;
+    for (let i = 0; i < curve.length - 1; i++) E += (curve[i][1] + curve[i + 1][1]) / 2 * 4.44822 * (s[i + 1] - s[i]);
+    return E;
+  }
+
+  // Energy balance: v = sqrt(2·η·E / (m_Pfeil + m_Sehne/3 + m_Wurfarm,eff)), η = 1 − hysteresis loss.
+  // E = integral of the force-draw curve b.curve (≥ 2 points) if given, otherwise fs·W·d.
   function launchSpeed(b, m) {
     const W = (b.wmeas > 0 ? b.wmeas : b.w28 + LBS_PER_INCH * (b.dl - 28)) * 4.44822;   // N at the archer's draw length
     const d = (b.dl - AMO_PIVOT_IN) * 0.0254 - b.bh / 100;                // power stroke in m
-    const E = b.fs * W * d;                                               // stored energy in J
+    const E = b.curve && b.curve.length >= 2 ? curveEnergy(b.curve, b.bh) : b.fs * W * d;   // stored energy in J
     const meff = m + b.ms / 3000 + b.ml / 1000;
     const vModel = Math.sqrt(2 * b.eta * E / meff);
     const v = b.vmeas > 0 ? b.vmeas : vModel;
-    return { v, vModel, W, d, E, ke: 0.5 * m * v * v };
+    const ke = 0.5 * m * v * v;
+    return { v, vModel, W, d, E, ke, fps: v / 0.3048, kmh: v * 3.6, p: m * v, etaArrow: ke / E };
+  }
+
+  // Limb virtual mass (kg) from two chronograph speeds with arrow masses m1, m2 (kg), string mass msKg (kg).
+  // Same stored energy for both shots: (m1 + M)·v1² = (m2 + M)·v2², M = m_limb + m_string/3. Null if the result is not physical.
+  function calibrateLimbMass(m1, v1, m2, v2, msKg) {
+    const ml = (m2 * v2 * v2 - m1 * v1 * v1) / (v1 * v1 - v2 * v2) - msKg / 3;
+    return Number.isFinite(ml) && ml >= 0 ? ml : null;
   }
 
   // Flight path (midpoint method). p: {m, cda, rho, v0, h0}
@@ -175,6 +193,6 @@
     return { weff, ideal: 24500 / Math.pow(weff, 1.05) };
   }
 
-  const api = { GR, airDensity, arrowMass, focPct, focFromBalance, pointForFoc, spineIdeal, tillerRec, dragArea, launchSpeed, simulate, atDistance, solveAngle, aimY, eyeOffsetNeeded, analyse, shot, calibrateS0 };
+  const api = { GR, airDensity, arrowMass, focPct, focFromBalance, pointForFoc, spineIdeal, tillerRec, dragArea, curveEnergy, launchSpeed, calibrateLimbMass, simulate, atDistance, solveAngle, aimY, eyeOffsetNeeded, analyse, shot, calibrateS0 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Physics = api;
 })(typeof window !== 'undefined' ? window : globalThis);

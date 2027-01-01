@@ -79,7 +79,7 @@ async function gdSync() {
       if (text.length > MAX_IMPORT_BYTES) { gdMsg('The file in Google Drive is too large.'); return; }
       let data = null;
       try { data = JSON.parse(text); } catch (e) { /* applyImport reports invalid data */ }
-      if (!applyImport(data, ' loaded from Google Drive.')) { gdMsg('Sync stopped. See the message above.'); return; }
+      if (!applyImport(data, ' loaded from Google Drive.', true)) { gdMsg('Sync stopped. See the message above.'); return; }
     }
     const backup = buildBackup();
     if (!(backup.bows.length + backup.arrows.length + backup.tuning.length + backup.scores.length)) { gdMsg('Nothing to upload yet.'); return; }

@@ -2,9 +2,10 @@
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const SLOW = 0.3;                                   // slow-motion factor of the animation
-const OPTIONAL = ['wmeas', 'vmeas', 'calw', 'cald'];  // fields that may stay empty
+const OPTIONAL = ['wmeas', 'vmeas', 'calw', 'cald', 'eqNockIn'];  // fields that may stay empty
+const NOCK_K = 0.5;   // share of the nocking point tilt that shows in the string walk (fitted to two arrows with a known real string walk)
 const TABLE_D = [10, 15, 18, 20, 25, 30, 35, 40, 50, 60, 70];
-const FLETCH = { vane2: [3, 50, 12, 7], vane15: [3, 38, 9, 5], feder4: [3, 100, 14, 5.5], feder5: [3, 125, 15, 7] };
+const FLETCH = { vane2: [3, 50, 12, 7], vane15: [3, 38, 9, 5], feder3: [3, 76, 12, 4], feder4: [3, 100, 14, 5.5], feder5: [3, 125, 15, 7] };
 const FLETCH_KEYS = [...Object.keys(FLETCH), 'custom'];
 
 const LEN_FIELDS = {
@@ -25,8 +26,8 @@ const LEN_FIELDS = {
     mm: { label: 'Arrow length (mm)', min: 500, max: 870, step: 1, def: 737 }
   },
   eqNockIn: {
-    in: { label: 'Nocking point height (″ above 90°)', min: 0, max: 1, step: 0.01, def: 0.3 },
-    mm: { label: 'Nocking point height (mm above 90°)', min: 0, max: 25, step: 0.5, def: 7.5 }
+    in: { label: 'Nocking point height (″ above 90°, optional)', min: 0, max: 1, step: 0.01, def: '' },
+    mm: { label: 'Nocking point height (mm above 90°, optional)', min: 0, max: 25, step: 0.5, def: '' }
   },
   spLen: {
     in: { label: 'Arrow length (″)', min: 20, max: 34, step: 0.25, def: 29 },
@@ -278,6 +279,7 @@ const STEPS = [
     ['dragcal', 'Drag factor', 1, 0.5, 2, 0.05, '1.0 = model estimate. Adjust until the hit height at 50–70 m matches reality.'],
     ['vmeas', 'Measured speed (m/s, optional)', '', 0, 120, 0.1, 'Chronograph measurement with exactly this arrow. Replaces the calculation and calibrates the efficiency.'],
     ['spine', 'Spine', 600, 100, 2000, 10, 'Affects tuning and grouping, not the calculated trajectory.', 1],
+    ['eqNockIn', 'Nocking point height (″ above 90°, optional)', '', 0, 1, 0.01, 'Height of the nocking point above a line square (90°) to the string from the arrow rest, for this arrow (pin nocks sit differently). Typically 0.12–0.5″ (3–12 mm). A higher nocking point means less string walk. Leave empty to ignore it.'],
     ['calw', 'Calibration: your real string walk (mm, optional)', '', 0, 150, 0.5, 'The string walk you actually use with this arrow to hit a certain distance. The app uses it to adjust the eye-to-arrow distance.'],
     ['cald', 'Calibration: at distance (m)', '', 5, 100, 1, 'Distance for which the string walk above applies, e.g. 18.']
   ] },
@@ -322,7 +324,7 @@ const EQUIP = [
   ['eqStringMat', ['', 'dacron', 'ff', 'bcy8125', 'bcy452x', 'other']], ['eqString', 'text'],
   ['eqRest', ['', 'none', 'shelfpad', 'stickon', 'stickonflip', 'flip', 'magnetic', 'bidrop', 'wrap', 'dropaway', 'capture', 'other']], ['eqShelf', ['', 'yes', 'no']],
   ['eqButton', ['', 'none', 'beiter', 'shibuya', 'cartel', 'hoyt', 'ww', 'other']], ['eqPlunger', 'text'],
-  ['eqStab', 'text'], ['eqTab', 'text'], ['eqGrip', ['split', 'three']], ['eqNockIn', 'num']
+  ['eqStab', 'text'], ['eqTab', 'text'], ['eqGrip', ['split', 'three']]
 ];
 // Selected text of an equipment dropdown ('' if not set)
 const eqSel = id => $(id).value ? $(id).selectedOptions[0].textContent : '';
@@ -380,7 +382,7 @@ function buildPanels() {
       const lab = el('label', f[7] ? 'info' : '');
       if (f[0] === '@fletch') {
         const s = el('select'); s.id = 'fletch';
-        [['vane2', 'Vane 2″ (standard)'], ['vane15', 'Vane 1.5″ low profile'], ['feder4', 'Feather 4″'], ['feder5', 'Feather 5″'], ['custom', 'Custom values']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; s.append(o); });
+        [['vane2', 'Vane 2″ (standard)'], ['vane15', 'Vane 1.5″ low profile'], ['feder3', 'Feather 3″'], ['feder4', 'Feather 4″'], ['feder5', 'Feather 5″'], ['custom', 'Custom values']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; s.append(o); });
         lab.append(el('span', '', f[1]), s); g.append(lab); continue;
       }
       const inp = el('input'); inp.id = f[0]; inp.type = 'number'; inp.value = f[2]; inp.min = f[3]; inp.max = f[4]; inp.step = f[5];
@@ -466,7 +468,10 @@ function read() {
     const m = Physics.arrowMass(a), L = Physics.launchSpeed(b, m);
     if (!(L.d > 0)) err = 'Power stroke is ≤ 0: check draw length and brace height.';
     else {
-      const G = { m, cda: Physics.dragArea(a), rho: Physics.airDensity(v.temp, v.alt), v0: L.v, he: hgtCm / 100 * 0.936, s0: hgtCm / 100 * 0.04, e: hgtCm / 100 * 0.057, Lt: lenIn * 0.0254 + 0.02, th: v.th };
+      // Nocking point: the arrow axis is tilted by atan(height / nock-to-rest distance) against the string push; NOCK_K of it lifts the axis above the flight direction
+      const nockM = (unitLen === 'mm' ? v.eqNockIn : v.eqNockIn * 25.4) / 1000;
+      const eps = nockM > 0 ? NOCK_K * Math.atan(nockM / (dlIn * 0.0254 - 0.0445)) * 180 / Math.PI : 0;
+      const G = { m, cda: Physics.dragArea(a), rho: Physics.airDensity(v.temp, v.alt), v0: L.v, he: hgtCm / 100 * 0.936, s0: hgtCm / 100 * 0.04, e: hgtCm / 100 * 0.057, Lt: lenIn * 0.0254 + 0.02, th: v.th, eps };
       $('msg').textContent = '';
       let cal = false;
       if (v.calw > 0) {
@@ -762,7 +767,7 @@ function saveConfig(kind) {
     values[id] = val;
   });
   const list = loadList(kind), i = list.findIndex(s => s.name === name);
-  if (i >= 0) list[i] = { name, values }; else list.push({ name, values });
+  if (i >= 0) list[i] = { name, values, t: Date.now() }; else list.push({ name, values, t: Date.now() });
   if (!saveList(kind, list)) return false;
   refreshSetups({ [kind]: name });
   setActive(kind, name);
@@ -776,7 +781,7 @@ function loadConfig(kind, selId) {
   const s = loadList(kind).find(x => x.name === $(selId).value);
   if (!s) { setupMsg('No ' + KIND_NAME[kind].toLowerCase() + ' selected.'); return false; }
   CFG_IDS[kind].forEach(id => {
-    if (!(id in s.values) && (id === 'calw' || id === 'cald')) { $(id).value = ''; return; }   // arrow configs from earlier versions have no calibration
+    if (!(id in s.values) && (id === 'calw' || id === 'cald' || id === 'eqNockIn')) { $(id).value = ''; return; }   // arrow configs from earlier versions have no calibration and nocking point
     if (!(id in s.values) || (id === 'fletch' && !FLETCH_KEYS.includes(s.values.fletch))) return;
     if (id === 'eqRiser' || id === 'eqLimbs') { setModel(id, String(s.values[id])); return; }
     let val = String(s.values[id]);
@@ -832,7 +837,8 @@ function renameConfig(kind, selId) {
   if (!newName || newName === name) return;
   const list = loadList(kind);
   if (list.some(s => s.name === newName)) { setupMsg('A ' + KIND_NAME[kind].toLowerCase() + ' named “' + newName + '” already exists.'); return; }
-  list.find(s => s.name === name).name = newName;
+  const renamed = list.find(s => s.name === name);
+  renamed.name = newName; renamed.t = Date.now();
   if (!saveList(kind, list)) return;
   if (getDefault(kind) === name) setDefault(kind, newName);
   refreshSetups({ [kind]: newName });
@@ -888,7 +894,7 @@ function sanitizeList(list, kind) {
       else if (val === '') values[k] = '';
       else if (Number.isFinite(parseFloat(val))) values[k] = String(parseFloat(val));
     }
-    if (Object.keys(values).length) out.push({ name, values });
+    if (Object.keys(values).length) out.push({ name, values, t: Number.isFinite(s.t) ? s.t : 0 });
   }
   return out;
 }
@@ -920,8 +926,9 @@ async function importSetups(file) {
   applyImport(data, ' imported. Configs and sessions with the same name or id were replaced.');
 }
 
-// Merges parsed backup data into the saved data; returns false when nothing valid was found or saving failed
-function applyImport(data, doneText) {
+// Merges parsed backup data into the saved data; returns false when nothing valid was found or saving failed.
+// newest = true (Google Drive sync): a config with the same name is only replaced when the incoming one was changed later.
+function applyImport(data, doneText, newest = false) {
   let incoming;
   try { incoming = sanitizeImport(data) || { bow: [], arrow: [] }; } catch (e) { incoming = null; }
   const part = key => (data && typeof data === 'object' && !Array.isArray(data) ? data[key] : null);
@@ -931,7 +938,8 @@ function applyImport(data, doneText) {
     const list = loadList(kind);
     for (const s of incoming[kind]) {
       const i = list.findIndex(x => x.name === s.name);
-      if (i >= 0) list[i] = s; else list.push(s);
+      if (i < 0) list.push(s);
+      else if (!newest || (s.t || 0) > (list[i].t || 0)) list[i] = s;
     }
     if (!saveList(kind, list)) return false;
     const d = part('defaults') && part('defaults')[kind];   // default (star) of a full backup
@@ -1017,7 +1025,6 @@ const WIZ = [
   ['eqStab', 'Stabilizer / weights', 'Optional. Your stabilizer and weights. Enter “none” if you shoot without a stabilizer.'],
   ['eqTab', 'Tab / glove', 'Optional. The finger protection you use, e.g. a tab and its model.'],
   ['eqGrip', 'String hand', 'How you hold the string: split fingers (one finger above the arrow, two below) or three under (all fingers below the arrow). Information only.'],
-  ['eqNockIn', 'Nocking point height', 'The height of your nocking point above a line square (90°) to the string from the arrow rest, in inches. You can measure it with a nock-point square. Typical values are 0.12–0.5″. Information only.'],
   ['len', 'Arrow length', 'Measure from the bottom of the nock groove to the end of the shaft (without the point), in inches.\nThe length affects the arrow mass and the geometry for the string walk.'],
   ['gpi', 'Shaft weight (GPI)', 'Grains per inch of your bare shaft. You find it on the manufacturer’s data sheet or on the shaft box, e.g. 8.0.'],
   ['point', 'Point weight', 'The weight of the point in grain, e.g. 100. It is printed on the packaging or you can weigh it.\nA heavier point increases the FOC, but makes the arrow slower.'],
@@ -1033,6 +1040,7 @@ const WIZ = [
   ['dragcal', 'Drag factor', 'Leave it at 1.0 for now, this is the model estimate.\nLater, if your arrows hit lower than calculated at 50–70 m, raise it; if they hit higher, lower it.'],
   ['vmeas', 'Measured speed', 'Optional. If you have measured the speed of exactly this arrow with a chronograph, enter it in m/s. It replaces the calculated speed and calibrates the efficiency.\nLeave it empty if you do not have one.'],
   ['spine', 'Spine', 'Information only, it does not change the calculation. The stiffness value of your shaft.'],
+  ['eqNockIn', 'Nocking point height', 'Optional. The height of the nocking point above a line square (90°) to the string from the arrow rest, for this arrow. You can measure it with a nock-point square. Typical values are 0.12–0.5″ (3–12 mm). A higher nocking point means less string walk. It is saved with the arrow config.\nLeave it empty to ignore it.'],
   ['calw', 'Your real string walk', 'Optional but very useful. If you already know the string walk you really use with this arrow for a certain distance, enter it in mm. BareboWorks adjusts the eye-to-arrow distance so the model matches your real value. It is saved with the arrow config.\nLeave it empty if you do not know it yet.'],
   ['cald', 'Distance of your string walk', 'The distance in metres at which the string walk from the previous step applies, e.g. 18. Leave it empty if you left the previous value empty.'],
   ['hgt', 'Body height', 'Your body height in cm. From it BareboWorks estimates your eye height and the distance between your eye and the arrow.'],

@@ -87,20 +87,20 @@
     return (lo + hi) / 2;
   }
 
-  // Height of the sight line (eye -> arrow tip) at distance D
-  function aimY(angDeg, h0, s, e, Lt, D) {
-    const a = angDeg * Math.PI / 180, xt = Lt * Math.cos(a), yt = h0 + Lt * Math.sin(a), ye = h0 + s;
+  // Height of the sight line (eye -> arrow tip) at distance D. eps (deg): the arrow axis points this much above the flight direction (nocking point)
+  function aimY(angDeg, h0, s, e, Lt, D, eps) {
+    const a = (angDeg + (eps || 0)) * Math.PI / 180, xt = Lt * Math.cos(a), yt = h0 + Lt * Math.sin(a), ye = h0 + s;
     return ye + (yt - ye) / (xt + e) * (D + e);
   }
 
   // Vertical distance eye–arrow axis so that the tip points exactly at (D, th)
-  function eyeOffsetNeeded(angDeg, h0, e, Lt, D, th) {
-    const a = angDeg * Math.PI / 180, xt = Lt * Math.cos(a), yt = h0 + Lt * Math.sin(a);
+  function eyeOffsetNeeded(angDeg, h0, e, Lt, D, th, eps) {
+    const a = (angDeg + (eps || 0)) * Math.PI / 180, xt = Lt * Math.cos(a), yt = h0 + Lt * Math.sin(a);
     const ye = yt - (th - yt) / (D - xt) * (xt + e);
     return ye - h0;
   }
 
-  // Full analysis for one distance. P: {m,cda,rho,v0,he,s0,e,Lt,th}
+  // Full analysis for one distance. P: {m,cda,rho,v0,he,s0,e,Lt,th,eps}
   function analyse(P, D) {
     const base = { m: P.m, cda: P.cda, rho: P.rho, v0: P.v0 };
     // Gap: fingers at the nock (s0), tip points above/below the target centre
@@ -109,13 +109,13 @@
     if (alpha === null) return null;
     const pts = simulate({ ...base, h0 }, alpha, D);
     const hit = atDistance(pts, D);
-    const gap = P.th - aimY(alpha, h0, P.s0, P.e, P.Lt, D);   // > 0: aim below the centre
+    const gap = P.th - aimY(alpha, h0, P.s0, P.e, P.Lt, D, P.eps);   // > 0: aim below the centre
     // String walking: tip on target centre, adjust eye–arrow distance s until consistent
     let s = P.s0, aW = alpha;
     for (let i = 0; i < 4; i++) {
       const hh = P.he - s;
       aW = solveAngle({ ...base, h0: hh }, D, P.th);
-      s = eyeOffsetNeeded(aW, hh, P.e, P.Lt, D, P.th);
+      s = eyeOffsetNeeded(aW, hh, P.e, P.Lt, D, P.th, P.eps);
     }
     return { D, alpha, gap, walk: P.s0 - s, alphaWalk: aW, t: hit.t, vD: hit.v, yD: hit.y, h0, pts: pts.slice(0, hit.i).concat([hit]) };
   }
@@ -124,7 +124,7 @@
   function shot(P, D, walk, gapAim) {
     const s = P.s0 - walk, h0 = P.he - s, aimH = P.th - gapAim;
     let lo = -10, hi = 45;
-    for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (aimY(mid, h0, s, P.e, P.Lt, D) < aimH) lo = mid; else hi = mid; }
+    for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (aimY(mid, h0, s, P.e, P.Lt, D, P.eps) < aimH) lo = mid; else hi = mid; }
     const ang = (lo + hi) / 2;
     const pts = simulate({ m: P.m, cda: P.cda, rho: P.rho, v0: P.v0, h0 }, ang, D);
     const hit = atDistance(pts, D);

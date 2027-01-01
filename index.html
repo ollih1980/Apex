@@ -461,9 +461,7 @@
       <label><span>Stabilizer / weights</span><input id="eqStab" type="text" maxlength="60" placeholder="e.g. none"></label>
       <label><span>Tab / glove</span><input id="eqTab" type="text" maxlength="60" placeholder="e.g. Fairweather"></label>
       <label><span>String hand</span><select id="eqGrip"><option value="split">Split fingers</option><option value="three">Three under</option></select></label>
-      <label><span>Nocking point height (″ above 90°)</span><input id="eqNockIn" type="number" value="0.3" min="0" max="1" step="0.01"></label>
     </div>
-    <p class="note" style="margin-top:.3rem">Nocking point height: height of the nocking point above a line square (90°) to the string from the arrow rest. Typical 0.12–0.5″ (3–12 mm). Information only.</p>
     <div class="ctrl" style="margin-top:1rem"><button class="act" id="eqSave" type="button"></button><button class="act sec" id="eqSaveAs" type="button">Save under new name…</button></div>
     <div id="eqMsg" class="note" role="status"></div>
   </div>
@@ -639,6 +637,7 @@
       <dt>Drag factor</dt><dd>1.0 is the model estimate. Raise or lower it until the calculated hit height at 50–70 m matches what you see.</dd>
       <dt>Measured speed (optional)</dt><dd>Chronograph value for exactly this arrow, in m/s. It replaces the calculated speed.</dd>
       <dt>Spine</dt><dd>Information only.</dd>
+      <dt>Nocking point height (optional)</dt><dd>Height of the nocking point above a line square to the string from the arrow rest, for this arrow. A higher nocking point means less string walk. Leave empty to ignore it.</dd>
       <dt>Calibration (optional)</dt><dd>The string walk you really use with this arrow and its distance. See <i>Calibrating the model</i>.</dd>
     </dl>
 
@@ -667,7 +666,7 @@
     <p>Open <b>Spine calculator</b> or <b>FOC calculator</b> in the menu. The spine calculator uses the Easton rule: your real draw weight plus corrections for arrow length (5 lbs per inch above 28″), point weight (3 lbs per 25 gr above 100 gr; inserts above 25 gr count as point), limbs (glass/wood −5 lbs) and string (Dacron −4 lbs) gives the effective draw weight; spine ≈ 24500 ÷ effective weight<sup>1.05</sup>. It recommends the next standard spine that is slightly weaker, because in doubt the weaker shaft is the better choice, and tells you whether your current shaft is too stiff or too weak. The FOC calculator turns a measured balance point into an FOC value and finds the point weight for a target FOC. Both are estimates: confirm the spine with a bare shaft test.</p>
 
     <h3>Tiller &amp; equipment</h3>
-    <p>Choose your riser, limbs, string, arrow rest, shelf, button, accessories, string hand and nocking point height under <b>My equipment</b>. Riser and limb models are offered per manufacturer; if yours is not listed choose <i>Other</i> and type the name. It is saved with your bow config. The <b>Setup wizard</b> asks for all of it, too. <b>Tiller calculator</b>: tiller is the bottom minus the top distance from string to limb pocket, so a larger top distance is negative. In practice, barebow string walking is tuned with 0 to −6 mm (0 to −0.24″); without string walk about 0 to +2 mm (+0.08″); for Field/3D with changing distances a compromise of −3 to −5 mm (−0.12 to −0.20″). The string walk comes from BareboWorks for your target distance and can be edited. Enter the two distances you measured at your bow and it tells you how much to change each side. Confirm the result with a paper test or bare shaft test; if the arrow strikes upward (high tear), turn the tiller further negative.</p>
+    <p>Choose your riser, limbs, string, arrow rest, shelf, button, accessories and string hand under <b>My equipment</b>. Riser and limb models are offered per manufacturer; if yours is not listed choose <i>Other</i> and type the name. It is saved with your bow config. The <b>Setup wizard</b> asks for all of it, too. <b>Tiller calculator</b>: tiller is the bottom minus the top distance from string to limb pocket, so a larger top distance is negative. In practice, barebow string walking is tuned with 0 to −6 mm (0 to −0.24″); without string walk about 0 to +2 mm (+0.08″); for Field/3D with changing distances a compromise of −3 to −5 mm (−0.12 to −0.20″). The string walk comes from BareboWorks for your target distance and can be edited. Enter the two distances you measured at your bow and it tells you how much to change each side. Confirm the result with a paper test or bare shaft test; if the arrow strikes upward (high tear), turn the tiller further negative.</p>
 
     <h3>3D-printable string walk gauge</h3>
     <p>A gauge for measuring your string walk, set up for a 2.38 mm string and a scale up to 70 mm, printed in one piece: <a href="downloads/string-walk-gauge.stl" download>Download STL</a> · <a href="downloads/string-walk-gauge.scad" download>Download SCAD</a></p>
@@ -699,7 +698,7 @@
     <h3>Good to know</h3>
     <ul>
       <li>Results are model estimates. Check them against real shots and calibrate.</li>
-      <li>Wind, bow tuning, nocking-point height and release quality are not modelled.</li>
+      <li>Wind, bow tuning and release quality are not modelled. The nocking point height (step 2) is an estimate that rests on two arrows with a known string walk; calibrate for an exact value.</li>
       <li>Always shoot on a safe range.</li>
     </ul>
   </div>

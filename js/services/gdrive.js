@@ -62,38 +62,39 @@ async function gdUpload(id, json) {
 async function gdSync() {
   if (gdBusy) return;
   if (!gdLibReady()) {
-    gdMsg('Loading Google sign-in…');
-    try { await gdLoadLib(); gdMsg('Ready. Press the button again to sign in.'); } catch (e) { gdMsg('Google is not reachable. Check your internet connection.'); }
+    gdMsg(tr('Loading Google sign-in…', 'Google-Anmeldung wird geladen…'));
+    try { await gdLoadLib(); gdMsg(tr('Ready. Press the button again to sign in.', 'Bereit. Klicke erneut zum Anmelden.')); }
+    catch (e) { gdMsg(tr('Google is not reachable. Check your internet connection.', 'Google nicht erreichbar. Überprüfe die Internetverbindung.')); }
     return;
   }
   gdBusy = true; $('gdSync').disabled = true;
   try {
-    gdMsg('Signing in…');
+    gdMsg(tr('Signing in…', 'Anmeldung…'));
     await gdAuth();
-    gdMsg('Syncing…');
+    gdMsg(tr('Syncing…', 'Synchronisierung…'));
     const q = encodeURIComponent("name='" + GD_FILE + "' and trashed=false");
     const found = (await (await gdFetch(GD_API + '?spaces=appDataFolder&pageSize=1&fields=files(id)&q=' + q)).json()).files || [];
     const id = found[0] && found[0].id;
     if (id) {
       const text = await (await gdFetch(GD_API + '/' + id + '?alt=media')).text();
-      if (text.length > MAX_IMPORT_BYTES) { gdMsg('The file in Google Drive is too large.'); return; }
+      if (text.length > MAX_IMPORT_BYTES) { gdMsg(tr('The file in Google Drive is too large.', 'Die Datei in Google Drive ist zu groß.')); return; }
       let data = null;
       try { data = JSON.parse(text); } catch (e) { /* applyImport reports invalid data */ }
-      if (!applyImport(data, ' loaded from Google Drive.', true)) { gdMsg('Sync stopped. See the message above.'); return; }
+      if (!applyImport(data, tr(' loaded from Google Drive.', ' aus Google Drive geladen.'), true)) { gdMsg(tr('Sync stopped. See the message above.', 'Synchronisierung angehalten. Siehe Meldung oben.')); return; }
     }
     const backup = buildBackup();
-    if (!(backup.bows.length + backup.arrows.length + backup.tuning.length + backup.scores.length)) { gdMsg('Nothing to upload yet.'); return; }
+    if (!(backup.bows.length + backup.arrows.length + backup.tuning.length + backup.scores.length)) { gdMsg(tr('Nothing to upload yet.', 'Noch nichts zum Hochladen vorhanden.')); return; }
     await gdUpload(id, JSON.stringify(backup));
-    gdMsg('Synced with Google Drive: ' + new Date().toLocaleString() + '.');
+    gdMsg(tr('Synced with Google Drive: ', 'Mit Google Drive synchronisiert: ') + new Date().toLocaleString() + '.');
   } catch (e) {
-    gdMsg(e.message === 'auth' ? 'Google sign-in was cancelled or failed.' : 'Sync with Google Drive failed. Try again later.');
+    gdMsg(e.message === 'auth' ? tr('Google sign-in was cancelled or failed.', 'Google-Anmeldung wurde abgebrochen oder ist fehlgeschlagen.') : tr('Sync with Google Drive failed. Try again later.', 'Synchronisierung mit Google Drive fehlgeschlagen. Später erneut versuchen.'));
   } finally { gdBusy = false; $('gdSync').disabled = false; }
 }
 
 function gdDisconnect() {
   if (gdToken && gdLibReady()) google.accounts.oauth2.revoke(gdToken);
   gdToken = ''; gdTokenEnd = 0; $('gdOut').hidden = true;
-  gdMsg('Disconnected. BareboWorks no longer has access to your Google Drive.');
+  gdMsg(tr('Disconnected. BareboWorks no longer has access to your Google Drive.', 'Getrennt. BareboWorks hat keinen Zugriff mehr auf dein Google Drive.'));
 }
 
 if (GOOGLE_CLIENT_ID) {

@@ -10,98 +10,102 @@ const FLETCH_KEYS = [...Object.keys(FLETCH), 'custom'];
 
 const LEN_FIELDS = {
   dl: {
-    in: { label: 'Draw length AMO (″)', min: 20, max: 36, step: 0.25, def: 28 },
-    mm: { label: 'Draw length AMO (mm)', min: 500, max: 920, step: 1, def: 711 }
+    in: { label: 'Draw length AMO (″)', labelDe: 'Auszugslänge AMO (″)', min: 20, max: 36, step: 0.25, def: 28 },
+    mm: { label: 'Draw length AMO (mm)', labelDe: 'Auszugslänge AMO (mm)', min: 500, max: 920, step: 1, def: 711 }
   },
   bhIn: {
-    in: { label: 'Brace height (″)', min: 6, max: 12, step: 0.05, def: 8.25 },
-    mm: { label: 'Brace height (mm)', min: 150, max: 310, step: 1, def: 210 }
+    in: { label: 'Brace height (″)', labelDe: 'Standhöhe (″)', min: 6, max: 12, step: 0.05, def: 8.25 },
+    mm: { label: 'Brace height (mm)', labelDe: 'Standhöhe (mm)', min: 150, max: 310, step: 1, def: 210 }
   },
   tillerIn: {
-    in: { label: 'Tiller (″)', min: -1, max: 1, step: 0.01, def: 0 },
-    mm: { label: 'Tiller (mm)', min: -25, max: 25, step: 0.5, def: 0 }
+    in: { label: 'Tiller (″)', labelDe: 'Tiller (″)', min: -1, max: 1, step: 0.01, def: 0 },
+    mm: { label: 'Tiller (mm)', labelDe: 'Tiller (mm)', min: -25, max: 25, step: 0.5, def: 0 }
   },
   len: {
-    in: { label: 'Arrow length (″)', min: 20, max: 34, step: 0.25, def: 29 },
-    mm: { label: 'Arrow length (mm)', min: 500, max: 870, step: 1, def: 737 }
+    in: { label: 'Arrow length (″)', labelDe: 'Pfeillänge (″)', min: 20, max: 34, step: 0.25, def: 29 },
+    mm: { label: 'Arrow length (mm)', labelDe: 'Pfeillänge (mm)', min: 500, max: 870, step: 1, def: 737 }
   },
   eqNockIn: {
-    in: { label: 'Nocking point height (″ above 90°, optional)', min: 0, max: 1, step: 0.01, def: '' },
-    mm: { label: 'Nocking point height (mm above 90°, optional)', min: 0, max: 25, step: 0.5, def: '' }
+    in: { label: 'Nocking point height (″ above 90°, optional)', labelDe: 'Nockpunkthöhe (″ über 90°, optional)', min: 0, max: 1, step: 0.01, def: '' },
+    mm: { label: 'Nocking point height (mm above 90°, optional)', labelDe: 'Nockpunkthöhe (mm über 90°, optional)', min: 0, max: 25, step: 0.5, def: '' }
   },
   spLen: {
-    in: { label: 'Arrow length (″)', min: 20, max: 34, step: 0.25, def: 29 },
-    mm: { label: 'Arrow length (mm)', min: 500, max: 870, step: 1, def: 737 }
+    in: { label: 'Arrow length (″)', labelDe: 'Pfeillänge (″)', min: 20, max: 34, step: 0.25, def: 29 },
+    mm: { label: 'Arrow length (mm)', labelDe: 'Pfeillänge (mm)', min: 500, max: 870, step: 1, def: 737 }
   },
   focLen: {
-    in: { label: 'Arrow length (″)', min: 20, max: 34, step: 0.25, def: 29 },
-    mm: { label: 'Arrow length (mm)', min: 500, max: 870, step: 1, def: 737 }
+    in: { label: 'Arrow length (″)', labelDe: 'Pfeillänge (″)', min: 20, max: 34, step: 0.25, def: 29 },
+    mm: { label: 'Arrow length (mm)', labelDe: 'Pfeillänge (mm)', min: 500, max: 870, step: 1, def: 737 }
   },
   focBal: {
-    in: { label: 'Balance point from nock groove (″)', min: 10, max: 30, step: 0.1, def: '' },
-    mm: { label: 'Balance point from nock groove (mm)', min: 250, max: 760, step: 1, def: '' }
+    in: { label: 'Balance point from nock groove (″)', labelDe: 'Schwerpunkt ab Nockboden (″)', min: 10, max: 30, step: 0.1, def: '' },
+    mm: { label: 'Balance point from nock groove (mm)', labelDe: 'Schwerpunkt ab Nockboden (mm)', min: 250, max: 760, step: 1, def: '' }
   },
   tlTop: {
-    in: { label: 'Distance top (″)', min: 2, max: 16, step: 0.01, def: '' },
-    mm: { label: 'Distance top (mm)', min: 50, max: 400, step: 0.5, def: '' }
+    in: { label: 'Distance top (″)', labelDe: 'Abstand oben (″)', min: 2, max: 16, step: 0.01, def: '' },
+    mm: { label: 'Distance top (mm)', labelDe: 'Abstand oben (mm)', min: 50, max: 400, step: 0.5, def: '' }
   },
   tlBottom: {
-    in: { label: 'Distance bottom (″)', min: 2, max: 16, step: 0.01, def: '' },
-    mm: { label: 'Distance bottom (mm)', min: 50, max: 400, step: 0.5, def: '' }
+    in: { label: 'Distance bottom (″)', labelDe: 'Abstand unten (″)', min: 2, max: 16, step: 0.01, def: '' },
+    mm: { label: 'Distance bottom (mm)', labelDe: 'Abstand unten (mm)', min: 50, max: 400, step: 0.5, def: '' }
   },
   tlCur: {
-    in: { label: 'Or: tiller already known (″)', min: -1, max: 1, step: 0.01, def: 0 },
-    mm: { label: 'Or: tiller already known (mm)', min: -25, max: 25, step: 0.5, def: 0 }
+    in: { label: 'Or: tiller already known (″)', labelDe: 'Oder: Tiller bereits bekannt (″)', min: -1, max: 1, step: 0.01, def: 0 },
+    mm: { label: 'Or: tiller already known (mm)', labelDe: 'Oder: Tiller bereits bekannt (mm)', min: -25, max: 25, step: 0.5, def: 0 }
   },
   calw: {
-    in: { label: 'Calibration: your real string walk (″, optional)', min: 0, max: 6, step: 0.05, def: '' },
-    mm: { label: 'Calibration: your real string walk (mm, optional)', min: 0, max: 150, step: 0.5, def: '' }
+    in: { label: 'Calibration: your real string walk (″, optional)', labelDe: 'Kalibrierung: dein realer Abgriff (″, optional)', min: 0, max: 6, step: 0.05, def: '' },
+    mm: { label: 'Calibration: your real string walk (mm, optional)', labelDe: 'Kalibrierung: dein realer Abgriff (mm, optional)', min: 0, max: 150, step: 0.5, def: '' }
   },
   grip: {
-    in: { label: 'Own string walk (″ below reference position)', min: -1, max: 6, step: 0.05, def: 0 },
-    mm: { label: 'Own string walk (mm below reference position)', min: -20, max: 150, step: 0.5, def: 0 }
+    in: { label: 'Own string walk (″ below reference position)', labelDe: 'Eigener Abgriff (″ unter Referenzposition)', min: -1, max: 6, step: 0.05, def: 0 },
+    mm: { label: 'Own string walk (mm below reference position)', labelDe: 'Eigener Abgriff (mm unter Referenzposition)', min: -20, max: 150, step: 0.5, def: 0 }
   },
   tlWalk: {
-    in: { label: 'String walk (″)', min: 0, max: 6, step: 0.05, def: 0 },
-    mm: { label: 'String walk (mm)', min: 0, max: 150, step: 0.5, def: 0 }
+    in: { label: 'String walk (″)', labelDe: 'Abgriff (″)', min: 0, max: 6, step: 0.05, def: 0 },
+    mm: { label: 'String walk (mm)', labelDe: 'Abgriff (mm)', min: 0, max: 150, step: 0.5, def: 0 }
   },
   dia: {
-    in: { label: 'Shaft outer diameter (″)', min: 0.12, max: 0.5, step: 0.005, def: 0.244 },
-    mm: { label: 'Shaft outer diameter (mm)', min: 3, max: 12, step: 0.05, def: 6.2 }
+    in: { label: 'Shaft outer diameter (″)', labelDe: 'Schaft-Außendurchmesser (″)', min: 0.12, max: 0.5, step: 0.005, def: 0.244 },
+    mm: { label: 'Shaft outer diameter (mm)', labelDe: 'Schaft-Außendurchmesser (mm)', min: 3, max: 12, step: 0.05, def: 6.2 }
   },
   fl: {
-    in: { label: 'Fletching length (″)', min: 0.75, max: 6, step: 0.05, def: 1.97 },
-    mm: { label: 'Fletching length (mm)', min: 20, max: 150, step: 1, def: 50 }
+    in: { label: 'Fletching length (″)', labelDe: 'Befiederungslänge (″)', min: 0.75, max: 6, step: 0.05, def: 1.97 },
+    mm: { label: 'Fletching length (mm)', labelDe: 'Befiederungslänge (mm)', min: 20, max: 150, step: 1, def: 50 }
   },
   fh: {
-    in: { label: 'Fletching height (″)', min: 0.2, max: 1.0, step: 0.02, def: 0.47 },
-    mm: { label: 'Fletching height (mm)', min: 5, max: 25, step: 0.5, def: 12 }
+    in: { label: 'Fletching height (″)', labelDe: 'Befiederungshöhe (″)', min: 0.2, max: 1.0, step: 0.02, def: 0.47 },
+    mm: { label: 'Fletching height (mm)', labelDe: 'Befiederungshöhe (mm)', min: 5, max: 25, step: 0.5, def: 12 }
   },
   hgt: {
-    in: { label: 'Body height (″)', min: 55, max: 85, step: 0.5, def: 68.9 },
-    mm: { label: 'Body height (cm)', min: 140, max: 210, step: 1, def: 175 }
+    in: { label: 'Body height (″)', labelDe: 'Körpergröße (″)', min: 55, max: 85, step: 0.5, def: 68.9 },
+    mm: { label: 'Body height (cm)', labelDe: 'Körpergröße (cm)', min: 140, max: 210, step: 1, def: 175 }
   },
   gapAim: {
-    in: { label: 'Aiming point below center (″, negative = above)', min: -240, max: 120, step: 0.5, def: 0 },
-    mm: { label: 'Aiming point below center (cm, negative = above)', min: -600, max: 300, step: 1, def: 0 }
+    in: { label: 'Aiming point below center (″, negative = above)', labelDe: 'Zielpunkt unter Zentrum (″, negativ = darüber)', min: -240, max: 120, step: 0.5, def: 0 },
+    mm: { label: 'Aiming point below center (cm, negative = above)', labelDe: 'Zielpunkt unter Zentrum (cm, negativ = darüber)', min: -600, max: 300, step: 1, def: 0 }
   }
 };
 
 let unitLen = 'in';
 try { unitLen = localStorage.getItem('blankbogen.unit.len') || 'in'; } catch (e) {}
 
+const isDe = () => Boolean(window.I18n && window.I18n.lang === 'de');
+const tr = (en, de) => isDe() ? de : en;
+
 function setUnitLen(unit, convert = true) {
   const oldUnit = unitLen;
   unitLen = unit;
   try { localStorage.setItem('blankbogen.unit.len', unit); } catch (e) {}
-  for (const id of ['unitBtn', 'dlgUnitBtn']) $(id).textContent = 'Unit: ' + (unit === 'mm' ? 'mm' : '″');
+  const uPrefix = isDe() ? 'Einheit: ' : 'Unit: ';
+  for (const id of ['unitBtn', 'dlgUnitBtn']) if ($(id)) $(id).textContent = uPrefix + (unit === 'mm' ? 'mm' : '″');
   for (const [id, cfg] of Object.entries(LEN_FIELDS)) {
     const inp = $(id);
     if (!inp) continue;
     const c = cfg[unit];
     inp.min = c.min; inp.max = c.max; inp.step = c.step;
     const span = inp.closest('label')?.querySelector(':scope > span');
-    if (span) span.textContent = c.label;
+    if (span) span.textContent = isDe() && c.labelDe ? c.labelDe : c.label;
     if (convert && oldUnit !== unit) {
       const raw = inp.value.trim();
       if (raw !== '') {
@@ -252,44 +256,44 @@ function setupLongPressConversions() {
 
 // Field: [id, label, default, min, max, step, hint, infoOnly]
 const STEPS = [
-  { name: 'Bow', intro: 'From draw weight, draw length and brace height the app calculates the energy stored in the bow and from that the launch speed of the arrow.', fields: [
-    ['w28', 'Draw weight at 28″ (lbs)', 38, 10, 100, 0.5, 'Printed on the limb. Biggest influence on speed.'],
-    ['wmeas', 'Measured draw weight (lbs, optional)', '', 10, 150, 0.1, 'Measured with a scale at your own draw length, e.g. 43.8. Empty = calculated from the weight at 28″ and your draw length.'],
-    ['dl', 'Draw length AMO (″)', 28, 20, 36, 0.25, 'Nock groove to grip pivot point + 1¾″. Determines draw weight (+2 lbs per inch) and power stroke.'],
-    ['bhIn', 'Brace height (″)', 8.25, 6, 12, 0.05, 'Grip pivot point to string. Lower brace height = longer power stroke = more energy.'],
-    ['fs', 'Force-draw curve factor', 0.58, 0.4, 0.75, 0.01, 'Share of draw weight × power stroke stored as energy. Linear 0.50; recurve 0.55–0.62. Estimate.'],
-    ['ms', 'String mass (gr)', 140, 50, 400, 5, 'One third is accelerated with the arrow. Typically 100–190 gr.'],
-    ['ml', 'Limb equivalent mass (gr)', 45, 0, 230, 5, 'Accelerated mass of the limb tips. Estimate, typically 30–80 gr.'],
-    ['eta', 'Efficiency (0–1)', 0.92, 0.6, 1, 0.01, 'Losses from friction, damping and vibration. Estimate; replaced by a measurement in step 2.'],
-    ['tillerIn', 'Tiller (″)', 0, -1, 1, 0.01, 'Lower minus upper limb distance to the string (negative = upper distance larger). Important for tuning, but does not change the calculated trajectory.', 1]
+  { name: 'Bow', nameDe: 'Bogen', intro: 'From draw weight, draw length and brace height the app calculates the energy stored in the bow and from that the launch speed of the arrow.', introDe: 'Aus Zuggewicht, Auszugslänge und Standhöhe berechnet die App die im Bogen gespeicherte Energie und daraus die Pfeilgeschwindigkeit.', fields: [
+    ['w28', 'Draw weight at 28″ (lbs)', 38, 10, 100, 0.5, 'Printed on the limb. Biggest influence on speed.', 0, 'Zuggewicht bei 28″ (lbs)', 'Aufdruck auf dem Wurfarm. Größter Einfluss auf die Geschwindigkeit.'],
+    ['wmeas', 'Measured draw weight (lbs, optional)', '', 10, 150, 0.1, 'Measured with a scale at your own draw length, e.g. 43.8. Empty = calculated from the weight at 28″ and your draw length.', 0, 'Gemessenes Zuggewicht (lbs, optional)', 'Mit Bogenwaage bei deinem Auszug gemessen. Leer = wird berechnet.'],
+    ['dl', 'Draw length AMO (″)', 28, 20, 36, 0.25, 'Nock groove to grip pivot point + 1¾″. Determines draw weight (+2 lbs per inch) and power stroke.', 0, 'Auszugslänge AMO (″)', 'Nockboden bis tiefster Griffpunkt + 1¾″.'],
+    ['bhIn', 'Brace height (″)', 8.25, 6, 12, 0.05, 'Grip pivot point to string. Lower brace height = longer power stroke = more energy.', 0, 'Standhöhe (″)', 'Griffdrehpunkt bis Sehne.'],
+    ['fs', 'Force-draw curve factor', 0.58, 0.4, 0.75, 0.01, 'Share of draw weight × power stroke stored as energy. Linear 0.50; recurve 0.55–0.62. Estimate.', 0, 'Weg-Kraft-Kurvenfaktor', 'Anteil von Zuggewicht × Beschleunigungsweg als Energie. Schätzwert.'],
+    ['ms', 'String mass (gr)', 140, 50, 400, 5, 'One third is accelerated with the arrow. Typically 100–190 gr.', 0, 'Sehnenmasse (gr)', 'Ein Drittel wird mit dem Pfeil beschleunigt.'],
+    ['ml', 'Limb equivalent mass (gr)', 45, 0, 230, 5, 'Accelerated mass of the limb tips. Estimate, typically 30–80 gr.', 0, 'Wurfarm-Ersatzmasse (gr)', 'Beschleunigte Masse der Wurfarm-Tipps.'],
+    ['eta', 'Efficiency (0–1)', 0.92, 0.6, 1, 0.01, 'Losses from friction, damping and vibration. Estimate; replaced by a measurement in step 2.', 0, 'Wirkungsgrad (0–1)', 'Reibungs- und Dämpfungsverluste.'],
+    ['tillerIn', 'Tiller (″)', 0, -1, 1, 0.01, 'Lower minus upper limb distance to the string (negative = upper distance larger). Important for tuning, but does not change the calculated trajectory.', 1, 'Tiller (″)', 'Abstand unten minus oben zur Sehne.']
   ] },
-  { name: 'Arrow', intro: 'Mass, cross-section and fletching determine speed, drag and therefore the trajectory.', fields: [
-    ['len', 'Arrow length (″)', 29, 20, 34, 0.25, 'Nock groove to end of shaft. Affects mass and the geometry for the string walk.'],
-    ['gpi', 'Shaft weight (gr/″)', 8, 3, 20, 0.1, 'GPI as stated by the manufacturer.'],
-    ['point', 'Point (gr)', 100, 40, 300, 5, 'Heavier point = more FOC, but slower and a steeper drop.'],
-    ['insert', 'Insert / pin (gr)', 15, 0, 60, 1, ''],
-    ['nock', 'Nock (gr)', 5, 0, 20, 0.5, ''],
-    ['wrap', 'Wrap / lacquer (gr)', 0, 0, 20, 0.5, ''],
-    ['dia', 'Shaft outer diameter (mm)', 6.2, 3, 12, 0.05, 'Frontal area and surface determine the drag.'],
-    ['@fletch', 'Fletching (preset)'],
-    ['fn', 'Number of feathers/vanes', 3, 0, 5, 1, ''],
-    ['fl', 'Length (mm)', 50, 20, 150, 1, ''],
-    ['fh', 'Height (mm)', 12, 5, 25, 0.5, ''],
-    ['fm', 'Weight per feather/vane (gr)', 7, 2, 25, 0.5, ''],
-    ['dragcal', 'Drag factor', 1, 0.5, 2, 0.05, '1.0 = model estimate. Adjust until the hit height at 50–70 m matches reality.'],
-    ['vmeas', 'Measured speed (m/s, optional)', '', 0, 120, 0.1, 'Chronograph measurement with exactly this arrow. Replaces the calculation and calibrates the efficiency.'],
-    ['spine', 'Spine', 600, 100, 2000, 10, 'Affects tuning and grouping, not the calculated trajectory.', 1],
-    ['eqNockIn', 'Nocking point height (″ above 90°, optional)', '', 0, 1, 0.01, 'Height of the nocking point above a line square (90°) to the string from the arrow rest, for this arrow (pin nocks sit differently). Typically 0.12–0.5″ (3–12 mm). A higher nocking point means less string walk. Leave empty to ignore it.'],
-    ['calw', 'Calibration: your real string walk (mm, optional)', '', 0, 150, 0.5, 'The string walk you actually use with this arrow to hit a certain distance. The app uses it to adjust the eye-to-arrow distance.'],
-    ['cald', 'Calibration: at distance (m)', '', 5, 100, 1, 'Distance for which the string walk above applies, e.g. 18.']
+  { name: 'Arrow', nameDe: 'Pfeil', intro: 'Mass, cross-section and fletching determine speed, drag and therefore the trajectory.', introDe: 'Masse, Querschnitt und Befiederung bestimmen Geschwindigkeit, Luftwiderstand und Trajektorie.', fields: [
+    ['len', 'Arrow length (″)', 29, 20, 34, 0.25, 'Nock groove to end of shaft. Affects mass and the geometry for the string walk.', 0, 'Pfeillänge (″)', 'Nockboden bis Schaftende.'],
+    ['gpi', 'Shaft weight (gr/″)', 8, 3, 20, 0.1, 'GPI as stated by the manufacturer.', 0, 'Schaftgewicht (gr/″)', 'GPI laut Herstellerangabe.'],
+    ['point', 'Point (gr)', 100, 40, 300, 5, 'Heavier point = more FOC, but slower and a steeper drop.', 0, 'Spitze (gr)', 'Schwerere Spitze = mehr FOC, aber langsamerer Flug.'],
+    ['insert', 'Insert / pin (gr)', 15, 0, 60, 1, '', 0, 'Insert / Pin (gr)', ''],
+    ['nock', 'Nock (gr)', 5, 0, 20, 0.5, '', 0, 'Nocke (gr)', ''],
+    ['wrap', 'Wrap / lacquer (gr)', 0, 0, 20, 0.5, '', 0, 'Wrap / Lack (gr)', ''],
+    ['dia', 'Shaft outer diameter (mm)', 6.2, 3, 12, 0.05, 'Frontal area and surface determine the drag.', 0, 'Schaft-Außendurchmesser (mm)', 'Bestimmt den Luftwiderstand.'],
+    ['@fletch', 'Fletching (preset)', 0, 0, 0, 0, '', 0, 'Befiederung (Vorauswahl)', ''],
+    ['fn', 'Number of feathers/vanes', 3, 0, 5, 1, '', 0, 'Anzahl Federn/Vanes', ''],
+    ['fl', 'Length (mm)', 50, 20, 150, 1, '', 0, 'Länge (mm)', ''],
+    ['fh', 'Height (mm)', 12, 5, 25, 0.5, '', 0, 'Höhe (mm)', ''],
+    ['fm', 'Weight per feather/vane (gr)', 7, 2, 25, 0.5, '', 0, 'Gewicht je Feder/Vane (gr)', ''],
+    ['dragcal', 'Drag factor', 1, 0.5, 2, 0.05, '1.0 = model estimate. Adjust until the hit height at 50–70 m matches reality.', 0, 'Widerstandsfaktor', '1.0 = Standard-Modellschätzung.'],
+    ['vmeas', 'Measured speed (m/s, optional)', '', 0, 120, 0.1, 'Chronograph measurement with exactly this arrow. Replaces the calculation and calibrates the efficiency.', 0, 'Gemessene Geschwindigkeit (m/s, optional)', 'Chronograph-Messung mit genau diesem Pfeil.'],
+    ['spine', 'Spine', 600, 100, 2000, 10, 'Affects tuning and grouping, not the calculated trajectory.', 1, 'Spine', 'Beeinflusst Tuning und Gruppierung.'],
+    ['eqNockIn', 'Nocking point height (″ above 90°, optional)', '', 0, 1, 0.01, 'Height of the nocking point above a line square (90°) to the string from the arrow rest, for this arrow (pin nocks sit differently). Typically 0.12–0.5″ (3–12 mm). A higher nocking point means less string walk. Leave empty to ignore it.', 0, 'Nockpunkthöhe (″ über 90°, optional)', 'Höhe des Nockpunkts über dem 90°-Winkel zur Sehne.'],
+    ['calw', 'Calibration: your real string walk (mm, optional)', '', 0, 150, 0.5, 'The string walk you actually use with this arrow to hit a certain distance. The app uses it to adjust the eye-to-arrow distance.', 0, 'Kalibrierung: dein realer Abgriff (mm, optional)', 'Tatsächlicher Abgriff für eine Distanz zur Kalibrierung.'],
+    ['cald', 'Calibration: at distance (m)', '', 5, 100, 1, 'Distance for which the string walk above applies, e.g. 18.', 0, 'Kalibrierung: bei Distanz (m)', 'Distanz für obigen Abgriff (z. B. 18 m).']
   ] },
-  { name: 'Archer & environment', intro: 'The geometry between eye and arrow decides how far you have to hold above or below the target, or how far you have to walk the string, at a given distance.', fields: [
-    ['hgt', 'Body height (cm)', 175, 140, 210, 1, 'From this the app estimates eye height and the eye-to-arrow distance (eye height ≈ 93.6 % of body height).'],
-    ['th', 'Target center height (m)', 1.3, 0, 3, 0.01, 'WA standard: 1.30 m.'],
-    ['temp', 'Temperature (°C)', 15, -20, 45, 1, 'Air density, small influence.'],
-    ['alt', 'Altitude above sea level (m)', 100, 0, 3000, 10, '']
+  { name: 'Archer & environment', nameDe: 'Schütze & Umgebung', intro: 'The geometry between eye and arrow decides how far you have to hold above or below the target, or how far you have to walk the string, at a given distance.', introDe: 'Die Geometrie zwischen Auge und Pfeilachse bestimmt den erforderlichen Abgriff und Haltepunkt.', fields: [
+    ['hgt', 'Body height (cm)', 175, 140, 210, 1, 'From this the app estimates eye height and the eye-to-arrow distance (eye height ≈ 93.6 % of body height).', 0, 'Körpergröße (cm)', 'Daraus schätzt die App die Augenhöhe ab.'],
+    ['th', 'Target center height (m)', 1.3, 0, 3, 0.01, 'WA standard: 1.30 m.', 0, 'Scheibenzentrum-Höhe (m)', 'WA-Standard: 1,30 m.'],
+    ['temp', 'Temperature (°C)', 15, -20, 45, 1, 'Air density, small influence.', 0, 'Temperatur (°C)', 'Luftdichte, geringer Einfluss.'],
+    ['alt', 'Altitude above sea level (m)', 100, 0, 3000, 10, '', 0, 'Höhe über dem Meeresspiegel (m)', '']
   ] },
-  { name: 'Result' }
+  { name: 'Result', nameDe: 'Ergebnis' }
 ];
 // Bow equipment (saved with the setups): [field id, 'text' | 'num' | allowed values]
 const MAKES = ['', 'hoyt', 'ww', 'uukha', 'border', 'samick', 'fivics', 'kinetic', 'sf', 'decut', 'nika', 'other'];
@@ -338,7 +342,7 @@ const equipBowLength = () => (parseInt($('eqRiserLen').value, 10) + { S: 41, M: 
 // Rebuilds the model list of riser / limbs after the manufacturer changed
 function fillModels(makeId) {
   const [id, kind] = MODEL_FIELD[makeId], sel = $(id), keep = sel.value;
-  const items = [['', '– not set –'], ...(MODELS[kind][$(makeId).value] || []).map(m => [m, m]), ['other', 'Other (enter name)']];
+  const items = [['', isDe() ? '– nicht gesetzt –' : '– not set –'], ...(MODELS[kind][$(makeId).value] || []).map(m => [m, m]), ['other', isDe() ? 'Anderes (Name eingeben)' : 'Other (enter name)']];
   sel.replaceChildren(...items.map(([v, txt]) => { const o = el('option', '', txt); o.value = v; return o; }));
   sel.value = items.some(i => i[0] === keep) ? keep : '';
   showOtherModel(id);
@@ -373,28 +377,65 @@ let step = 0, state = null, tableKey = '', tableRows = [], pointOn = null, lastO
 let anim = { mode: 'idle', t: 0, t0: 0 };
 
 // ---------- Build ----------
+function updatePanelsI18n() {
+  STEPS.slice(0, 3).forEach((st, i) => {
+    const p = $('p' + i);
+    if (!p) return;
+    const h2 = p.querySelector('h2');
+    if (h2) h2.textContent = (i + 1) + '. ' + (isDe() ? (st.nameDe || st.name) : st.name);
+    const intro = p.querySelector('.intro');
+    if (intro) intro.textContent = isDe() ? (st.introDe || st.intro) : st.intro;
+    st.fields.forEach(f => {
+      const inp = $(f[0] === '@fletch' ? 'fletch' : f[0]);
+      if (!inp) return;
+      const lab = inp.closest('label');
+      if (!lab) return;
+      const span = lab.querySelector(':scope > span');
+      if (span) {
+        if (LEN_FIELDS[f[0]]) {
+          const c = LEN_FIELDS[f[0]][unitLen];
+          span.textContent = isDe() && c.labelDe ? c.labelDe : c.label;
+        } else {
+          span.textContent = isDe() ? (f[8] || f[1]) : f[1];
+        }
+      }
+      const small = lab.querySelector(':scope > small');
+      if (small) small.textContent = isDe() ? (f[9] !== undefined ? f[9] : f[6]) : f[6];
+    });
+  });
+  const nav = $('nav');
+  if (nav) {
+    [...nav.children].forEach((b, i) => {
+      const span = b.querySelector('span');
+      if (span && STEPS[i]) span.textContent = isDe() ? (STEPS[i].nameDe || STEPS[i].name) : STEPS[i].name;
+    });
+  }
+}
+
 function buildPanels() {
   STEPS.slice(0, 3).forEach((st, i) => {
     const p = el('section', 'panel'); p.id = 'p' + i;
-    p.append(el('h2', '', (i + 1) + '. ' + st.name), el('p', 'intro', st.intro));
+    p.append(el('h2', '', (i + 1) + '. ' + (isDe() ? (st.nameDe || st.name) : st.name)), el('p', 'intro', isDe() ? (st.introDe || st.intro) : st.intro));
     const g = el('div', 'grid');
     for (const f of st.fields) {
       const lab = el('label', f[7] ? 'info' : '');
+      const flabel = isDe() ? (f[8] || f[1]) : f[1];
+      const fhint = isDe() ? (f[9] !== undefined ? f[9] : f[6]) : f[6];
       if (f[0] === '@fletch') {
         const s = el('select'); s.id = 'fletch';
         [['vane2', 'Vane 2″ (standard)'], ['vane15', 'Vane 1.5″ low profile'], ['feder3', 'Feather 3″'], ['feder4', 'Feather 4″'], ['feder5', 'Feather 5″'], ['custom', 'Custom values']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; s.append(o); });
-        lab.append(el('span', '', f[1]), s); g.append(lab); continue;
+        lab.append(el('span', '', flabel), s); g.append(lab); continue;
       }
       const inp = el('input'); inp.id = f[0]; inp.type = 'number'; inp.value = f[2]; inp.min = f[3]; inp.max = f[4]; inp.step = f[5];
-      lab.append(el('span', '', f[1]), inp);
-      if (f[6]) lab.append(el('small', '', f[6]));
+      lab.append(el('span', '', flabel), inp);
+      if (fhint) lab.append(el('small', '', fhint));
       g.append(lab);
     }
     p.append(g);
     if (i === 0) {
       const eq = el('div', 'eqbox');
-      const b = el('button', 'act sec', 'Edit equipment'); b.type = 'button'; b.dataset.open = 'equipDlg';
-      eq.append(el('h3', '', 'Equipment'), el('div', '', ''), b);
+      const b = el('button', 'act sec', isDe() ? 'Equipment bearbeiten' : 'Edit equipment'); b.type = 'button'; b.dataset.open = 'equipDlg';
+      eq.append(el('h3', '', isDe() ? 'Equipment' : 'Equipment'), el('div', '', ''), b);
       eq.children[1].id = 'eqSum';
       p.append(eq);
     }
@@ -413,7 +454,7 @@ function buildPanels() {
     update(false);
   });
   const nav = $('nav');
-  STEPS.forEach((st, i) => { const b = el('button'); b.type = 'button'; b.append(el('i', '', String(i + 1)), el('span', '', st.name)); b.onclick = () => go(i); nav.append(b); });
+  STEPS.forEach((st, i) => { const b = el('button'); b.type = 'button'; b.append(el('i', '', String(i + 1)), el('span', '', isDe() ? (st.nameDe || st.name) : st.name)); b.onclick = () => go(i); nav.append(b); });
 }
 
 function updateStepSave() {
@@ -421,10 +462,10 @@ function updateStepSave() {
   if (!b) return;
   if (step === 0) {
     b.hidden = false;
-    b.textContent = active.bow ? '💾 Save Bow “' + active.bow + '”' : '💾 Save Bow…';
+    b.textContent = active.bow ? (isDe() ? '💾 Bogen „' + active.bow + '“ speichern' : '💾 Save Bow “' + active.bow + '”') : (isDe() ? '💾 Bogen speichern…' : '💾 Save Bow…');
   } else if (step === 1) {
     b.hidden = false;
-    b.textContent = active.arrow ? '💾 Save Arrow “' + active.arrow + '”' : '💾 Save Arrow…';
+    b.textContent = active.arrow ? (isDe() ? '💾 Pfeil „' + active.arrow + '“ speichern' : '💾 Save Arrow “' + active.arrow + '”') : (isDe() ? '💾 Pfeil speichern…' : '💾 Save Arrow…');
   } else {
     b.hidden = true;
   }
@@ -496,30 +537,30 @@ function kv(container, rows) {
 function renderLive(S) {
   const { L, m, G } = S;
   kv($('live'), [
-    ['Draw weight at your draw length', (L.W / 4.44822).toFixed(1) + ' lbs'],
-    ['Power stroke', (L.d / 0.0254).toFixed(1) + '″ / ' + (L.d * 1000).toFixed(0) + ' mm'],
-    ['Stored energy', L.E.toFixed(1) + ' J'],
-    ['Arrow mass', (m * 1000 / Physics.GR).toFixed(0) + ' gr / ' + (m * 1000).toFixed(1) + ' g'],
+    [tr('Draw weight at your draw length', 'Zuggewicht bei deinem Auszug'), (L.W / 4.44822).toFixed(1) + ' lbs'],
+    [tr('Power stroke', 'Beschleunigungsweg'), (L.d / 0.0254).toFixed(1) + '″ / ' + (L.d * 1000).toFixed(0) + ' mm'],
+    [tr('Stored energy', 'Gespeicherte Energie'), L.E.toFixed(1) + ' J'],
+    [tr('Arrow mass', 'Pfeilmasse'), (m * 1000 / Physics.GR).toFixed(0) + ' gr / ' + (m * 1000).toFixed(1) + ' g'],
     ['FOC', S.foc.toFixed(1) + ' %'],
-    ['Speed ' + (S.b.vmeas > 0 ? '(measured)' : '(calculated)'), L.v.toFixed(1) + ' m/s / ' + (L.v / 0.3048).toFixed(0) + ' fps'],
-    ['Arrow energy', L.ke.toFixed(1) + ' J'],
-    ['Efficiency' + (S.b.vmeas > 0 ? ' (calibrated)' : ''), S.etaEff.toFixed(3)],
-    ['Cd·A arrow', (G.cda * 1e4).toFixed(2) + ' cm²'],
-    ['Eye above arrow axis' + (S.cal ? ' (calibrated)' : ' (estimated)'), (G.s0 * 1000).toFixed(0) + ' mm / ' + (G.s0 * 100 / 2.54).toFixed(1) + '″'],
-    ['Bow length', bowLenText()],
+    [tr('Speed ', 'Geschwindigkeit ') + (S.b.vmeas > 0 ? tr('(measured)', '(gemessen)') : tr('(calculated)', '(berechnet)')), L.v.toFixed(1) + ' m/s / ' + (L.v / 0.3048).toFixed(0) + ' fps'],
+    [tr('Arrow energy', 'Pfeilenergie'), L.ke.toFixed(1) + ' J'],
+    [tr('Efficiency', 'Wirkungsgrad') + (S.b.vmeas > 0 ? tr(' (calibrated)', ' (kalibriert)') : ''), S.etaEff.toFixed(3)],
+    [tr('Cd·A arrow', 'Cd·A Pfeil'), (G.cda * 1e4).toFixed(2) + ' cm²'],
+    [tr('Eye above arrow axis', 'Auge über Pfeilachse') + (S.cal ? tr(' (calibrated)', ' (kalibriert)') : tr(' (estimated)', ' (geschätzt)')), (G.s0 * 1000).toFixed(0) + ' mm / ' + (G.s0 * 100 / 2.54).toFixed(1) + '″'],
+    [tr('Bow length', 'Bogenlänge'), bowLenText()],
     ...equipRows()
   ]);
   kv($('eqSum'), equipRows());
   kv($('homeLive'), [
-    ['Config', 'Bow: ' + (active.bow || 'none') + ' · Arrow: ' + (active.arrow || 'none')],
-    ['Bow', bowLenText() + ' · ' + (equipBowName() || 'riser / limbs not set')],
-    ['Draw weight at your draw length', (L.W / 4.44822).toFixed(1) + ' lbs'],
-    ['Arrow', (m * 1000 / Physics.GR).toFixed(0) + ' gr · FOC ' + S.foc.toFixed(1) + ' %'],
-    ['Speed ' + (S.b.vmeas > 0 ? '(measured)' : '(calculated)'), L.v.toFixed(1) + ' m/s / ' + (L.v / 0.3048).toFixed(0) + ' fps']
+    [tr('Config', 'Profil'), tr('Bow: ', 'Bogen: ') + (active.bow || tr('none', 'keiner')) + ' · ' + tr('Arrow: ', 'Pfeil: ') + (active.arrow || tr('none', 'keiner'))],
+    [tr('Bow', 'Bogen'), bowLenText() + ' · ' + (equipBowName() || tr('riser / limbs not set', 'Mittelteil / Wurfarme nicht gesetzt'))],
+    [tr('Draw weight at your draw length', 'Zuggewicht bei deinem Auszug'), (L.W / 4.44822).toFixed(1) + ' lbs'],
+    [tr('Arrow', 'Pfeil'), (m * 1000 / Physics.GR).toFixed(0) + ' gr · FOC ' + S.foc.toFixed(1) + ' %'],
+    [tr('Speed ', 'Geschwindigkeit ') + (S.b.vmeas > 0 ? tr('(measured)', '(gemessen)') : tr('(calculated)', '(berechnet)')), L.v.toFixed(1) + ' m/s / ' + (L.v / 0.3048).toFixed(0) + ' fps']
   ]);
 }
 
-const gapText = g => Math.abs(g * 100).toFixed(0) + ' cm / ' + Math.abs(g / 0.0254).toFixed(1) + '″ ' + (g >= 0 ? 'below' : 'above') + ' center';
+const gapText = g => Math.abs(g * 100).toFixed(0) + ' cm / ' + Math.abs(g / 0.0254).toFixed(1) + '″ ' + (g >= 0 ? (isDe() ? 'unter' : 'below') : (isDe() ? 'über' : 'above')) + (isDe() ? ' Zentrum' : ' center');
 
 function findPointOn(G) {
   const w = d => { const r = Physics.analyse(G, d); return r ? r.walk : -1; };
@@ -532,10 +573,10 @@ function findPointOn(G) {
 
 function renderResult(S, manual) {
   const D = parseFloat($('dist').value);
-  if (!(D >= 5 && D <= 100)) { $('msg').textContent = 'Target distance: enter a value between 5 and 100 m.'; return; }
+  if (!(D >= 5 && D <= 100)) { $('msg').textContent = isDe() ? 'Zieldistanz: Gib einen Wert zwischen 5 und 100 m ein.' : 'Target distance: enter a value between 5 and 100 m.'; return; }
   if (S.key !== tableKey) { tableKey = S.key; tableRows = TABLE_D.map(d => Physics.analyse(S.G, d)); pointOn = findPointOn(S.G); }
   const r = Physics.analyse(S.G, D);
-  if (!r) { $('msg').textContent = 'The target cannot be reached with these values.'; return; }
+  if (!r) { $('msg').textContent = isDe() ? 'Das Ziel kann mit diesen Werten nicht erreicht werden.' : 'The target cannot be reached with these values.'; return; }
   const optKey = S.key + '|' + D;
   if (!manual && optKey !== lastOpt) {
     lastOpt = optKey;
@@ -558,15 +599,15 @@ function renderResult(S, manual) {
 
   const hero = $('hero'); hero.replaceChildren();
   const card = (t, big, small) => { const d = el('div'); d.append(el('em', '', t), el('strong', '', big), el('small', '', small)); hero.append(d); };
-  card('String walk', r.walk >= 0 ? (r.walk * 1000).toFixed(0) + ' mm / ' + (r.walk / 0.0254).toFixed(2) + '″' : 'Gap needed', r.walk >= 0 ? 'below the reference position, tip on center' : 'Distance is beyond the point-on');
-  card('Gap (fingers at the nock)', gapText(r.gap), 'Aiming point relative to target center');
-  card('Launch angle', r.alpha.toFixed(2) + ' °', 'Arrow axis against horizontal');
-  card('Point-on', pointOn ? '≈ ' + pointOn.toFixed(0) + ' m' : '< 5 m', 'Beyond this a gap is needed instead of a string walk');
-  card('Flight time / speed at target', r.t.toFixed(2) + ' s · ' + r.vD.toFixed(1) + ' m/s', 'Launch at ' + S.L.v.toFixed(1) + ' m/s');
-  card('Hit deviation (your string walk)', dev === null ? 'Ground' : Math.abs(dev * 10).toFixed(0) + ' mm / ' + Math.abs(dev / 2.54).toFixed(2) + '″ ' + (dev >= 0 ? 'high' : 'low'), dev === null ? 'Arrow lands short of the target' : 'with string walk ' + (walk * 1000).toFixed(1) + ' mm (' + (walk / 0.0254).toFixed(2) + '″), aiming point ' + gapText(gapM));
+  card(tr('String walk', 'Abgriff (Stringwalk)'), r.walk >= 0 ? (r.walk * 1000).toFixed(0) + ' mm / ' + (r.walk / 0.0254).toFixed(2) + '″' : tr('Gap needed', 'Gap nötig'), r.walk >= 0 ? tr('below the reference position, tip on center', 'unter der Nocke, Pfeilspitze im Gold') : tr('Distance is beyond the point-on', 'Distanz liegt jenseits des Nullpunkts'));
+  card(tr('Gap (fingers at the nock)', 'Gap (Finger an Nocke)'), gapText(r.gap), tr('Aiming point relative to target center', 'Zielpunkt relativ zum Scheibenzentrum'));
+  card(tr('Launch angle', 'Startwinkel'), r.alpha.toFixed(2) + ' °', tr('Arrow axis against horizontal', 'Pfeilachse gegenüber der Waagerechten'));
+  card(tr('Point-on', 'Nullpunkt (Point-on)'), pointOn ? '≈ ' + pointOn.toFixed(0) + ' m' : '< 5 m', tr('Beyond this a gap is needed instead of a string walk', 'Jenseits dieser Distanz wird ein Gap nötig'));
+  card(tr('Flight time / speed at target', 'Flugzeit / Speed im Ziel'), r.t.toFixed(2) + ' s · ' + r.vD.toFixed(1) + ' m/s', tr('Launch at ', 'Start mit ') + S.L.v.toFixed(1) + ' m/s');
+  card(tr('Hit deviation (your string walk)', 'Trefferabweichung (dein Abgriff)'), dev === null ? tr('Ground', 'Boden') : Math.abs(dev * 10).toFixed(0) + ' mm / ' + Math.abs(dev / 2.54).toFixed(2) + '″ ' + (dev >= 0 ? tr('high', 'hoch') : tr('low', 'tief')), dev === null ? tr('Arrow lands short of the target', 'Pfeil erreicht die Scheibe nicht') : tr('with string walk ', 'mit Abgriff ') + (walk * 1000).toFixed(1) + ' mm (' + (walk / 0.0254).toFixed(2) + '″), ' + tr('aiming point ', 'Zielpunkt ') + gapText(gapM));
 
   const tbl = el('table'), head = el('tr');
-  ['Distance', 'Angle', 'String walk', 'Gap', 'Flight time', 'Speed'].forEach(t => head.append(el('th', '', t)));
+  (isDe() ? ['Distanz', 'Winkel', 'Abgriff', 'Gap', 'Flugzeit', 'Speed'] : ['Distance', 'Angle', 'String walk', 'Gap', 'Flight time', 'Speed']).forEach(t => head.append(el('th', '', t)));
   tbl.append(head);
   for (const row of tableRows) {
     if (!row) continue;
@@ -598,13 +639,13 @@ function drawFace() {
     ctx.beginPath(); ctx.arc(c, c, (11 - v) * R / 10 * k, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
   const dev = state.dev;
-  let txt = 'Arrow lands short of the target';
+  let txt = isDe() ? 'Pfeil erreicht die Scheibe nicht' : 'Arrow lands short of the target';
   if (dev !== null) {
     const v = 10 - Math.floor(Math.abs(dev) / (R / 10));
     const dy = Math.max(-R * 1.05, Math.min(R * 1.05, dev));
     ctx.fillStyle = '#00e0a0'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(c, c - dy * k, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    txt = (v >= 1 ? 'Ring ' + v : 'Miss') + ' · ' + Math.abs(dev * 10).toFixed(0) + ' mm / ' + Math.abs(dev / 2.54).toFixed(2) + '″ ' + (dev >= 0 ? 'high' : 'low');
+    txt = (v >= 1 ? (isDe() ? 'Ring ' + v : 'Ring ' + v) : (isDe() ? 'Vorbei' : 'Miss')) + ' · ' + Math.abs(dev * 10).toFixed(0) + ' mm / ' + Math.abs(dev / 2.54).toFixed(2) + '″ ' + (dev >= 0 ? (isDe() ? 'hoch' : 'high') : (isDe() ? 'tief' : 'low'));
   }
   $('faceTxt').textContent = txt;
 }
@@ -691,10 +732,10 @@ function renderCfgBar() {
   for (const kind of ['bow', 'arrow']) {
     const b = $(kind === 'bow' ? 'cfgSaveBow' : 'cfgSaveArrow');
     b.hidden = !active[kind];
-    b.textContent = '💾 Save ' + (kind === 'bow' ? 'Bow' : 'Arrow') + ' “' + active[kind] + '”';
+    b.textContent = '💾 ' + tr('Save ', 'Speichern ') + (kind === 'bow' ? tr('Bow', 'Bogen') : tr('Arrow', 'Pfeil')) + ' “' + active[kind] + '”';
   }
-  $('eqSave').textContent = active.bow ? 'Save to bow config “' + active.bow + '”' : 'Save as new bow config…';
-  $('cfgInfo').textContent = 'Bow: ' + (active.bow || 'none') + ' · Arrow: ' + (active.arrow || 'none');
+  if ($('eqSave')) $('eqSave').textContent = active.bow ? (tr('Save to bow config “', 'In Bogen-Profil “') + active.bow + tr('”', '” speichern')) : tr('Save as new bow config…', 'Als neues Bogen-Profil speichern…');
+  if ($('cfgInfo')) $('cfgInfo').textContent = tr('Bow: ', 'Bogen: ') + (active.bow || tr('none', 'keiner')) + ' · ' + tr('Arrow: ', 'Pfeil: ') + (active.arrow || tr('none', 'keiner'));
   updateStepSave();
 }
 
@@ -713,8 +754,10 @@ function refreshSetups(selected = {}) {
     try { last = localStorage.getItem(LAST[kind]) || ''; } catch (e) { /* storage not available */ }
     const want = selected[kind] || last;
     for (const id of SELECTS[kind]) {
-      const sel = $(id); sel.replaceChildren();
-      if (!list.length) { const o = el('option', '', '– none saved –'); o.value = ''; sel.append(o); continue; }
+      const sel = $(id);
+      if (!sel) continue;
+      sel.replaceChildren();
+      if (!list.length) { const o = el('option', '', tr('– none saved –', '– keine gespeichert –')); o.value = ''; sel.append(o); continue; }
       list.forEach(s => { const o = el('option', '', (s.name === def ? '★ ' : '') + s.name); o.value = s.name; sel.append(o); });
       if (list.some(s => s.name === want)) sel.value = want;
     }
@@ -742,18 +785,20 @@ function renderStars() {
     }
   }
 }
+const cfgKindLabel = kind => isDe() ? (kind === 'bow' ? 'Bogen-Profil' : 'Pfeil-Profil') : KIND_NAME[kind];
+
 function toggleDefault(kind, selId) {
   const name = $(selId).value;
-  if (!name) { setupMsg('No ' + KIND_NAME[kind].toLowerCase() + ' selected.'); return; }
+  if (!name) { setupMsg(tr('No ' + KIND_NAME[kind].toLowerCase() + ' selected.', 'Kein ' + cfgKindLabel(kind) + ' ausgewählt.')); return; }
   const remove = getDefault(kind) === name;
   setDefault(kind, remove ? '' : name);
   refreshSetups({ [kind]: name });
-  setupMsg(remove ? KIND_NAME[kind] + ' “' + name + '” is no longer the default.' : '★ ' + KIND_NAME[kind] + ' “' + name + '” is the default and is loaded at start.');
+  setupMsg(remove ? (cfgKindLabel(kind) + ' “' + name + '” ' + tr('is no longer the default.', 'ist nicht mehr als Standard gesetzt.')) : ('★ ' + cfgKindLabel(kind) + ' “' + name + '” ' + tr('is the default and is loaded at start.', 'ist Standard und wird beim Start geladen.')));
 }
 
 function saveConfig(kind) {
   const name = $(kind + 'Name').value.trim();
-  if (!name) { setupMsg('Please enter a name for the ' + KIND_NAME[kind].toLowerCase() + '.'); return false; }
+  if (!name) { setupMsg(tr('Please enter a name for the ' + KIND_NAME[kind].toLowerCase() + '.', 'Bitte gib einen Namen für das ' + cfgKindLabel(kind) + ' ein.')); return false; }
   const values = {};
   CFG_IDS[kind].forEach(id => {
     let val = $(id).value;
@@ -771,15 +816,15 @@ function saveConfig(kind) {
   if (!saveList(kind, list)) return false;
   refreshSetups({ [kind]: name });
   setActive(kind, name);
-  setupMsg(KIND_NAME[kind] + ' “' + name + '” saved.');
-  showToast('💾 ' + KIND_NAME[kind] + ' “' + name + '” saved');
+  setupMsg(cfgKindLabel(kind) + ' “' + name + '” ' + tr('saved.', 'gespeichert.'));
+  showToast('💾 ' + cfgKindLabel(kind) + ' “' + name + '” ' + tr('saved', 'gespeichert'));
   update(false);
   return true;
 }
 
 function loadConfig(kind, selId) {
   const s = loadList(kind).find(x => x.name === $(selId).value);
-  if (!s) { setupMsg('No ' + KIND_NAME[kind].toLowerCase() + ' selected.'); return false; }
+  if (!s) { setupMsg(tr('No ' + KIND_NAME[kind].toLowerCase() + ' selected.', 'Kein ' + cfgKindLabel(kind) + ' ausgewählt.')); return false; }
   CFG_IDS[kind].forEach(id => {
     if (!(id in s.values) && (id === 'calw' || id === 'cald' || id === 'eqNockIn')) { $(id).value = ''; return; }   // arrow configs from earlier versions have no calibration and nocking point
     if (!(id in s.values) || (id === 'fletch' && !FLETCH_KEYS.includes(s.values.fletch))) return;
@@ -812,31 +857,31 @@ function loadConfig(kind, selId) {
   });
   $(kind + 'Name').value = s.name;
   setActive(kind, s.name);
-  setupMsg(KIND_NAME[kind] + ' “' + s.name + '” loaded.');
+  setupMsg(cfgKindLabel(kind) + ' “' + s.name + '” ' + tr('loaded.', 'geladen.'));
   update(false);
   return true;
 }
 
 function deleteConfig(kind, selId) {
   const name = $(selId).value;
-  if (!name) { setupMsg('No ' + KIND_NAME[kind].toLowerCase() + ' selected.'); return; }
-  if (!window.confirm('Delete ' + KIND_NAME[kind].toLowerCase() + ' “' + name + '”?')) return;
+  if (!name) { setupMsg(isDe() ? ('Kein ' + cfgKindLabel(kind) + ' ausgewählt.') : ('No ' + KIND_NAME[kind].toLowerCase() + ' selected.')); return; }
+  if (!window.confirm(isDe() ? (cfgKindLabel(kind) + ' „' + name + '“ löschen?') : ('Delete ' + KIND_NAME[kind].toLowerCase() + ' “' + name + '”?'))) return;
   if (!saveList(kind, loadList(kind).filter(s => s.name !== name))) return;
   if (getDefault(kind) === name) setDefault(kind, '');
   refreshSetups();
   if (name === active[kind]) setActive(kind, '');
-  setupMsg(KIND_NAME[kind] + ' “' + name + '” deleted.');
+  setupMsg(cfgKindLabel(kind) + ' “' + name + '” ' + tr('deleted.', 'gelöscht.'));
   update(false);
 }
 
 function renameConfig(kind, selId) {
   const name = $(selId).value;
-  if (!name) { setupMsg('No ' + KIND_NAME[kind].toLowerCase() + ' selected.'); return; }
-  const input = window.prompt('New name for ' + KIND_NAME[kind].toLowerCase() + ' “' + name + '”:', name);
+  if (!name) { setupMsg(isDe() ? ('Kein ' + cfgKindLabel(kind) + ' ausgewählt.') : ('No ' + KIND_NAME[kind].toLowerCase() + ' selected.')); return; }
+  const input = window.prompt(isDe() ? ('Neuer Name für ' + cfgKindLabel(kind) + ' „' + name + '“:') : ('New name for ' + KIND_NAME[kind].toLowerCase() + ' “' + name + '”:'), name);
   const newName = input === null ? '' : input.trim().slice(0, 40);
   if (!newName || newName === name) return;
   const list = loadList(kind);
-  if (list.some(s => s.name === newName)) { setupMsg('A ' + KIND_NAME[kind].toLowerCase() + ' named “' + newName + '” already exists.'); return; }
+  if (list.some(s => s.name === newName)) { setupMsg(isDe() ? ('Ein ' + cfgKindLabel(kind) + ' namens „' + newName + '“ existiert bereits.') : ('A ' + KIND_NAME[kind].toLowerCase() + ' named “' + newName + '” already exists.')); return; }
   const renamed = list.find(s => s.name === name);
   renamed.name = newName; renamed.t = Date.now();
   if (!saveList(kind, list)) return;
@@ -844,7 +889,7 @@ function renameConfig(kind, selId) {
   refreshSetups({ [kind]: newName });
   if (name === active[kind]) setActive(kind, newName);
   else { try { if (localStorage.getItem(LAST[kind]) === name) localStorage.setItem(LAST[kind], newName); } catch (e) { /* storage not available */ } }
-  setupMsg(KIND_NAME[kind] + ' renamed to “' + newName + '”.');
+  setupMsg(cfgKindLabel(kind) + ' ' + tr('renamed to “', 'umbenannt in „') + newName + '“.');
 }
 
 function downloadJson(data, filename) {
@@ -857,9 +902,9 @@ function downloadJson(data, filename) {
 
 function exportSetups() {
   const bows = loadList('bow'), arrows = loadList('arrow');
-  if (!bows.length && !arrows.length) { setupMsg('Nothing to export.'); return; }
+  if (!bows.length && !arrows.length) { setupMsg(tr('Nothing to export.', 'Nichts zu exportieren.')); return; }
   downloadJson({ app: 'apex', version: 2, bows, arrows }, 'apex-setups.json');
-  setupMsg(bows.length + ' bow and ' + arrows.length + ' arrow config(s) exported.');
+  setupMsg(isDe() ? (bows.length + ' Bogen- und ' + arrows.length + ' Pfeil-Profil(e) exportiert.') : (bows.length + ' bow and ' + arrows.length + ' arrow config(s) exported.'));
 }
 
 // Full backup: configs, defaults (stars), tuning log and scoring log in one file
@@ -868,9 +913,11 @@ function buildBackup() {
 }
 function exportBackup() {
   const b = buildBackup();
-  if (!(b.bows.length + b.arrows.length + b.tuning.length + b.scores.length)) { setupMsg('Nothing to back up.'); return; }
+  if (!(b.bows.length + b.arrows.length + b.tuning.length + b.scores.length)) { setupMsg(tr('Nothing to back up.', 'Nichts zu sichern.')); return; }
   downloadJson(b, 'apex-backup-' + new Date().toISOString().slice(0, 10) + '.json');
-  setupMsg('Backup saved: ' + b.bows.length + ' bow and ' + b.arrows.length + ' arrow config(s), ' + b.tuning.length + ' tuning and ' + b.scores.length + ' scoring session(s).');
+  setupMsg(isDe()
+    ? ('Backup gespeichert: ' + b.bows.length + ' Bogen- und ' + b.arrows.length + ' Pfeil-Profil(e), ' + b.tuning.length + ' Tuning- und ' + b.scores.length + ' Scoring-Session(s).')
+    : ('Backup saved: ' + b.bows.length + ' bow and ' + b.arrows.length + ' arrow config(s), ' + b.tuning.length + ' tuning and ' + b.scores.length + ' scoring session(s).'));
 }
 
 // Accepts only known fields of the given kind with valid values; everything else in an imported file is ignored.
@@ -949,48 +996,60 @@ function applyImport(data, doneText, newest = false) {
   if (tuning.length && !tuneSaveAll(mergeSessions(tuneLoadAll(), tuning, TUNE_MAX_SESSIONS))) return false;
   if (scores.length && !scSaveAll(mergeSessions(scLoadAll(), scores, SC_MAX_SESSIONS))) return false;
   refreshSetups(newest ? {} : { bow: incoming.bow[0] && incoming.bow[0].name, arrow: incoming.arrow[0] && incoming.arrow[0].name });
-  setupMsg(incoming.bow.length + ' bow and ' + incoming.arrow.length + ' arrow config(s)'
-    + (tuning.length || scores.length ? ', ' + tuning.length + ' tuning and ' + scores.length + ' scoring session(s)' : '')
-    + doneText);
+  setupMsg(isDe()
+    ? (incoming.bow.length + ' Bogen- und ' + incoming.arrow.length + ' Pfeil-Profil(e)'
+      + (tuning.length || scores.length ? ', ' + tuning.length + ' Tuning- und ' + scores.length + ' Scoring-Session(s)' : '')
+      + doneText)
+    : (incoming.bow.length + ' bow and ' + incoming.arrow.length + ' arrow config(s)'
+      + (tuning.length || scores.length ? ', ' + tuning.length + ' tuning and ' + scores.length + ' scoring session(s)' : '')
+      + doneText));
   return true;
 }
 
 // ---------- Menu and dialogs ----------
 function setupMenu() {
-  const drawer = $('drawer'), scrim = $('scrim'), btn = $('menuBtn');
-  const toggle = on => {
-    drawer.classList.toggle('on', on); scrim.classList.toggle('on', on);
-    drawer.setAttribute('aria-hidden', String(!on)); btn.setAttribute('aria-expanded', String(on));
-  };
-  btn.onclick = () => toggle(!drawer.classList.contains('on'));
-  scrim.onclick = () => toggle(false);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') toggle(false); });
   // A tool that needs a bow and / or arrow config is not started without it
   const configMissing = b => {
     const missing = (b.dataset.needs || '').split(' ').filter(k => k && !active[k]);
     if (!missing.length) return false;
-    const what = 'No active ' + missing.join(' and ') + ' config';
-    toggle(false);
+    const what = isDe() ? ('Kein aktives ' + missing.map(cfgKindLabel).join(' und ') + ' geladen') : ('No active ' + missing.join(' and ') + ' config');
     window.scrollTo(0, 0);
-    setupMsg(what + '. Load one under “Your configs” or use the setup wizard.');
+    setupMsg(isDe() ? (what + '. Lade eines unter „Aktive Equipment-Profile“ oder nutze den Assistenten.') : (what + '. Load one under “Active Equipment Profiles” or use the setup wizard.'));
     showToast(what);
     return true;
   };
-  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { if (configMissing(b)) return; toggle(false); go(parseInt(b.dataset.go, 10)); }));
+  const updateNavActive = activeTarget => {
+    document.querySelectorAll('.bnav-btn').forEach(b => {
+      const isHome = activeTarget === 'home' && b.hasAttribute('data-home');
+      const isDlg = b.dataset.open && b.dataset.open === activeTarget;
+      const isGo = b.dataset.go && activeTarget === 'flight';
+      b.classList.toggle('on', !!(isHome || isDlg || isGo));
+    });
+  };
+  updateNavActive('home');
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+    if (configMissing(b)) return;
+    updateNavActive('flight');
+    go(parseInt(b.dataset.go, 10));
+  }));
   document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => {
-    toggle(false);
     document.querySelectorAll('dialog[open]').forEach(d => d.close());
+    updateNavActive('home');
     window.scrollTo(0, 0);
   }));
   document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => {
     if (configMissing(b)) return;
-    toggle(false);
     const dlg = $(b.dataset.open);
     if (b.dataset.open === 'wizardDlg') wizOpen();
     if (!dlg.open) dlg.showModal();
+    updateNavActive(b.dataset.open);
     if (b.dataset.target) $(b.dataset.target).scrollIntoView();
   }));
   document.querySelectorAll('dialog').forEach(dlg => {
+    dlg.addEventListener('close', () => {
+      const anyOpen = document.querySelector('dialog[open]');
+      if (!anyOpen) updateNavActive('home');
+    });
     dlg.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => dlg.close()));
   });
 }
@@ -1059,11 +1118,67 @@ let wz = 0;
 const wizList = () => WIZ.filter(w => ($('fletch').value === 'custom' || !WIZ_CUSTOM.includes(w[0]))
   && (w[0] !== 'eqRiserOther' || $('eqRiser').value === 'other') && (w[0] !== 'eqLimbsOther' || $('eqLimbs').value === 'other'));
 
+const WIZ_DE = {
+  eqRiserMake: ['Mittelteil-Hersteller', 'Wähle den Hersteller deines Mittelteils. Wähle „Anderes“, wenn er nicht gelistet ist.'],
+  eqRiser: ['Mittelteil-Modell', 'Wähle dein Modell aus der Liste des Herstellers. Der Name steht auf dem Mittelteil.'],
+  eqRiserOther: ['Mittelteil-Name', 'Gib den Modellnamen deines Mittelteils ein.'],
+  eqRiserLen: ['Mittelteil-Länge', 'Länge des Mittelteils in Zoll (23″, 25″ oder 27″). Zusammen mit der Wurfarmlänge ergibt sich die Bogenlänge.'],
+  eqLimbMake: ['Wurfarm-Hersteller', 'Wähle den Hersteller deiner Wurfarme.'],
+  eqLimbs: ['Wurfarm-Modell', 'Wähle dein Wurfarm-Modell aus der Liste des Herstellers.'],
+  eqLimbsOther: ['Wurfarm-Name', 'Gib den Modellnamen deiner Wurfarme ein.'],
+  eqLimbLen: ['Wurfarm-Länge', 'Kurz (S), Mittel (M) oder Lang (L). Mittelteil + Wurfarme = Bogenlänge (z. B. 25″ + Medium = 68″).'],
+  eqLimbType: ['Wurfarm-Typ', 'Material und Kernaufbau deiner Wurfarme (Carbon, Schaum, Holz).'],
+  w28: ['Wurfarm-Zuggewicht (bei 28″)', 'Aufgedrucktes Zuggewicht bei 28″ Auszug in lbs. Größter Einfluss auf die Pfeilgeschwindigkeit.'],
+  wmeas: ['Gemessenes Zuggewicht', 'Optional. Zuggewicht mit einer Bogenwaage bei deinem realen Auszug gemessen.'],
+  dl: ['Auszugslänge (AMO)', 'Abstand Nockboden bis tiefster Griffpunkt bei vollem Auszug plus 1¾ Zoll.'],
+  bhIn: ['Standhöhe', 'Abstand von der tiefsten Griffstelle zur Sehne.'],
+  fs: ['Weg-Kraft-Kurvenfaktor', 'Beschreibt die gespeicherte Energie bezogen auf Zuggewicht × Beschleunigungsweg (Recurve ca. 0.55–0.62).'],
+  ms: ['Sehnenmasse', 'Masse deiner Sehne inkl. Mittenwicklung und Nockpunkt in Grain (typisch 100–190 gr).'],
+  ml: ['Wurfarm-Ersatzmasse', 'Beschleunigte Masse der Wurfarm-Enden in Grain (typisch 30–80 gr).'],
+  eta: ['Wirkungsgrad', 'Anteil der gespeicherten Energie, der den Pfeil erreicht (Standard ca. 0.92).'],
+  tillerIn: ['Tiller', 'Differenz unterer minus oberer Sehnenabstand zum Wurfarm.'],
+  eqStringMat: ['Sehnenmaterial', 'Material deiner Sehne (Dacron, Fast Flight, BCY).'],
+  eqString: ['Sehnendetails', 'Strangzahl, Garn und Wicklungsdetails.'],
+  eqRest: ['Pfeilauflage', 'Art deiner Pfeilauflage oder Shelf-Pad.'],
+  eqShelf: ['Über das Shelf schießen?', 'Liegt der Pfeil direkt auf dem Shelf auf?'],
+  eqButton: ['Button / Plunger', 'Der gefederte Button im Bogenfenster.'],
+  eqPlunger: ['Button-Modell / Feder', 'Modell und Federeinstellung deines Buttons.'],
+  eqStab: ['Stabilisator / Gewichte', 'Zusatzgewichte und Dämpfer am Mittelteil.'],
+  eqTab: ['Tab / Handschuh', 'Dein Fingerschutz.'],
+  eqGrip: ['Zughand / Griff', 'Mediterraner Griff (Split) oder Three-Under (Untergriff).'],
+  len: ['Pfeillänge', 'Gemessen vom tiefsten Punkt des Nockbodens bis Schaftende (ohne Spitze) in Zoll.'],
+  gpi: ['Schaftgewicht (GPI)', 'Grains per Inch deines Rohschafts laut Hersteller.'],
+  point: ['Spitzengewicht', 'Gewicht der Pfeilspitze in Grain.'],
+  insert: ['Insert / Pin-Gewicht', 'Gewicht des Inserts oder Pins im Schaft in Grain (0 falls keine vorhanden).'],
+  nock: ['Nockgewicht', 'Gewicht der Nocke in Grain (typisch 3–10 gr).'],
+  wrap: ['Wrap / Lackierungsgewicht', 'Zusatzgewicht durch Wraps oder Lack in Grain.'],
+  dia: ['Schaft-Außendurchmesser', 'Außendurchmesser des Schafts in mm.'],
+  fletch: ['Befiederung', 'Wähle deinen Befiederungstyp.'],
+  fn: ['Anzahl Federn / Vanes', 'Anzahl der Federn auf dem Pfeil (meist 3).'],
+  fl: ['Befiederungslänge', 'Länge einer Feder in mm.'],
+  fh: ['Befiederungshöhe', 'Höhe einer Feder in mm.'],
+  fm: ['Gewicht je Feder / Vane', 'Gewicht einer einzelnen Feder in Grain.'],
+  dragcal: ['Widerstandsfaktor', 'Standard 1.0 (Modellschätzung für den Luftwiderstand).'],
+  vmeas: ['Gemessene Geschwindigkeit', 'Optional. Mit Chronograph gemessene Pfeilgeschwindigkeit in m/s.'],
+  spine: ['Spine', 'Steifigkeitswert deines Schafts.'],
+  eqNockIn: ['Nockpunkthöhe', 'Höhe des Nockpunkts über dem 90°-Winkel zur Sehne.'],
+  calw: ['Dein realer Abgriff', 'Optional. Dein tatsächlicher Stringwalk-Abgriff für eine bekannte Distanz zur Feinjustierung.'],
+  cald: ['Distanz für realen Abgriff', 'Zieldistanz in Metern für deinen realen Abgriff.'],
+  hgt: ['Körpergröße', 'Deine Körpergröße in cm zur Bestimmung der Augenhöhe.'],
+  th: ['Scheibenzentrum-Höhe', 'Höhe des Scheibenzentrums über dem Boden (WA-Standard: 1,30 m).'],
+  temp: ['Temperatur', 'Lufttemperatur am Schießstand in °C.'],
+  alt: ['Höhe über Meer', 'Höhe des Schießstands über dem Meeresspiegel in Metern.'],
+  dist: ['Zieldistanz', 'Distanz zur Scheibe in Metern.'],
+  face: ['Auflage', 'Durchmesser der Zielscheibenauflage in cm.'],
+  bowName: ['Bogen-Profil speichern', 'Optional. Vergib einen Namen für dein Bogen-Profil (z. B. „Mein Bogen 38 lbs“).'],
+  arrowName: ['Pfeil-Profil speichern', 'Optional. Vergib einen Namen für dein Pfeil-Profil (z. B. „Carbon 470 · 120 gr“).']
+};
+
 function wizGroup(id) {
-  if (EQUIP.some(e => e[0] === id)) return 'Equipment';
-  if (id === 'bowName' || id === 'arrowName') return 'Save';
+  if (EQUIP.some(e => e[0] === id)) return isDe() ? 'Equipment' : 'Equipment';
+  if (id === 'bowName' || id === 'arrowName') return isDe() ? 'Speichern' : 'Save';
   const i = STEPS.slice(0, 3).findIndex(st => st.fields.some(f => f[0] === id || f[0] === '@' + id));
-  return i < 0 ? '4 · Result' : (i + 1) + ' · ' + STEPS[i].name;
+  return i < 0 ? (isDe() ? '4 · Ergebnis' : '4 · Result') : (i + 1) + ' · ' + (isDe() ? (STEPS[i].nameDe || STEPS[i].name) : STEPS[i].name);
 }
 
 function wizValid(id, inp) {
@@ -1071,14 +1186,17 @@ function wizValid(id, inp) {
   const raw = inp.value.trim();
   if (raw === '' && OPTIONAL.includes(id)) return '';
   const x = parseFloat(raw), min = parseFloat(inp.min), max = parseFloat(inp.max);
-  return Number.isFinite(x) && x >= min && x <= max ? '' : 'Enter a value between ' + min + ' and ' + max + '.';
+  return Number.isFinite(x) && x >= min && x <= max ? '' : (isDe() ? 'Gib einen Wert zwischen ' + min + ' und ' + max + ' ein.' : 'Enter a value between ' + min + ' and ' + max + '.');
 }
 
 function wizRender() {
   const list = wizList();
   wz = Math.max(0, Math.min(wz, list.length - 1));
-  const [id, title, text] = list[wz], real = $(id);
-  $('wzProg').textContent = 'Step ' + (wz + 1) + ' of ' + list.length + ' · ' + wizGroup(id);
+  const [id, enTitle, enText] = list[wz], real = $(id);
+  const de = isDe() && WIZ_DE[id];
+  const title = de ? de[0] : enTitle;
+  const text = de ? de[1] : enText;
+  $('wzProg').textContent = (isDe() ? 'Schritt ' : 'Step ') + (wz + 1) + (isDe() ? ' von ' : ' of ') + list.length + ' · ' + wizGroup(id);
   $('wzBar').style.width = ((wz + 1) / list.length * 100) + '%';
   $('wzTitle').textContent = title;
   $('wzText').replaceChildren(...text.split('\n').map(t => el('p', '', t)));
@@ -1097,11 +1215,11 @@ function wizRender() {
   const spanEl = el('span', '', real.closest('label').firstElementChild.textContent);
   lab.append(spanEl, inp);
   if (LEN_FIELDS[id]) { bindLongPress(inp, inp); bindLongPress(spanEl, inp); }
-  if (OPTIONAL.includes(id) || inp.type === 'text') lab.append(el('small', '', 'Optional – may stay empty.'));
+  if (OPTIONAL.includes(id) || inp.type === 'text') lab.append(el('small', '', isDe() ? 'Optional – kann leer bleiben.' : 'Optional – may stay empty.'));
   $('wzField').replaceChildren(lab);
   $('wzErr').textContent = '';
   $('wzBack').style.visibility = wz === 0 ? 'hidden' : 'visible';
-  $('wzNext').textContent = wz === list.length - 1 ? 'Show result' : 'Next';
+  $('wzNext').textContent = wz === list.length - 1 ? (isDe() ? 'Ergebnis anzeigen' : 'Show result') : (isDe() ? 'Weiter' : 'Next');
 }
 
 function wizNext() {
@@ -1141,7 +1259,7 @@ renderCfgBar();
   $('home' + K + 'Del').onclick = () => deleteConfig(kind, 'home' + K);
 });
 // Equipment dialog: save into the loaded bow config, or under a new name
-const askBowName = () => (window.prompt('Name for the bow config:', '') || '').trim().slice(0, 40);
+const askBowName = () => (window.prompt(isDe() ? 'Name für das Bogen-Profil:' : 'Name for the bow config:', '') || '').trim().slice(0, 40);
 const saveBowAs = name => { if (!name) return; $('bowName').value = name; saveConfig('bow'); };
 $('eqSave').onclick = () => saveBowAs(active.bow || askBowName());
 $('eqSaveAs').onclick = () => saveBowAs(askBowName());
@@ -1151,19 +1269,48 @@ $('setupImport').onclick = () => $('setupFile').click();
 $('setupFile').onchange = e => { importSetups(e.target.files[0]); e.target.value = ''; };
 $('homeImport').onclick = () => $('setupFile').click();
 setupMenu();
+// Language initialization via i18n.js
+if (window.I18n) {
+  window.I18n.onChange = () => {
+    applyTheme();
+    setUnitLen(unitLen, false);
+    updatePanelsI18n();
+    renderCfgBar();
+    refreshSetups({ bow: active.bow, arrow: active.arrow });
+    renderStars();
+    update(false);
+    if (typeof scRender === 'function') { scRender(); scRenderList(); }
+    if (typeof tuneRender === 'function') { tuneRender(); tuneRenderList(); }
+    if (typeof spineUpdate === 'function') spineUpdate();
+    if (typeof focUpdate === 'function') focUpdate();
+    if (typeof tillerUpdate === 'function') tillerUpdate();
+    if (typeof arrowUpdate === 'function') arrowUpdate();
+    if (typeof drawlenUpdate === 'function') drawlenUpdate();
+  };
+  if ($('langBtn')) $('langBtn').onclick = () => window.I18n.toggle();
+  window.I18n.init();
+}
 const toggleUnit = () => setUnitLen(unitLen === 'in' ? 'mm' : 'in', true);
 $('unitBtn').onclick = toggleUnit;
 $('dlgUnitBtn').onclick = toggleUnit;
 setUnitLen(unitLen, false);
 // The configs marked with a star are loaded at start
 for (const kind of ['bow', 'arrow']) {
-  const d = getDefault(kind);
-  if (!d || !loadList(kind).some(s => s.name === d)) continue;
-  refreshSetups({ [kind]: d });
-  loadConfig(kind, kind === 'bow' ? 'homeBow' : 'homeArrow');
+  let d = getDefault(kind);
+  if (!d) {
+    try { d = localStorage.getItem(LAST[kind]) || ''; } catch (e) {}
+  }
+  if (!d && loadList(kind).length) d = loadList(kind)[0].name;
+  if (d && loadList(kind).some(s => s.name === d)) {
+    refreshSetups({ [kind]: d });
+    loadConfig(kind, kind === 'bow' ? 'homeBow' : 'homeArrow');
+  }
 }
+refreshSetups({ bow: active.bow, arrow: active.arrow });
+
 // Themes: auto follows the system light/dark setting
 const THEMES = [['auto', 'Auto'], ['dark', 'Dark'], ['light', 'Light'], ['black', 'Black'], ['forest', 'Forest']];
+const THEME_NAMES_DE = { auto: 'Auto', dark: 'Dunkel', light: 'Hell', black: 'Schwarz', forest: 'Wald' };
 const systemLight = matchMedia('(prefers-color-scheme: light)');
 let themePref = 'auto';
 try { themePref = localStorage.getItem('blankbogen.theme') || 'auto'; } catch (e) {}
@@ -1173,7 +1320,10 @@ function applyTheme() {
   document.documentElement.dataset.theme = theme;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = getComputedStyle(document.body).backgroundColor;
-  $('themeBtn').textContent = 'Theme: ' + THEMES.find(t => t[0] === themePref)[1];
+  const isDe = window.I18n && window.I18n.lang === 'de';
+  const prefix = isDe ? 'Design: ' : 'Theme: ';
+  const name = isDe ? (THEME_NAMES_DE[themePref] || themePref) : THEMES.find(t => t[0] === themePref)[1];
+  if ($('themeBtn')) $('themeBtn').textContent = prefix + name;
 }
 const cycleTheme = () => {
   themePref = THEMES[(THEMES.findIndex(t => t[0] === themePref) + 1) % THEMES.length][0];
@@ -1195,7 +1345,7 @@ if ($('stepSave')) {
       const name = active.bow || askBowName();
       if (name) { $('bowName').value = name; saveConfig('bow'); }
     } else if (step === 1) {
-      const name = active.arrow || (window.prompt('Name for the arrow config:', '') || '').trim().slice(0, 40);
+      const name = active.arrow || (window.prompt(isDe() ? 'Name für das Pfeil-Profil:' : 'Name for the arrow config:', '') || '').trim().slice(0, 40);
       if (name) { $('arrowName').value = name; saveConfig('arrow'); }
     }
   };

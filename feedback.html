@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BareboWorks – Feedback &amp; Support</title>
+<meta name="theme-color" content="#0f141b">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<script>try{var t=localStorage.getItem('blankbogen.theme')||'auto';if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t;}catch(e){}</script>
+<style>
+  :root { color-scheme:dark; --bg:#0f141b; --card:#18202b; --line:#2a3646; --txt:#e6edf5; --dim:#8fa0b5; --acc:#f5b83d; --acc2:#4aa3ff; --bad:#ff6b6b; --hover:#202b3a; --onacc:#1a1200; --shadow:0 4px 16px rgba(0,0,0,.25); }
+  :root[data-theme="light"] { color-scheme:light; --bg:#f1f4f8; --card:#ffffff; --line:#d3dbe6; --txt:#1b2430; --dim:#5b6b80; --acc:#b06a00; --acc2:#1565c0; --bad:#c62828; --hover:#e8eef6; --onacc:#ffffff; --shadow:0 4px 16px rgba(20,35,60,.08); }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:1.5rem 1rem 3rem; min-height:100vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--txt); line-height:1.55; }
+  .container { max-width:680px; margin:0 auto; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:1.5rem; box-shadow:var(--shadow); }
+  .head { display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:.8rem; margin-bottom:1.2rem; }
+  .head h1 { margin:0; font-size:1.4rem; display:flex; align-items:center; gap:.6rem; }
+  .head a { color:var(--acc2); text-decoration:none; font-weight:600; font-size:.9rem; }
+  .head a:hover { text-decoration:underline; }
+  .intro { color:var(--dim); font-size:.92rem; margin:0 0 1.2rem; }
+  .form-group { display:flex; flex-direction:column; gap:.35rem; margin-bottom:1rem; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; }
+  @media (max-width:540px) { .row { grid-template-columns:1fr; } }
+  label { font-size:.85rem; font-weight:600; color:var(--txt); }
+  input, select, textarea { background:var(--bg); color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:.55rem .7rem; font:inherit; font-size:1rem; width:100%; transition:border-color .15s; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--acc2); }
+  textarea { resize:vertical; min-height:120px; }
+  .check-label { display:flex; align-items:center; gap:.5rem; font-weight:normal; font-size:.85rem; color:var(--dim); cursor:pointer; }
+  .check-label input { width:auto; margin:0; }
+  .actions { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1.4rem; }
+  .btn { border:0; border-radius:8px; padding:.6rem 1.2rem; font:inherit; font-size:.95rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:.4rem; transition:background .15s, filter .15s; }
+  .btn.pri { background:var(--acc); color:var(--onacc); }
+  .btn.pri:hover { filter:brightness(1.08); }
+  .btn.sec { background:var(--card); color:var(--txt); border:1px solid var(--line); }
+  .btn.sec:hover { background:var(--hover); border-color:var(--acc); }
+  .channels { margin-top:1.8rem; padding-top:1.2rem; border-top:1px solid var(--line); }
+  .channels h2 { font-size:1rem; text-transform:uppercase; letter-spacing:.05em; color:var(--dim); margin:0 0 .5rem; }
+  .channels ul { margin:0; padding-left:1.3rem; color:var(--dim); font-size:.9rem; }
+  .channels li { margin:.3rem 0; }
+  .channels a { color:var(--acc2); }
+  #toast { position:fixed; bottom:2rem; left:50%; transform:translateX(-50%) translateY(20px); background:var(--card); color:var(--acc); border:1px solid var(--acc); border-radius:8px; padding:.6rem 1.2rem; font-size:.9rem; font-weight:600; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; box-shadow:0 4px 16px rgba(0,0,0,.5); }
+  #toast.on { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="head">
+    <h1>💬 Feedback &amp; Support</h1>
+    <a href="index.html">← BareboWorks</a>
+  </div>
+  <p class="intro">Hast du Fragen, einen Fehler gefunden oder Wünsche für neue Funktionen und Equipment-Profile? Teile dein Feedback direkt mit uns.</p>
+
+  <form id="fbForm" onsubmit="return false;">
+    <div class="row">
+      <div class="form-group">
+        <label for="fbCategory">Kategorie</label>
+        <select id="fbCategory">
+          <option value="general">Allgemeines Feedback / Lob</option>
+          <option value="bug">Fehlerbericht (Bug)</option>
+          <option value="feature">Funktionswunsch (Feature Request)</option>
+          <option value="equipment">Fehlende Ausrüstung / Hersteller</option>
+          <option value="question">Frage / Sonstiges</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="fbRating">Bewertung (optional)</label>
+        <select id="fbRating">
+          <option value="">– Bewertung wählen –</option>
+          <option value="5">⭐⭐⭐⭐⭐ 5/5</option>
+          <option value="4">⭐⭐⭐⭐ 4/5</option>
+          <option value="3">⭐⭐⭐ 3/5</option>
+          <option value="2">⭐⭐ 2/5</option>
+          <option value="1">⭐ 1/5</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="fbSubject">Betreff</label>
+      <input id="fbSubject" type="text" maxlength="80" placeholder="z. B. Vorschlag für Pfeil-Spine / Fehler beim Scoring...">
+    </div>
+
+    <div class="form-group">
+      <label for="fbMessage">Deine Nachricht</label>
+      <textarea id="fbMessage" placeholder="Beschreibe dein Feedback, deine Idee oder das Problem möglichst genau..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="check-label">
+        <input id="fbIncludeDiag" type="checkbox" checked>
+        Anonyme System- &amp; App-Details zur Fehlerbehebung mitsenden
+      </label>
+    </div>
+
+    <div class="actions">
+      <button class="btn pri" id="fbMailBtn" type="button">✉️ Per E-Mail senden</button>
+      <button class="btn sec" id="fbGithubBtn" type="button">🐙 GitHub Issue öffnen</button>
+      <button class="btn sec" id="fbCopyBtn" type="button">📋 Feedback kopieren</button>
+    </div>
+  </form>
+
+  <div class="channels">
+    <h2>Direkte Kanäle</h2>
+    <ul>
+      <li>GitHub Issues: <a href="https://github.com/ollih1980/BareboWorks/issues" target="_blank" rel="noopener noreferrer">github.com/ollih1980/BareboWorks/issues</a></li>
+      <li>GitHub Discussions: <a href="https://github.com/ollih1980/BareboWorks/discussions" target="_blank" rel="noopener noreferrer">github.com/ollih1980/BareboWorks/discussions</a></li>
+    </ul>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  setTimeout(function() { t.classList.remove('on'); }, 2000);
+}
+
+function getData() {
+  var cat = document.getElementById('fbCategory');
+  var catText = cat.options[cat.selectedIndex].text;
+  var rating = document.getElementById('fbRating').value;
+  var subject = document.getElementById('fbSubject').value.trim();
+  var message = document.getElementById('fbMessage').value.trim();
+  var includeDiag = document.getElementById('fbIncludeDiag').checked;
+
+  var diag = '';
+  if (includeDiag) {
+    diag = '\n\n--- Diagnostics ---\nApp: BareboWorks 1.8.0\nUser Agent: ' + navigator.userAgent + '\nViewport: ' + window.innerWidth + 'x' + window.innerHeight + ' (Screen ' + screen.width + 'x' + screen.height + ')';
+  }
+
+  var fullSub = subject ? '[BareboWorks] ' + subject : '[Feedback - ' + catText + '] BareboWorks';
+  var fullBody = 'Kategorie: ' + catText + '\n';
+  if (rating) fullBody += 'Bewertung: ' + rating + '/5\n';
+  fullBody += '\n' + message + diag;
+
+  return { subject: fullSub, message: message, fullBody: fullBody };
+}
+
+document.getElementById('fbMailBtn').addEventListener('click', function() {
+  var d = getData();
+  if (!d.message) { showToast('Bitte gib eine Nachricht ein.'); return; }
+  window.location.href = 'mailto:oliver.hoffmann@gmail.com?subject=' + encodeURIComponent(d.subject) + '&body=' + encodeURIComponent(d.fullBody);
+});
+
+document.getElementById('fbGithubBtn').addEventListener('click', function() {
+  var d = getData();
+  var url = 'https://github.com/ollih1980/BareboWorks/issues/new?title=' + encodeURIComponent(d.subject) + '&body=' + encodeURIComponent(d.fullBody || 'Feedback details:');
+  window.open(url, '_blank', 'noopener,noreferrer');
+});
+
+document.getElementById('fbCopyBtn').addEventListener('click', function() {
+  var d = getData();
+  if (!d.message) { showToast('Bitte gib eine Nachricht ein.'); return; }
+  var text = 'Subject: ' + d.subject + '\n\n' + d.fullBody;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() { showToast('In Zwischenablage kopiert!'); });
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('In Zwischenablage kopiert!');
+  }
+});
+</script>
+</body>
+</html>

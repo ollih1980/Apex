@@ -32,7 +32,6 @@ function scSaveAll(list) {
 
 const scSorted = () => scLoadAll().sort((a, b) => String(b.date).localeCompare(String(a.date)));
 const scDate = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '–' : d.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }); };
-const scShort = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString([], { day: '2-digit', month: '2-digit' }); };
 
 // ---------- Geometry and statistics ----------
 const scPos = s => Number.isFinite(s.x) && Number.isFinite(s.y);   // false for arrows entered by ring value only
@@ -65,15 +64,14 @@ function scStats(shots, face) {
   return { ...g, np, x, y, mpi: Math.hypot(x, y), r: p.reduce((a, s) => a + Math.hypot(s.x - x, s.y - y), 0) / np };
 }
 
-const scCm = v => Math.abs(v).toFixed(1) + ' cm';
-function scOffset(x, y) {
-  const parts = [];
-  if (Math.abs(x) >= 0.05) parts.push(scCm(x) + (x > 0 ? ' right' : ' left'));
-  if (Math.abs(y) >= 0.05) parts.push(scCm(y) + (y > 0 ? ' high' : ' low'));
-  return parts.join(', ') || 'on the center';
+// ---------- Drawing ----------
+// Index where the current end starts; a full end counts as current until a new one is started
+function scCurStart() {
+  const e = parseInt($('scEnd').value, 10), n = sc.shots.length;
+  return n - (scEndFull() ? e : n % e);
 }
 
-// ---------- Drawing ----------
+// The target shows only the arrows of the current end
 function scDraw() {
   const ctx = $('scCv').getContext('2d'), c = SC_SIZE / 2, R = scFaceR(scFaceNow()), k = scScale();
   ctx.clearRect(0, 0, SC_SIZE, SC_SIZE);
@@ -83,12 +81,13 @@ function scDraw() {
   }
   const at = (x, y) => [c + scClamp(x) * k, c - scClamp(y) * k];
   ctx.fillStyle = '#00c98d'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
-  sc.shots.forEach(s => {
+  const cur = sc.shots.slice(scCurStart());
+  cur.forEach(s => {
     if (!scPos(s)) return;
     const [px, py] = at(s.x, s.y);
     ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   });
-  const g = scStats(sc.shots, scFaceNow());
+  const g = scStats(cur, scFaceNow());
   if (g && g.np > 1) {
     const [px, py] = at(g.x, g.y);
     ctx.strokeStyle = '#00c98d'; ctx.lineWidth = 2;
@@ -98,106 +97,77 @@ function scDraw() {
 
 function scRenderStats() {
   const g = scStats(sc.shots, scFaceNow()), box = $('scStats');
-  if (!g) { toolNote(box, 'Click on the target or press a ring value to add an arrow.'); return; }
+  if (!g) { toolNote(box, isDe() ? 'Tippe auf +, um Pfeile einzutragen.' : 'Press + to add arrows.'); return; }
   const e = parseInt($('scEnd').value, 10);
   const rows = [
-    ['Arrows', String(g.n) + ' of ' + SC_MAX_SHOTS],
-    ['Total · average', g.total + ' · ' + g.avg.toFixed(2)],
-    ['Hits · 10s · 9s', g.vals.filter(v => v > 0).length + ' · ' + g.vals.filter(v => v === 10).length + ' · ' + g.vals.filter(v => v === 9).length]
+    [isDe() ? 'Pfeile' : 'Arrows', String(g.n) + (isDe() ? ' von ' : ' of ') + SC_MAX_SHOTS],
+    [isDe() ? 'Gesamt · Schnitt' : 'Total · average', g.total + ' · ' + g.avg.toFixed(2)],
+    [isDe() ? 'Treffer · 10er · 9er' : 'Hits · 10s · 9s', g.vals.filter(v => v > 0).length + ' · ' + g.vals.filter(v => v === 10).length + ' · ' + g.vals.filter(v => v === 9).length]
   ];
-  if (g.np) rows.push(
-    ['Group center (MPI)', scOffset(g.x, g.y) + ' · ' + g.mpi.toFixed(1) + ' cm from the center' + (g.np < g.n ? ' (' + g.np + ' arrows with position)' : '')],
-    ['Group size (mean radius)', g.r.toFixed(1) + ' cm']
-  );
   kv(box, rows);
-  // Score sheet: one row per end (labelled with the arrow count so far), one cell per arrow in its target color
-  // (a click on it deletes that arrow), the end sum, the running total and a button to delete the whole end
-  const tbl = el('table'), head = el('tr');
-  ['Arrows', ...Array.from({ length: e }, (_, j) => String(j + 1)), 'Sum', 'Carry', ''].forEach(t => head.append(el('th', '', t)));
-  tbl.append(head);
+  // Score sheet: one row per end with its arrows in target colors (a tap deletes that arrow), the end sum,
+  // the running total and a button to delete the whole end. Rows wrap, so nothing scrolls sideways on phones.
+  const sheet = el('div');
   let carry = 0;
   for (let k = 0; k * e < g.n; k++) {
-    const vals = g.vals.slice(k * e, (k + 1) * e), tr = el('tr'), del = el('button', 'act sec', 'Delete'), td = el('td');
-    const sum = vals.reduce((a, x) => a + x, 0);
+    const vals = g.vals.slice(k * e, (k + 1) * e), row = el('div', 'sc-end'), chips = el('span', 'sc-chips'), del = el('button', 'act sec', '✕');
+    const sum = vals.reduce((a, x) => a + x, 0), total = el('span', 'sc-sum', String(sum));
     carry += sum;
-    tr.append(el('td', '', String((k + 1) * e)));
-    for (let j = 0; j < e; j++) {
-      const cell = el('td');
-      if (j < vals.length) {
-        const i = k * e + j, c = el('button', 'sc-ring', scRingText(vals[j]));
-        c.type = 'button'; c.setAttribute('aria-label', 'Delete arrow ' + (i + 1) + ': ' + (vals[j] ? 'ring ' + vals[j] : 'miss'));
-        scRingColor(c, vals[j]);
-        c.onclick = () => { sc.shots.splice(i, 1); scIns = i; scRender(); };
-        cell.append(c);
-      }
-      tr.append(cell);
-    }
-    del.type = 'button'; del.setAttribute('aria-label', 'Delete end ' + (k + 1));
+    vals.forEach((v, j) => chips.append(scChip(k * e + j, v)));
+    total.append(el('small', '', ' · Σ ' + carry));
+    del.type = 'button'; del.setAttribute('aria-label', isDe() ? ('Passe ' + (k + 1) + ' löschen') : ('Delete end ' + (k + 1)));
     del.onclick = () => {
-      if (!window.confirm('Delete end ' + (k + 1) + '?')) return;
+      if (!window.confirm(isDe() ? ('Passe ' + (k + 1) + ' löschen?') : ('Delete end ' + (k + 1) + '?'))) return;
       sc.shots.splice(k * e, e); scIns = -1; scAllow = -1; scRender();
     };
-    td.append(del);
-    tr.append(el('td', '', String(sum)), el('td', '', String(carry)), td);
-    tbl.append(tr);
+    row.append(el('span', 'sc-endn', (isDe() ? 'Passe ' : 'End ') + (k + 1)), chips, total, del);
+    sheet.append(row);
   }
-  const wrap = el('div'); wrap.style.overflowX = 'auto'; wrap.append(tbl);
-  box.prepend(wrap);
-  if (scIns < 0) { box.append(el('p', 'note', 'Click a ring value in the table to delete that arrow, or Delete to remove a whole end.')); return; }
-  const edit = el('div', 'sc-edit'), keep = el('button', 'act sec', 'Just delete');
+  box.prepend(sheet);
+  box.append(scEditNote());
+}
+
+// A ring value in its target color; a tap deletes that arrow and the next one takes its place
+function scChip(i, v) {
+  const c = el('button', 'sc-ring', scRingText(v));
+  c.type = 'button'; c.setAttribute('aria-label', isDe() ? ('Pfeil ' + (i + 1) + ' löschen: ' + (v ? 'Ring ' + v : 'Vorbei')) : ('Delete arrow ' + (i + 1) + ': ' + (v ? 'ring ' + v : 'miss')));
+  scRingColor(c, v);
+  c.onclick = () => { sc.shots.splice(i, 1); scIns = i; scRender(); };
+  return c;
+}
+
+// Hint below the score sheet; after an arrow was deleted it explains how to replace it
+function scEditNote() {
+  if (scIns < 0) return el('p', 'note', isDe() ? 'Tippe auf einen Ringwert zum Löschen, oder auf ✕ für die ganze Passe.' : 'Tap a ring value to delete that arrow, or ✕ to remove a whole end.');
+  const edit = el('div', 'sc-edit'), keep = el('button', 'act sec', isDe() ? 'Nur löschen' : 'Just delete');
   keep.type = 'button';
   keep.onclick = () => { scIns = -1; scRender(); };
-  edit.append(el('p', 'note', 'Arrow ' + (scIns + 1) + ' deleted. To change it, press the new ring value or click the target: it takes the place of the deleted arrow.'), keep);
-  box.append(edit);
+  edit.append(el('p', 'note', isDe() ? ('Pfeil ' + (scIns + 1) + ' gelöscht. Drücke den neuen Ringwert oder klicke auf die Scheibe, um den Pfeil zu ersetzen.') : ('Arrow ' + (scIns + 1) + ' deleted. To change it, press the new ring value or click the target: it takes the place of the deleted arrow.')), keep);
+  return edit;
 }
 
-// Line chart of one value over the sessions (oldest first)
-// Returns false and hides the chart while there are fewer than two points
-function scChart(id, pts, label, digits) {
-  const cv = $(id), ctx = cv.getContext('2d'), W = cv.width, H = cv.height, padL = 44, padR = 12, padT = 22, padB = 24;
-  cv.style.display = pts.length < 2 ? 'none' : '';
-  const col = getComputedStyle(cv).color || '#888';
-  ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = col; ctx.strokeStyle = col; ctx.font = '13px sans-serif';
-  ctx.fillText(label, padL, 14);
-  if (pts.length < 2) return false;
-  const ys = pts.map(p => p.v), lo = Math.min(...ys), hi = Math.max(...ys), span = hi - lo || 1;
-  const x = i => padL + (W - padL - padR) * i / (pts.length - 1), y = v => H - padB - (H - padT - padB) * (v - lo) / span;
-  ctx.globalAlpha = 0.25; ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB); ctx.stroke(); ctx.globalAlpha = 1;
-  ctx.textAlign = 'right'; ctx.fillText(hi.toFixed(digits), padL - 5, padT + 4); ctx.fillText(lo.toFixed(digits), padL - 5, H - padB);
-  ctx.textAlign = 'left'; ctx.fillText(pts[0].t, padL, H - 6); ctx.textAlign = 'right'; ctx.fillText(pts[pts.length - 1].t, W - padR, H - 6); ctx.textAlign = 'left';
-  ctx.strokeStyle = '#00c98d'; ctx.fillStyle = '#00c98d'; ctx.lineWidth = 2;
-  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(x(i), y(p.v)) : ctx.moveTo(x(i), y(p.v)))); ctx.stroke();
-  pts.forEach((p, i) => { ctx.beginPath(); ctx.arc(x(i), y(p.v), 3.5, 0, Math.PI * 2); ctx.fill(); });
-  return true;
-}
-
-function scRenderTrend() {
-  const all = scLoadAll(), dists = [...new Set(all.map(s => Number(s.dist)).filter(Number.isFinite))].sort((a, b) => a - b), sel = $('scFilter');
-  const cur = sel.value;
-  sel.replaceChildren(new Option('All distances', 'all'), ...dists.map(d => new Option(d + ' m', String(d))));
-  sel.value = [...sel.options].some(o => o.value === cur) ? cur : 'all';
-  const rows = all.filter(s => s.shots.length && (sel.value === 'all' || Number(s.dist) === Number(sel.value)))
-    .sort((a, b) => String(a.date).localeCompare(String(b.date))).map(s => ({ t: scShort(s.date), g: scStats(s.shots, s.face) }));
-  const pos = rows.filter(r => r.g.np);   // group charts need arrows with a position
-  const shown = [
-    scChart('scT1', rows.map(r => ({ t: r.t, v: r.g.avg })), 'Average ring', 2),
-    scChart('scT2', pos.map(r => ({ t: r.t, v: r.g.r })), 'Group size (cm, lower is better)', 1),
-    scChart('scT3', pos.map(r => ({ t: r.t, v: r.g.mpi })), 'MPI deviation from the center (cm, lower is better)', 1)
-  ];
-  $('scTrendNote').hidden = shown.some(Boolean);
+// Entry panel: session total, the arrows of the current end and (after a deletion) the replace hint
+function scRenderEntry() {
+  const e = parseInt($('scEnd').value, 10), n = sc.shots.length, g = scStats(sc.shots, scFaceNow()), box = $('scEndInfo');
+  const cur = scCurStart(), top = el('div', 'sc-top');
+  top.append(el('span', '', (isDe() ? 'Gesamt: ' : 'Total: ') + (g ? g.total : 0)), el('span', '', 'Ø ' + (g ? g.avg.toFixed(2) : '0.00')));
+  const sub = el('div', 'sc-sub', (n - cur) + '/' + e + (isDe() ? ' Pfeile · ' : ' arrows · ') + $('scDist').value + ' m'), chips = el('div', 'sc-chips');
+  sc.shots.slice(cur).forEach((s, j) => chips.append(scChip(cur + j, scRing(s, scFaceNow()))));
+  if (!chips.children.length) chips.append(el('span', 'note', isDe() ? 'keine Pfeile vorhanden' : 'no arrows yet'));
+  box.replaceChildren(top, sub, chips);
+  if (scIns >= 0) box.append(scEditNote());
 }
 
 function scRenderList() {
   const list = scSorted(), box = $('scList');
-  if (!list.length) { toolNote(box, 'No sessions saved yet.'); return; }
+  if (!list.length) { toolNote(box, isDe() ? 'Noch keine Sessions gespeichert.' : 'No sessions saved yet.'); return; }
   const tbl = el('table'), head = el('tr');
-  ['Date', 'Name', 'Distance', 'Arrows', 'Total', 'Average', 'Notes', ''].forEach(t => head.append(el('th', '', t)));
+  (isDe() ? ['Datum', 'Name', 'Distanz', 'Pfeile', 'Gesamt', 'Schnitt', 'Notizen', ''] : ['Date', 'Name', 'Distance', 'Arrows', 'Total', 'Average', 'Notes', '']).forEach(t => head.append(el('th', '', t)));
   tbl.append(head);
   for (const s of list) {
     const g = scStats(s.shots, s.face), tr = el('tr', s.id === sc.id ? 'sel' : '');
     [scDate(s.date), s.name || '–', (Number(s.dist) || '–') + ' m', g ? String(g.n) : '0', g ? String(g.total) : '–', g ? g.avg.toFixed(2) : '–', String(s.notes || '–')].forEach(t => tr.append(el('td', '', t)));
-    const open = el('button', 'act sec', 'Open'), del = el('button', 'act sec', 'Delete'), td = el('td');
+    const open = el('button', 'act sec', isDe() ? 'Öffnen' : 'Open'), del = el('button', 'act sec', isDe() ? 'Löschen' : 'Delete'), td = el('td');
     open.type = del.type = 'button';
     open.onclick = () => scOpenSession(s.id);
     del.onclick = () => scDelete(s.id);
@@ -213,9 +183,10 @@ const scEndFull = () => sc.shots.length > 0 && sc.shots.length % parseInt($('scE
 
 function scRender() {
   if (scIns >= sc.shots.length) scIns = -1;   // the deleted arrow was the last one: the next is appended anyway
-  $('scNext').disabled = !scEndFull() || sc.shots.length >= SC_MAX_SHOTS;
-  scDraw(); scRenderStats(); scPersist();
-  $('scInfo').textContent = sc.id ? 'Session from ' + scDate((scLoadAll().find(s => s.id === sc.id) || {}).date) + ' · saved automatically' : 'New session · saved with the first arrow';
+  scDraw(); scRenderStats(); scRenderEntry(); scPersist();
+  $('scInfo').textContent = sc.id
+    ? (isDe() ? 'Session vom ' : 'Session from ') + scDate((scLoadAll().find(s => s.id === sc.id) || {}).date) + (isDe() ? ' · automatisch gespeichert' : ' · saved automatically')
+    : (isDe() ? 'Neue Session · wird mit dem ersten Pfeil gespeichert' : 'New session · saved with the first arrow');
 }
 
 // ---------- Sessions ----------
@@ -235,7 +206,7 @@ function scNew() {
   const m = new Date().getMonth();   // outdoor season 1 April to 30 September: 50 m, otherwise indoor 18 m
   const dist = m >= 3 && m <= 8 ? 50 : 18;
   scFill({ dist, face: SC_FACE[dist] });
-  scRender(); scRenderList(); scRenderTrend();
+  scRender(); scRenderList();
 }
 
 function scOpenSession(id, scroll = true) {
@@ -245,14 +216,14 @@ function scOpenSession(id, scroll = true) {
   scIns = -1; scAllow = -1;
   scFill(s);
   scRender(); scRenderList();
-  if (scroll) $('scCv').scrollIntoView({ block: 'center' });
+  if (scroll) $('scStats').scrollIntoView({ block: 'center' });
 }
 
 // Every change is stored in the current session right away; a session without arrows is not kept
 function scPersist() {
   const list = scLoadAll(), old = sc.id ? list.find(s => s.id === sc.id) : null;
   if (!sc.shots.length) {
-    if (old && scSaveAll(list.filter(s => s !== old))) { sc.id = null; scRenderList(); scRenderTrend(); }
+    if (old && scSaveAll(list.filter(s => s !== old))) { sc.id = null; scRenderList(); }
     return;
   }
   const dist = parseFloat($('scDist').value);
@@ -264,21 +235,21 @@ function scPersist() {
   if (old) list[list.indexOf(old)] = s; else list.unshift(s);
   if (!scSaveAll(list.slice(0, SC_MAX_SESSIONS))) return;
   sc.id = s.id; sc.snap = s.snap;
-  scRenderList(); scRenderTrend();
+  scRenderList();
 }
 
 function scDelete(id) {
-  if (!window.confirm('Delete this training session?')) return;
+  if (!window.confirm(isDe() ? 'Diese Trainings-Session löschen?' : 'Delete this training session?')) return;
   if (!scSaveAll(scLoadAll().filter(s => s.id !== id))) return;
-  if (sc.id === id) scNew(); else { scRenderList(); scRenderTrend(); }
+  if (sc.id === id) scNew(); else { scRenderList(); }
 }
 
 // ---------- Events ----------
 // After an arrow was deleted (scIns), the next one takes its place instead of being appended
 function scPut(shot) {
   if (scIns >= 0) { sc.shots.splice(scIns, 0, shot); scIns = -1; }
-  else if (sc.shots.length >= SC_MAX_SHOTS) { showToast('Maximum ' + SC_MAX_SHOTS + ' arrows per session'); return; }
-  else if (scEndFull()) { showToast('End complete: press Next end for a new end'); return; }
+  else if (sc.shots.length >= SC_MAX_SHOTS) { showToast(isDe() ? ('Maximal ' + SC_MAX_SHOTS + ' Pfeile pro Session') : ('Maximum ' + SC_MAX_SHOTS + ' arrows per session')); return; }
+  else if (scEndFull()) { showToast(isDe() ? 'Passe voll: Schließe das Fenster und tippe auf +' : 'End complete: close this panel and press +'); return; }
   else sc.shots.push(shot);
   scRender();
 }
@@ -289,18 +260,56 @@ $('scCv').addEventListener('click', e => {
 for (let v = 10; v >= 0; v--) {   // ring buttons: add an arrow by ring value, without a position
   const b = el('button', 'act sec sc-ring', scRingText(v));
   scRingColor(b, v);
-  b.type = 'button'; b.setAttribute('aria-label', v ? 'Ring ' + v : 'Miss');
+  b.type = 'button'; b.setAttribute('aria-label', v ? (isDe() ? 'Ring ' + v : 'Ring ' + v) : (isDe() ? 'Vorbei' : 'Miss'));
   b.onclick = () => scPut({ v });
   $('scRings').append(b);
 }
-$('scNext').onclick = () => {
-  scAllow = sc.shots.length; scRender();
-  showToast('End ' + (scAllow / parseInt($('scEnd').value, 10) + 1) + ': place the next arrow');
+// Round + opens the entry panel (target or ring pad); a full end is followed by a new one
+function scEntryMode(mode) {
+  $('scEntry').dataset.mode = mode;
+  // Symbol of the input you switch to: number grid (ring values) or picture (target face)
+  $('scMode').innerHTML = mode === 'target'
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h.01M12 5h.01M19 5h.01M5 10h.01M12 10h.01M19 10h.01M5 15h.01M12 15h.01M19 15h.01M5 20h.01M12 20h.01M19 20h.01" stroke-width="3"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M3 17l5-4 4 3 3-2 6 4"/></svg>';
+  $('scMode').setAttribute('aria-label', mode === 'target' ? (isDe() ? 'Ringwerte eingeben' : 'Enter ring values') : (isDe() ? 'Scheibe anzeigen' : 'Show target'));
+}
+function scEntryShow(show) {
+  $('scEntry').hidden = !show;
+  $('scoreDlg').classList.toggle('sc-entering', show);
+}
+$('scAdd').onclick = () => {
+  if (scEndFull() && sc.shots.length < SC_MAX_SHOTS) scAllow = sc.shots.length;
+  scEntryMode($('scEntry').dataset.mode); scRender(); scEntryShow(true);
 };
+// ✓ completes the end (missing arrows count as misses) and closes the panel, so + starts a new end; ✕ discards the arrows of the current end
+$('scEntryDone').onclick = () => {
+  const e = parseInt($('scEnd').value, 10), m = sc.shots.length % e;
+  if (m) {
+    if (!window.confirm(isDe() ? ((e - m) + ' fehlende Pfeile als Fehlschuss (M) werten?') : ('Count the ' + (e - m) + ' missing arrows as misses (M)?'))) return;
+    while (sc.shots.length % e) sc.shots.push({ v: 0 });
+    scIns = -1; scRender();
+  }
+  scEntryShow(false);
+};
+$('scEntryClose').onclick = () => {
+  const n = sc.shots.length, cur = scCurStart();
+  if (n > cur) {
+    if (!window.confirm(isDe() ? 'Pfeile dieser Passe verwerfen?' : 'Discard the arrows of this end?')) return;
+    sc.shots.splice(cur); scIns = -1; scRender();
+  }
+  scEntryShow(false);
+};
+$('scMode').onclick = () => scEntryMode($('scEntry').dataset.mode === 'target' ? 'pad' : 'target');
+$('scoreDlg').addEventListener('close', () => scEntryShow(false));
 $('scUndo').onclick = () => { sc.shots.pop(); scIns = -1; scRender(); };
-$('scClear').onclick = () => { if (sc.shots.length && window.confirm('Remove all arrows of this session?')) { sc.shots = []; scRender(); } };
-$('scNew').onclick = scNew;
-$('scDelCur').onclick = () => { if (sc.id) scDelete(sc.id); else showToast('Nothing to delete: no arrows yet'); };
+$('scClear').onclick = () => { if (sc.shots.length && window.confirm(isDe() ? 'Alle Pfeile dieser Session entfernen?' : 'Remove all arrows of this session?')) { sc.shots = []; scRender(); } };
+$('scNew').onclick = () => {   // ask for a session name; left empty, the session is identified by its date
+  const name = window.prompt(isDe() ? 'Name der neuen Session (leer lassen = nur Datum):' : 'Name of the new session (leave empty to use the date only):', '');
+  if (name === null) return;
+  scNew();
+  $('scName').value = name.trim().slice(0, 40);
+};
+$('scDelCur').onclick = () => { if (sc.id) scDelete(sc.id); else showToast(isDe() ? 'Nichts zu löschen: noch keine Pfeile' : 'Nothing to delete: no arrows yet'); };
 $('scName').addEventListener('input', scPersist);
 $('scNotes').addEventListener('input', scPersist);
 $('scFace').addEventListener('input', scRender);
@@ -310,13 +319,12 @@ $('scDist').addEventListener('input', () => {   // 18 m: 40 cm face, 50 m: 122 c
   scRender();
 });
 $('scEnd').addEventListener('input', scRender);
-$('scFilter').addEventListener('input', scRenderTrend);
 // The first time the dialog opens it continues the latest session; a new one is only started with 'New session'
 let scStarted = false;
 document.querySelectorAll('[data-open="scoreDlg"]').forEach(b => b.addEventListener('click', () => {
   if (!scStarted) {
     scStarted = true;
     const last = scSorted()[0];
-    if (last) { scOpenSession(last.id, false); scRenderTrend(); } else scNew();
-  } else { scRender(); scRenderList(); scRenderTrend(); }
+    if (last) { scOpenSession(last.id, false); } else scNew();
+  } else { scRender(); scRenderList(); }
 }));
